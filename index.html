@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>한울타리 · 한울의 열린 마당</title>
 <meta name="description" content="한 울타리 안에서 함께 배우고, 만들고, 기록하는 한울의 열린 마당">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23243b8a'/%3E%3Cstop offset='1' stop-color='%238b6cf0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M12 44a20 20 0 0 1 40 0' fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M8 46h48' stroke='%2386efac' stroke-width='5' stroke-linecap='round'/%3E%3Cpath d='M32 12l3 8 8 3-8 3-3 8-3-8-8-3 8-3z' fill='%23f6cf6e'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#243b8a">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/gowun-batang@5.3.0/700.css">
@@ -18,13 +20,13 @@
 --accent: #f3d38c; --name: linear-gradient(90deg,#eef1ff,#b69cff,#eef1ff);
 }
 body.ui-light {
---ink: #1d2236; --sub: rgba(29,34,54,.68);
---glass: rgba(255,255,255,.62); --glass-line: rgba(29,34,54,.10); --glass-hover: rgba(255,255,255,.88);
+--ink: #141a30; --sub: rgba(20,26,48,.82);
+--glass: rgba(255,255,255,.86); --glass-line: rgba(29,34,54,.10); --glass-hover: rgba(255,255,255,.97);
 --panel: rgba(255,255,255,.92); --panel-ink: #1d2236; --panel-sub: rgba(29,34,54,.62); --card: rgba(29,34,54,.035); --card-line: rgba(29,34,54,.08);
 --accent: #b7791f;
 }
 body.ph-dawn   { --name: linear-gradient(90deg,#ffc2b0,#d7b4ff,#ffc2b0); background:linear-gradient(180deg,#262a55 0%,#6f6493 42%,#d8a8a6 78%,#f4cfb6 100%); }
-body.ph-day    { --name: linear-gradient(90deg,#0a7f86,#1f5fd1,#0a7f86);  background:linear-gradient(180deg,#3d6cad 0%,#7eafe2 44%,#dce8f4 78%,#f2e1d1 100%); }
+body.ph-day    { --name: linear-gradient(90deg,#0e7490,#1d4ed8,#0e7490);  background:linear-gradient(180deg,#a9cdf2 0%,#cde2f6 38%,#e9f1f9 72%,#f7eee3 100%); }
 body.ph-sunset { --name: linear-gradient(90deg,#ffd27a,#ff8a8a,#ffd27a);  background:linear-gradient(180deg,#221a3a 0%,#643c60 40%,#d4876f 76%,#f3c08f 100%); }
 body.ph-night  { --name: linear-gradient(90deg,#eef1ff,#b69cff,#eef1ff);  background:linear-gradient(180deg,#050816 0%,#0e1430 46%,#222a52 100%); }
 * { box-sizing:border-box; }
@@ -47,6 +49,12 @@ body.ui-light .sparkle { opacity:.0 !important; }
 .brand h1 { font-family:var(--serif); font-weight:700; margin:10px 0 14px; font-size:clamp(34px, 4vw, 52px); letter-spacing:-.02em; line-height:1.05; }
 .brand h1 .dash { font-family:var(--sans); font-weight:200; margin:0 .14em; color:var(--sub); }
 .brand h1 .rest { color:var(--ink); }
+.brand .en { font-family:var(--sans); font-size:13px; font-weight:600; letter-spacing:.46em; text-transform:lowercase; color:var(--sub); margin:-4px 0 14px 2px; }
+.brand .en i { font-style:normal; display:inline-block; width:22px; height:1px; background:currentColor; opacity:.5; vertical-align:middle; margin-right:12px; }
+body.ui-light .brand p, body.ui-light .brand .kicker, body.ui-light .brand .en { text-shadow:0 1px 10px rgba(255,255,255,.7); }
+.ico { --c1:#94a3b8; --c2:#475569; flex:none; display:inline-grid; place-items:center; width:24px; height:24px; border-radius:50%; color:#fff; background:linear-gradient(135deg,var(--c1),var(--c2)); box-shadow:0 3px 10px color-mix(in srgb, var(--c2) 45%, transparent), inset 0 1px 0 rgba(255,255,255,.45); }
+.ico svg { width:14px !important; height:14px !important; opacity:1 !important; stroke-width:2.1; }
+.z-plaza { --c1:#5eead4; --c2:#0891b2; } .z-learn { --c1:#a5b4fc; --c2:#6d28d9; } .z-workshop { --c1:#fcd34d; --c2:#ea580c; } .z-gallery { --c1:#f9a8d4; --c2:#e11d48; } .z-gate { --c1:#86efac; --c2:#15803d; }
 .brand p { margin:0; font-size:clamp(12.5px, 1.1vw, 14.5px); color:var(--sub); max-width:30ch; line-height:1.7; word-break:keep-all; font-weight:400; }
 .brand p b { font-weight:700; }
 .tools { display:flex; gap:8px; pointer-events:auto; flex-wrap:wrap; justify-content:flex-end; }
@@ -59,7 +67,8 @@ body.ui-light .sparkle { opacity:.0 !important; }
 #lines circle { fill:var(--ink); }
 #labels { position:fixed; inset:0; pointer-events:none; z-index:4; }
 .lbl { position:absolute; left:0; top:0; pointer-events:auto; cursor:pointer; border:1px solid var(--glass-line); background:var(--glass); color:var(--ink); padding:7px 14px 7px 10px; border-radius:999px; font-size:13.5px; font-weight:600; backdrop-filter:blur(14px) saturate(1.3); -webkit-backdrop-filter:blur(14px) saturate(1.3); white-space:nowrap; transition:opacity .25s, background .2s, color .2s; display:flex; align-items:center; gap:7px; box-shadow:0 8px 22px rgba(0,0,0,.16); }
-.lbl svg { width:15px; height:15px; opacity:.85; }
+.lbl { padding-left:5px !important; }
+.lbl.hot .ico { box-shadow:0 0 0 2px #fff; }
 .lbl.hot { background:var(--accent); color:#1d2236; border-color:transparent; }
 .lbl.off { opacity:0; pointer-events:none; }
 #tip { position:fixed; left:0; top:0; z-index:6; pointer-events:none; background:rgba(20,22,40,.92); color:#fff; padding:11px 14px; border-radius:14px; font-size:12.5px; line-height:1.55; max-width:250px; opacity:0; transition:opacity .15s; border:1px solid rgba(255,255,255,.12); }
@@ -71,7 +80,9 @@ body.ui-light .sparkle { opacity:.0 !important; }
 .dock button { border:0; background:transparent; cursor:pointer; padding:9px 14px 8px; border-radius:16px; display:flex; flex-direction:column; align-items:center; gap:5px; min-width:80px; color:#2a2a36; transition:background .2s, color .2s, transform .2s; }
 .dock button:hover { background:rgba(29,34,54,.06); transform:translateY(-1px); }
 .dock button.on { background:#1d2236; color:#fdf2d6; }
-.dock svg { width:21px; height:21px; }
+.dock .ico { width:32px; height:32px; }
+.dock .ico svg { width:17px !important; height:17px !important; }
+.dock button.on .ico { box-shadow:0 0 0 2px #fdf2d6; }
 .dock .nm { font-size:12.5px; font-weight:600; white-space:nowrap; }
 .dock .nm .s { display:none; }
 .hint { position:fixed; left:36px; bottom:30px; z-index:4; font-size:12px; color:var(--sub); background:var(--glass); border:1px solid var(--glass-line); padding:8px 14px; border-radius:999px; backdrop-filter:blur(12px); pointer-events:none; transition:opacity 1s; }
@@ -81,7 +92,8 @@ body.ui-light .sparkle { opacity:.0 !important; }
 #panel.open { transform:none; opacity:1; }
 #panel header { padding:24px 24px 18px; border-bottom:1px solid var(--card-line); position:relative; }
 #panel .badge { font-size:12px; font-weight:600; color:var(--accent); display:flex; align-items:center; gap:6px; letter-spacing:.02em; }
-#panel .badge svg { width:14px; height:14px; }
+#panel .badge .ico { width:22px; height:22px; }
+#panel .badge .ico svg { width:12px !important; height:12px !important; }
 #panel h2 { font-family:var(--serif); font-weight:700; margin:8px 0 0; font-size:26px; letter-spacing:-.02em; }
 #panel .desc { margin:10px 0 0; font-size:13.5px; color:var(--panel-sub); line-height:1.7; word-break:keep-all; }
 #panel .x { position:absolute; top:18px; right:18px; width:36px; height:36px; border-radius:50%; border:1px solid var(--card-line); background:transparent; cursor:pointer; font-size:16px; display:grid; place-items:center; transition:background .2s; }
@@ -114,10 +126,13 @@ body.no3d #to3d { display:none; }
 .flat-hero .k { font-size:12.5px; letter-spacing:.32em; opacity:.7; }
 .flat-hero h1 { font-family:var(--serif); font-size:44px; margin:10px 0 10px; }
 .flat-hero p { margin:0; opacity:.78; }
+.flat-hero .en { font-size:13px; letter-spacing:.46em; opacity:.6; margin:-2px 0 14px; font-weight:600; }
 .flat-hero .btn { margin-top:22px; border:1px solid rgba(255,255,255,.35); background:rgba(255,255,255,.12); color:#fff; padding:11px 18px; border-radius:999px; font-weight:600; cursor:pointer; }
 .flat-body { max-width:960px; margin:-28px auto 0; padding:0 20px 60px; display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); gap:16px; }
 .zone { background:#fff; border:1px solid #e6e4ee; border-radius:22px; padding:22px; box-shadow:0 10px 30px rgba(29,34,54,.06); }
 .zone h2 { font-family:var(--serif); font-size:20px; margin:0 0 4px; }
+.zone h2::before { content:''; display:inline-block; width:12px; height:12px; border-radius:50%; margin-right:9px; vertical-align:2px; background:linear-gradient(135deg,var(--c1),var(--c2)); }
+.zone:nth-child(1) { --c1:#5eead4; --c2:#0891b2; } .zone:nth-child(2) { --c1:#a5b4fc; --c2:#6d28d9; } .zone:nth-child(3) { --c1:#fcd34d; --c2:#ea580c; } .zone:nth-child(4) { --c1:#f9a8d4; --c2:#e11d48; }
 .zone .sub { font-size:12.5px; color:#7a7d90; margin:0 0 12px; }
 .zone ul { list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:8px; }
 .zone a { display:block; padding:12px 14px; border-radius:14px; background:#f6f5fa; color:#1d2236; text-decoration:none; font-weight:700; font-size:14.5px; border:1px solid transparent; }
@@ -127,7 +142,10 @@ body.no3d #to3d { display:none; }
 @media (max-width:700px) {
 .top { padding:max(18px, env(safe-area-inset-top)) 16px 0; }
 .brand .kicker { font-size:11px; letter-spacing:.24em; }
-.brand h1 { margin:6px 0 0; font-size:32px; }
+.brand h1 { margin:6px 0 6px; font-size:32px; }
+.brand .en { font-size:11px; letter-spacing:.36em; margin:0 0 0 2px; }
+.brand .en i { width:14px; margin-right:8px; }
+.dock .ico { width:28px; height:28px; }
 .brand p, .hint { display:none; }
 .pill { padding:8px 11px; font-size:12px; }
 .pill .lab { display:none; }
@@ -156,6 +174,7 @@ body.no3d #to3d { display:none; }
 <div class="brand">
 <div class="kicker">하나의 울타리</div>
 <h1><span class="hanul">한</span><span class="dash">-</span><span class="hanul">울</span><span class="rest">타리</span></h1>
+<div class="en"><i></i>hanultari</div>
 <p>한 울타리 안에서 함께 배우고, 만들고, 기록하는 <b class="hanul">한울</b>의 열린 마당</p>
 </div>
 <div class="tools">
@@ -182,6 +201,7 @@ body.no3d #to3d { display:none; }
 <div class="flat-hero"><div class="flat-in">
 <div class="k">하나의 울타리</div>
 <h1>한-울타리</h1>
+<div class="en">hanultari</div>
 <p>한 울타리 안에서 함께 배우고, 만들고, 기록하는 한울의 열린 마당</p>
 <button class="btn" id="to3d">✦ 3D 마을로 보기</button>
 </div></div>
@@ -293,6 +313,7 @@ items:[
 gate: { name:'열린 문', short:'열린 문', sub:'한울타리로 들어서는 첫 문', desc:'돌담과 현판이 반기는 입구예요. 여기서 마을 전체를 둘러볼 수 있어요.', items:[],
 intro:'<p class="intro"><strong>한울타리</strong>는 ‘하나의 울타리’이자 <strong>한울</strong>의 이름을 담은 마당이에요. 수업 자료, 직접 만든 도구, 함께한 기록을 한 울타리 안에 모았습니다.</p>' },
 };
+const chip = id => `<span class="ico z-${id}">${ICON[id]}</span>`;
 const ORDER = ['plaza', 'learn', 'workshop', 'gallery', 'gate'];
 const LABEL_OFF = { plaza:[0, -60], learn:[100, -44], workshop:[76, -72], gallery:[-118, -42], gate:[-118, 42] };
 /* ═════════ 기본 설정 ═════════ */
@@ -759,19 +780,19 @@ const linesEl = document.getElementById('lines'), labelsEl = document.getElement
 for (const id of ORDER) {
 const z = zones[id];
 const el = document.createElement('button'); el.className = 'lbl'; el.type = 'button';
-el.innerHTML = `${ICON[id]}<span>${z.name}</span>`;
+el.innerHTML = `${chip(id)}<span>${z.name}</span>`;
 el.onclick = () => focusZone(z); el.onmouseenter = () => setHover(z, true); el.onmouseleave = () => setHover(null, true);
 labelsEl.append(el); z.label = el;
 z.line = document.createElementNS(SVGNS, 'line'); linesEl.append(z.line);
 z.dot = document.createElementNS(SVGNS, 'circle'); z.dot.setAttribute('r', '2.6'); linesEl.append(z.dot);
 const b = document.createElement('button'); b.type = 'button';
-b.innerHTML = `${ICON[id]}<span class="nm"><span class="l">${z.name}</span><span class="s">${z.short}</span></span>`;
+b.innerHTML = `${chip(id)}<span class="nm"><span class="l">${z.name}</span><span class="s">${z.short}</span></span>`;
 b.onclick = () => (activeZone === z ? closeZone() : focusZone(z));
 dock.append(b); z.dockBtn = b;
 }
 const panel = document.getElementById('panel'), pList = document.getElementById('pList');
 function openPanel(z) {
-document.getElementById('pBadge').innerHTML = `${ICON[z.id]}<span>${z.sub}</span>`;
+document.getElementById('pBadge').innerHTML = `${chip(z.id)}<span>${z.sub}</span>`;
 document.getElementById('pTitle').textContent = z.name;
 document.getElementById('pDesc').textContent = z.desc;
 pList.innerHTML = z.intro || '';
