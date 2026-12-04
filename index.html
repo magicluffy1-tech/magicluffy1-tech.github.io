@@ -68,6 +68,7 @@ body.ui-light .brand p, body.ui-light .brand .kicker, body.ui-light .brand .en {
 #labels { position:fixed; inset:0; pointer-events:none; z-index:4; }
 .lbl { position:absolute; left:0; top:0; pointer-events:auto; cursor:pointer; border:1px solid var(--glass-line); background:var(--glass); color:var(--ink); padding:7px 14px 7px 10px; border-radius:999px; font-size:13.5px; font-weight:600; backdrop-filter:blur(14px) saturate(1.3); -webkit-backdrop-filter:blur(14px) saturate(1.3); white-space:nowrap; transition:opacity .25s, background .2s, color .2s; display:flex; align-items:center; gap:7px; box-shadow:0 8px 22px rgba(0,0,0,.16); }
 .lbl { padding-left:5px !important; }
+.lbl small { display:block; font-size:10.5px; font-weight:500; opacity:.72; margin-top:1px; line-height:1.2; }
 .lbl.hot .ico { box-shadow:0 0 0 2px #fff; }
 .lbl.hot { background:var(--accent); color:#1d2236; border-color:transparent; }
 .lbl.off { opacity:0; pointer-events:none; }
@@ -109,6 +110,13 @@ body.ui-light .brand p, body.ui-light .brand .kicker, body.ui-light .brand .en {
 .item .t { font-weight:700; font-size:15px; letter-spacing:-.015em; }
 .item .tag { font-size:11px; font-weight:600; padding:3px 9px; border-radius:999px; color:var(--accent); background:color-mix(in srgb, var(--accent) 16%, transparent); white-space:nowrap; }
 .item .s { font-size:12.5px; color:var(--panel-sub); margin-top:4px; line-height:1.5; }
+.item { cursor:pointer; }
+.item .acts { display:flex; flex-wrap:wrap; gap:6px; margin-top:11px; }
+.item .go, .item .chip { text-decoration:none; font-size:12px; font-weight:700; padding:6px 12px; border-radius:999px; transition:filter .15s, background .15s; }
+.item .go { background:var(--accent); color:#1d2236; }
+.item .go:hover { filter:brightness(1.08); }
+.item .chip { border:1px solid var(--card-line); color:var(--panel-ink); background:transparent; font-weight:600; }
+.item .chip:hover { background:var(--card); border-color:var(--accent); }
 .item .p { font-size:11px; color:var(--panel-sub); opacity:.75; margin-top:8px; font-family:ui-monospace, SFMono-Regular, Menlo, monospace; }
 .intro { font-size:13.5px; line-height:1.75; color:var(--panel-sub); margin:0 0 6px; word-break:keep-all; }
 .intro strong { color:var(--panel-ink); }
@@ -138,6 +146,8 @@ body.no3d #to3d { display:none; }
 .zone ul { list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:8px; }
 .zone a { display:block; padding:12px 14px; border-radius:14px; background:#f6f5fa; color:#1d2236; text-decoration:none; font-weight:700; font-size:14.5px; border:1px solid transparent; }
 .zone a:hover { border-color:#b69cff; }
+.zone .more { display:flex; flex-wrap:wrap; gap:6px; margin:6px 0 2px 4px; }
+.zone .more a { display:inline-block; padding:5px 11px; font-size:12px; font-weight:600; border-radius:999px; background:#fff; border:1px solid #e6e4ee; color:#475569; }
 .zone a small { display:block; font-weight:400; color:#7a7d90; font-size:12px; margin-top:3px; }
 .flat-foot { text-align:center; color:#9a9cad; font-size:12.5px; padding:0 0 40px; }
 @media (max-width:700px) {
@@ -151,6 +161,7 @@ body.no3d #to3d { display:none; }
 .pill { padding:8px 11px; font-size:12px; }
 .pill .lab { display:none; }
 .lbl { font-size:12px; padding:6px 11px 6px 8px; }
+.lbl small { display:none; }
 #panel { top:auto; left:0; right:0; bottom:0; width:auto; max-height:66vh; border-radius:26px 26px 0 0; transform:translateY(105%); }
 #panel.open { transform:none; }
 .dock { bottom:max(12px, env(safe-area-inset-bottom)); }
@@ -226,52 +237,46 @@ gallery: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-widt
 gate: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V7l8-3 8 3v13"/><path d="M9 20v-7h6v7"/><path d="M3 20h18"/></svg>'
 };
 var DATA = {
-plaza: { name:'한울 마당', short:'마당', sub:'모두가 모이는 나침반 광장', desc:'나침반 광장 한가운데 꺼지지 않는 결정의 빛이 길을 비춰요. 마음을 나누고 함께 어울리는 학급의 마당이에요.',
+plaza: { name:'한울 마당', short:'마당', cat:'학급 경영·상담·진로', sub:'학급 운영과 마음, 진로를 함께 돌보는 광장', desc:'나침반 광장 한가운데 꺼지지 않는 결정의 빛이 길을 비춰요. 모둠과 순서를 정하고, 마음을 나누고, 진로를 함께 찾는 학급의 마당이에요.',
 items:[
-{ t:'마음 특별한 하루 30일', tag:'마음', s:'학생용 · 하루하루 마음을 기록해요', href:'/maeum-haru/student.html' },
-{ t:'마음 하루 30일', tag:'마음', s:'선생님용 · 학생들의 마음 기록 살펴보기', href:'/maeum-haru/teacher.html' },
-{ t:'모둠 배치기', tag:'학급', s:'자리와 모둠을 한 번에 정해요', href:'/tools/group-seats.html' },
-{ t:'우당탕탕 레이스', tag:'학급', s:'순서를 정하는 신나는 레이스', href:'/tools/race.html' }
+{ t:'모둠 배치기', tag:'학급경영', s:'자리와 모둠 구성을 한 번에 정해요', href:'/tools/group-seats.html' },
+{ t:'우당탕탕 레이스', tag:'학급경영', s:'순서나 당번을 정하는 신나는 레이스', href:'/tools/race.html' },
+{ t:'마음 하루 30일', tag:'마음·상담', s:'30일 동안 학생들의 마음 기록을 남기고 살펴요', href:'/maeum-haru/teacher.html', go:'교사용', more:[{ t:'학생용', href:'/maeum-haru/student.html' }] },
+{ t:'진로 나침반', tag:'진로', s:'학생과 함께 쓰는 진로 탐색 도구', href:'/Career-Compass/' },
+{ t:'서산 고입 희망 현황', tag:'진로·데이터', s:'고교 입시 희망 조사 데이터 · 지역 사례', href:'/highschooladmission/' }
 ] },
-learn: { name:'별빛 천문대', short:'천문대', sub:'별을 보며 묻고 탐구하는 배움터', desc:'유리 돔 천문대와 망원경 아래에서 수업 자료와 탐구 도구가 차곡차곡 쌓여 가요.',
+learn: { name:'별빛 천문대', short:'천문대', cat:'교과 수업', sub:'수업에 바로 띄워 쓰는 배움터', desc:'유리 돔 천문대와 망원경 아래에서 과학 시뮬레이션과 교과 수업 도구가 차곡차곡 쌓여 가요.',
 items:[
-{ t:'마루비 과학실', tag:'과학', s:'과학 시뮬레이션 모음', href:'/science-dashboard/' },
-{ t:'마루비 천체투영관', tag:'천문', s:'별자리 해설과 밤하늘 관측', href:'/science-dashboard/maruvi-planetarium.html' },
-{ t:'오선보 음표 입력기', tag:'음악', s:'AI와 함께 쓰는 오선보', href:'/tools/staff-notes.html' }
+{ t:'마루비 과학실', tag:'과학', s:'수업에 바로 띄워 쓰는 과학 시뮬레이션 모음', href:'/science-dashboard/' },
+{ t:'마루비 천체투영관', tag:'과학·천문', s:'별자리 해설과 밤하늘 관측 시뮬레이션', href:'/science-dashboard/maruvi-planetarium.html' },
+{ t:'오선보 음표 입력기', tag:'음악', s:'AI와 함께 오선보에 음표를 입력해요', href:'/tools/staff-notes.html' }
 ] },
-workshop: { name:'유리 아틀리에', short:'아틀리에', sub:'직접 만들고 실험하는 작업실', desc:'따뜻한 불빛이 켜진 나무와 유리의 작업실에서 직접 만든 웹앱과 도구들이 태어나요.',
+workshop: { name:'유리 아틀리에', short:'아틀리에', cat:'창체·메이킹 활동', sub:'직접 만들고 함께 해 보는 작업실', desc:'따뜻한 불빛이 켜진 나무와 유리의 작업실에서 홀로그램, 경제 프로젝트, 협동 작품처럼 손으로 만드는 활동이 태어나요.',
 items:[
-{ t:'내 그림 홀로그램', tag:'메이킹', s:'그림을 홀로그램으로', href:'/hologram/' },
-{ t:'진로 나침반', tag:'진로', s:'진로 탐색 도구', href:'/Career-Compass/' },
-{ t:'서산 고입 희망 현황', tag:'데이터', s:'고입 희망 조사', href:'/highschooladmission/' },
-{ t:'명지 경제', tag:'경제', s:'명지증권 · 피어날 명지花', href:'/myongji-economy/' },
-{ t:'ConvertWheel 파일 변환기', tag:'내려받기', s:'윈도우용 · 마우스로 끌어 PDF·이미지·한글 변환 (zip, 27MB)', href:'/files/ConvertWheel.zip', dl:true }
+{ t:'내 그림 홀로그램', tag:'과학·메이킹', s:'직접 그린 그림을 홀로그램으로 띄워 봐요', href:'/hologram/', go:'실행',
+more:[{ t:'피라미드 도안', href:'/files/hologram-pyramid.pdf' }, { t:'실제 크기', href:'/files/hologram-pyramid-actual.pdf' }, { t:'A4 사다리꼴', href:'/files/hologram-trapezoid-a4.pdf' }] },
+{ t:'명지 경제', tag:'경제·창체', s:'명지증권 · 피어날 명지花 경제 프로젝트 · 학교 사례', href:'/myongji-economy/', more:[{ t:'소개 카드뉴스', href:'/files/myongji-economy-cardnews.pdf' }] },
+{ t:'크리스마스 조각 트리', tag:'미술·행사', s:'49조각을 함께 색칠해 완성하는 협동 트리 도안', href:'/files/christmas-tree-49.pdf', go:'도안 보기' }
 ] },
-study: { name:'한울 서재', short:'서재', sub:'선생님의 일을 덜어 주는 서재', desc:'기와지붕 아래 조용한 서재에 생활기록부, 채점, 가정통신문처럼 학교 업무를 돕는 도구를 모았어요. 입력한 내용은 쓰는 컴퓨터의 브라우저에만 저장돼요.',
+study: { name:'한울 서재', short:'서재', cat:'교무·행정 업무', sub:'선생님의 반복 업무를 덜어 주는 서재', desc:'기와지붕 아래 조용한 서재에 생활기록부, 채점, 가정통신문처럼 학교 업무를 돕는 도구를 모았어요. 입력한 내용은 쓰는 컴퓨터의 브라우저에만 저장돼요.',
 items:[
-{ t:'생활기록부 작성기', tag:'업무', s:'생활기록부 초안 도우미', href:'/tools/record-writer.html' },
-{ t:'수행평가 채점기', tag:'업무', s:'수행평가를 기준에 맞춰 채점', href:'/tools/grader.html' },
-{ t:'수행평가 채점기 사용법', tag:'PDF', s:'처음 쓰는 분을 위한 안내', href:'/files/grader-guide.pdf', ext:true },
-{ t:'가정통신문 메이커', tag:'업무', s:'가정통신문을 빠르게 만들기', href:'/tools/letter-maker.html' },
-{ t:'현장체험학습 도우미', tag:'업무', s:'현장체험학습 준비와 안내', href:'/tools/field-trip.html' },
-{ t:'범교과 진도표 도우미', tag:'업무', s:'평가계획에 범교과 넣기 (2027)', href:'/tools/cross-curricular.html' }
+{ t:'생활기록부 작성기', tag:'업무', s:'생활기록부 초안 작성을 도와요', href:'/tools/record-writer.html' },
+{ t:'수행평가 채점기', tag:'업무', s:'수행평가를 기준에 맞춰 빠르게 채점해요', href:'/tools/grader.html', more:[{ t:'사용법', href:'/files/grader-guide.pdf' }] },
+{ t:'가정통신문 메이커', tag:'업무', s:'가정통신문을 빠르게 작성하고 정리해요', href:'/tools/letter-maker.html' },
+{ t:'현장체험학습 도우미', tag:'업무', s:'현장체험학습 준비와 안내를 도와요', href:'/tools/field-trip.html' },
+{ t:'범교과 진도표 도우미', tag:'업무 · 2027', s:'평가계획에 범교과 주제를 손쉽게 배치해요', href:'/tools/cross-curricular.html' }
 ] },
-gallery: { name:'하얀 갤러리', short:'갤러리', sub:'작품과 자료를 걸어 두는 곳', desc:'하얀 아치 아래 함께 만든 작품과 사진, 내려받아 쓰는 도안과 카드뉴스를 걸어 두었어요.',
+gallery: { name:'하얀 갤러리', short:'갤러리', cat:'유틸리티·학교 아카이브', sub:'PC 유틸리티와 학교 행사 기록', desc:'하얀 아치 아래 내려받아 쓰는 PC 도구와, 함께한 학교 행사의 전시 기록을 걸어 두었어요.',
 items:[
-{ t:'청명한 가을 사진전', tag:'전시', s:'A5 작품 출품관', href:'/schoolphoto/' },
-{ t:'홀로그램 피라미드 도안', tag:'PDF', s:'홀로그램 과학 부스 도안', href:'/files/hologram-pyramid.pdf', ext:true },
-{ t:'피라미드 도안 (실제 크기)', tag:'PDF', s:'바로 인쇄해서 쓰는 실제 크기', href:'/files/hologram-pyramid-actual.pdf', ext:true },
-{ t:'사다리꼴 도안 (A4 한 장씩)', tag:'PDF', s:'A4에 한 장씩 인쇄', href:'/files/hologram-trapezoid-a4.pdf', ext:true },
-{ t:'크리스마스 조각 트리', tag:'PDF', s:'49조각 함께 만드는 트리', href:'/files/christmas-tree-49.pdf', ext:true },
-{ t:'명지 경제 카드뉴스', tag:'PDF', s:'명지 경제 프로젝트 소개', href:'/files/myongji-economy-cardnews.pdf', ext:true },
-{ t:'ConvertWheel 카드뉴스', tag:'PDF', s:'파일 변환기 사용법 한눈에 보기', href:'/files/ConvertWheel-cardnews.pdf', ext:true }
+{ t:'ConvertWheel 파일 변환기', tag:'윈도우용 · ZIP 27MB', s:'마우스로 끌어 PDF·이미지·한글 파일을 변환해요', href:'/files/ConvertWheel.zip', dl:true, go:'내려받기', more:[{ t:'사용법', href:'/files/ConvertWheel-cardnews.pdf' }] },
+{ t:'청명한 가을 사진전', tag:'전시 · 학교 사례', s:'A5 사진 작품 온라인 출품관 아카이브', href:'/schoolphoto/', go:'전시관 열기' }
 ] },
-gate: { name:'열린 문', short:'열린 문', sub:'한울타리로 들어서는 첫 문', desc:'돌담과 현판이 반기는 입구예요. 여기서 마을 전체를 둘러볼 수 있어요.', items:[],
-intro:'<p class="intro"><strong>한울타리</strong>는 ‘하나의 울타리’이자 <strong>한울</strong>의 이름을 담은 마당이에요. 수업 자료, 직접 만든 도구, 함께한 기록을 한 울타리 안에 모았습니다.</p>' }
+gate: { name:'열린 문', short:'열린 문', cat:'한울타리 안내', sub:'한울타리로 들어서는 첫 문', desc:'돌담과 현판이 반기는 입구예요. 여기서 마을 전체를 둘러볼 수 있어요.', items:[],
+intro:'<p class="intro"><strong>한울타리</strong>는 ‘하나의 울타리’이자 <strong>한울</strong>의 이름을 담은 교사 공개 자료실이에요. 교무·행정 업무, 학급 경영, 교과 수업, 창체 활동, 유틸리티를 건물마다 나눠 모았습니다.</p>' }
 };
-var ORDER = ['plaza', 'learn', 'workshop', 'study', 'gallery', 'gate'];
+var ORDER = ['study', 'plaza', 'learn', 'workshop', 'gallery', 'gate']; // 교무·행정 → 학급 경영 → 교과 수업 → 창체 → 유틸
 // 공개 주소 앞에 BASE (관리자 화면에서는 https://hanultari.kr)
-ORDER.forEach(function (id) { DATA[id].items.forEach(function (it) { if (it.href.charAt(0) === '/') it.href = BASE + it.href; }); });
+ORDER.forEach(function (id) { DATA[id].items.forEach(function (it) { if (it.href.charAt(0) === '/') it.href = BASE + it.href; (it.more || []).forEach(function (m) { if (m.href.charAt(0) === '/') m.href = BASE + m.href; }); }); });
 // 관리자 화면에서만: 비공개 도구 더하기 (admin 저장소의 private.js 가 채워요)
 var P = window.HANUL_PRIVATE || {};
 Object.keys(P).forEach(function (id) { if (DATA[id]) P[id].forEach(function (it) { it.lock = true; DATA[id].items.push(it); }); });
@@ -307,10 +312,12 @@ var H = window.HANUL, box = document.getElementById('flatBody'); if (!box) retur
 H.ORDER.forEach(function (id) {
 var z = H.DATA[id]; if (!z.items.length) return;
 var sec = document.createElement('section'); sec.className = 'zone z-' + id;
-var h = '<h2>' + z.name + '</h2><p class="sub">' + z.sub + '</p><ul>';
+var h = '<h2>' + z.cat + '</h2><p class="sub">' + z.name + ' · ' + z.sub + '</p><ul>';
 z.items.forEach(function (it) {
-var attr = (it.dl ? ' download' : '') + (it.ext || it.dl ? ' target="_blank" rel="noopener"' : '');
-h += '<li><a href="' + it.href + '"' + attr + '>' + (it.lock ? '🔒 ' : '') + it.t + '<small>' + it.tag + ' · ' + it.s + '</small></a></li>';
+var tgt = function (u, dl) { return (dl ? ' download' : '') + (/\.(pdf|zip|exe|txt|xlsx)$/i.test(u) ? ' target="_blank" rel="noopener"' : ''); };
+h += '<li><a href="' + it.href + '"' + tgt(it.href, it.dl) + '>' + (it.lock ? '🔒 ' : '') + it.t + '<small>' + it.tag + ' · ' + it.s + '</small></a>';
+if (it.more) { h += '<div class="more">'; it.more.forEach(function (m) { h += '<a href="' + m.href + '"' + tgt(m.href) + '>' + m.t + '</a>'; }); h += '</div>'; }
+h += '</li>';
 });
 sec.innerHTML = h + '</ul>'; box.appendChild(sec);
 });
@@ -903,7 +910,7 @@ const linesEl = document.getElementById('lines'), labelsEl = document.getElement
 for (const id of ORDER) {
 const z = zones[id];
 const el = document.createElement('button'); el.className = 'lbl'; el.type = 'button';
-el.innerHTML = `${chip(id)}<span>${z.name}</span>`;
+el.innerHTML = `${chip(id)}<span>${z.name}<small>${z.cat}</small></span>`;
 el.onclick = () => focusZone(z); el.onmouseenter = () => setHover(z, true); el.onmouseleave = () => setHover(null, true);
 labelsEl.append(el); z.label = el;
 z.line = document.createElementNS(SVGNS, 'line'); linesEl.append(z.line);
@@ -915,24 +922,32 @@ dock.append(b); z.dockBtn = b;
 }
 const panel = document.getElementById('panel'), pList = document.getElementById('pList');
 function openPanel(z) {
-document.getElementById('pBadge').innerHTML = `${chip(z.id)}<span>${z.sub}</span>`;
+document.getElementById('pBadge').innerHTML = `${chip(z.id)}<span>${z.cat}</span>`;
 document.getElementById('pTitle').textContent = z.name;
 document.getElementById('pDesc').textContent = z.desc;
 pList.innerHTML = z.intro || '';
 for (const it of z.items) {
-const a = document.createElement('a'); a.className = 'item' + (it.lock ? ' lock' : ''); a.href = it.href;
-if (it.dl) a.setAttribute('download', '');
-if (it.ext || it.dl) { a.target = '_blank'; a.rel = 'noopener'; }
-a.innerHTML = '<div class="row"><span class="t"></span><span class="tag"></span></div><div class="s"></div><div class="p"></div>';
+const a = document.createElement('div'); a.className = 'item' + (it.lock ? ' lock' : '');
+a.innerHTML = '<div class="row"><span class="t"></span><span class="tag"></span></div><div class="s"></div><div class="acts"></div>';
 a.querySelector('.t').textContent = (it.lock ? '🔒 ' : '') + it.t; a.querySelector('.tag').textContent = it.tag;
-const full = new URL(it.href, location.href);
-a.querySelector('.s').textContent = it.s; a.querySelector('.p').textContent = (it.dl ? '⤓ ' : '↗ ') + full.host + decodeURI(full.pathname);
+a.querySelector('.s').textContent = it.s;
+const acts = a.querySelector('.acts');
+const mk = (label, href, main, dl) => {
+const l = document.createElement('a'); l.className = main ? 'go' : 'chip'; l.href = href; l.textContent = label;
+const isFile = /\.(pdf|zip|exe|txt|xlsx)$/i.test(href);
+if (dl) l.setAttribute('download', '');
+if (isFile || /^https?:/.test(href) && !href.startsWith(location.origin) && !href.startsWith('https://hanultari.kr')) { l.target = '_blank'; l.rel = 'noopener'; }
+acts.append(l); return l;
+};
+const mainLink = mk((it.dl ? '⤓ ' : '') + (it.go || '열기'), it.href, true, it.dl);
+(it.more || []).forEach(m => mk(m.t, m.href, false, false));
+a.addEventListener('click', e => { if (!e.target.closest('a')) mainLink.click(); });
 pList.append(a);
 }
 if (z.id === 'gate') {
 for (const id of ORDER.filter(i => i !== 'gate')) {
 const b = document.createElement('button'); b.className = 'item';
-b.innerHTML = `<div class="row"><span class="t">${zones[id].name}</span><span class="tag">${zones[id].items.length}곳</span></div><div class="s">${zones[id].sub}</div>`;
+b.innerHTML = `<div class="row"><span class="t">${zones[id].name}</span><span class="tag">${zones[id].items.length}곳</span></div><div class="s">${zones[id].cat} · ${zones[id].sub}</div>`;
 b.onclick = () => focusZone(zones[id]); pList.append(b);
 }
 }
@@ -974,7 +989,7 @@ function setHover(z, fromLabel = false) {
 if (hoverZone === z) return;
 hoverZone = z; canvas.style.cursor = z ? 'pointer' : '';
 for (const zz of Object.values(zones)) zz.label.classList.toggle('hot', zz === z);
-if (z && !fromLabel) { tip.innerHTML = `<b>${z.name}</b><span>${z.sub}</span>`; tip.classList.add('show'); } else tip.classList.remove('show');
+if (z && !fromLabel) { tip.innerHTML = `<b>${z.name} · ${z.cat}</b><span>${z.sub}</span>`; tip.classList.add('show'); } else tip.classList.remove('show');
 }
 canvas.addEventListener('pointermove', e => {
 if (e.pointerType === 'touch' || e.buttons) return;
