@@ -54,11 +54,11 @@ body.ui-light .sparkle { opacity:.0 !important; }
 body.ui-light .brand p, body.ui-light .brand .kicker, body.ui-light .brand .en { text-shadow:0 1px 10px rgba(255,255,255,.7); }
 .ico { --c1:#94a3b8; --c2:#475569; flex:none; display:inline-grid; place-items:center; width:24px; height:24px; border-radius:50%; color:#fff; background:linear-gradient(135deg,var(--c1),var(--c2)); box-shadow:0 3px 10px color-mix(in srgb, var(--c2) 45%, transparent), inset 0 1px 0 rgba(255,255,255,.45); }
 .ico svg { width:14px !important; height:14px !important; opacity:1 !important; stroke-width:2.1; }
-.z-plaza { --c1:#5eead4; --c2:#0891b2; } .z-learn { --c1:#a5b4fc; --c2:#6d28d9; } .z-workshop { --c1:#fcd34d; --c2:#ea580c; } .z-gallery { --c1:#f9a8d4; --c2:#e11d48; } .z-gate { --c1:#86efac; --c2:#15803d; }
+.z-plaza { --c1:#5eead4; --c2:#0891b2; } .z-learn { --c1:#a5b4fc; --c2:#6d28d9; } .z-workshop { --c1:#fcd34d; --c2:#ea580c; } .z-study { --c1:#93c5fd; --c2:#1d4ed8; } .z-gallery { --c1:#f9a8d4; --c2:#e11d48; } .z-gate { --c1:#86efac; --c2:#15803d; }
 .brand p { margin:0; font-size:clamp(12.5px, 1.1vw, 14.5px); color:var(--sub); max-width:30ch; line-height:1.7; word-break:keep-all; font-weight:400; }
 .brand p b { font-weight:700; }
 .tools { display:flex; gap:8px; pointer-events:auto; flex-wrap:wrap; justify-content:flex-end; }
-.pill { border:1px solid var(--glass-line); cursor:pointer; background:var(--glass); color:var(--ink); padding:10px 16px; border-radius:999px; font-size:13px; font-weight:600; backdrop-filter:blur(16px) saturate(1.3); -webkit-backdrop-filter:blur(16px) saturate(1.3); display:inline-flex; align-items:center; gap:8px; white-space:nowrap; transition:background .25s, transform .2s; box-shadow:0 8px 24px rgba(0,0,0,.12); }
+.pill { text-decoration:none; border:1px solid var(--glass-line); cursor:pointer; background:var(--glass); color:var(--ink); padding:10px 16px; border-radius:999px; font-size:13px; font-weight:600; backdrop-filter:blur(16px) saturate(1.3); -webkit-backdrop-filter:blur(16px) saturate(1.3); display:inline-flex; align-items:center; gap:8px; white-space:nowrap; transition:background .25s, transform .2s; box-shadow:0 8px 24px rgba(0,0,0,.12); }
 .pill:hover { background:var(--glass-hover); transform:translateY(-1px); }
 .pill svg { width:15px; height:15px; }
 /* 이름표 + 지시선 */
@@ -104,6 +104,7 @@ body.ui-light .brand p, body.ui-light .brand .kicker, body.ui-light .brand .en {
 .ghost:hover { background:var(--card); }
 .item { display:block; padding:15px 16px; border-radius:18px; background:var(--card); border:1px solid var(--card-line); text-decoration:none; color:var(--panel-ink); transition:transform .18s, border-color .18s, background .18s; text-align:left; width:100%; cursor:pointer; font:inherit; }
 .item:hover { transform:translateY(-2px); border-color:var(--accent); }
+.item.lock { border-style:dashed; }
 .item .row { display:flex; align-items:center; justify-content:space-between; gap:10px; }
 .item .t { font-weight:700; font-size:15px; letter-spacing:-.015em; }
 .item .tag { font-size:11px; font-weight:600; padding:3px 9px; border-radius:999px; color:var(--accent); background:color-mix(in srgb, var(--accent) 16%, transparent); white-space:nowrap; }
@@ -132,7 +133,7 @@ body.no3d #to3d { display:none; }
 .zone { background:#fff; border:1px solid #e6e4ee; border-radius:22px; padding:22px; box-shadow:0 10px 30px rgba(29,34,54,.06); }
 .zone h2 { font-family:var(--serif); font-size:20px; margin:0 0 4px; }
 .zone h2::before { content:''; display:inline-block; width:12px; height:12px; border-radius:50%; margin-right:9px; vertical-align:2px; background:linear-gradient(135deg,var(--c1),var(--c2)); }
-.zone:nth-child(1) { --c1:#5eead4; --c2:#0891b2; } .zone:nth-child(2) { --c1:#a5b4fc; --c2:#6d28d9; } .zone:nth-child(3) { --c1:#fcd34d; --c2:#ea580c; } .zone:nth-child(4) { --c1:#f9a8d4; --c2:#e11d48; }
+.zone.z-plaza { --c1:#5eead4; --c2:#0891b2; } .zone.z-learn { --c1:#a5b4fc; --c2:#6d28d9; } .zone.z-workshop { --c1:#fcd34d; --c2:#ea580c; } .zone.z-study { --c1:#93c5fd; --c2:#1d4ed8; } .zone.z-gallery { --c1:#f9a8d4; --c2:#e11d48; }
 .zone .sub { font-size:12.5px; color:#7a7d90; margin:0 0 12px; }
 .zone ul { list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:8px; }
 .zone a { display:block; padding:12px 14px; border-radius:14px; background:#f6f5fa; color:#1d2236; text-decoration:none; font-weight:700; font-size:14.5px; border:1px solid transparent; }
@@ -180,6 +181,7 @@ body.no3d #to3d { display:none; }
 <div class="tools">
 <button class="pill" id="modeBtn" title="시간대 바꾸기">🕒 자동</button>
 <button class="pill" id="toFlat" title="카드 목록으로 보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span class="lab">간편 보기</span></button>
+<a class="pill" id="keyBtn" href="https://admin.hanultari.kr/" title="관리자 로그인">🔑 <span class="lab">관리자</span></a>
 </div>
 </div>
 <div class="hint" id="hint">드래그로 돌리기 · 휠로 확대 · 건물을 눌러 들어가기</div>
@@ -205,26 +207,77 @@ body.no3d #to3d { display:none; }
 <p>한 울타리 안에서 함께 배우고, 만들고, 기록하는 한울의 열린 마당</p>
 <button class="btn" id="to3d">✦ 3D 마을로 보기</button>
 </div></div>
-<div class="flat-body">
-<section class="zone"><h2>한울 마당</h2><p class="sub">모두가 모이는 나침반 광장</p><ul>
-<li><a href="/maeum-haru/student.html">마음 특별한 하루 30일<small>학생용 · 마음 기록</small></a></li>
-<li><a href="/maeum-haru/teacher.html">마음 하루 30일<small>선생님용</small></a></li>
-<li><a href="/why-to-wow/">Why to Wow<small>학급 질문판</small></a></li></ul></section>
-<section class="zone"><h2>별빛 천문대</h2><p class="sub">별을 보며 묻고 탐구하는 배움터</p><ul>
-<li><a href="/science-dashboard/">마루비 과학실<small>과학 수업 대시보드</small></a></li>
-<li><a href="/pdfnote/">펼침<small>수업을 펼치는 곳</small></a></li>
-<li><a href="/science-room/">과학실 안전 대시보드<small>서산명지중 과학실</small></a></li></ul></section>
-<section class="zone"><h2>유리 아틀리에</h2><p class="sub">직접 만들고 실험하는 작업실</p><ul>
-<li><a href="/hologram/">내 그림 홀로그램<small>그림을 홀로그램으로</small></a></li>
-<li><a href="/Career-Compass/">진로 나침반<small>진로 탐색 도구</small></a></li>
-<li><a href="/highschooladmission/">서산 고입 희망 현황<small>고입 희망 조사</small></a></li>
-<li><a href="/myongji-economy/">명지 경제<small>명지증권 · 피어날 명지花</small></a></li></ul></section>
-<section class="zone"><h2>하얀 갤러리</h2><p class="sub">작품과 이야기를 걸어 두는 곳</p><ul>
-<li><a href="/schoolphoto/">청명한 가을 사진전<small>A5 작품 출품관</small></a></li>
-<li><a href="/travel-diary-app/">여행 다이어리<small>여행 기록</small></a></li></ul></section>
-</div>
+<div class="flat-body" id="flatBody"></div>
 <p class="flat-foot">한울타리 · 한울</p>
 </div>
+<script>
+/* ═════════ 내용 (링크와 설명은 여기서 고치면 돼요) ═════════
+href 앞에 / 가 붙은 주소는 hanultari.kr 안의 주소예요.
+dl:true 는 내려받기 파일, ext:true 는 바깥 사이트(새 창)예요. */
+(function () {
+var ADMIN = /^admin\./.test(location.hostname);
+var BASE = ADMIN ? 'https://hanultari.kr' : '';
+var ICON = {
+plaza: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg>',
+learn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m10 14 10-7-2.5-3.5-10 7Z"/><path d="m7.5 10.5-3 2 2 3 3-2"/><path d="m12 13 4 8"/><path d="m12 13-3 8"/></svg>',
+workshop: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4l-5.6 5.6a1.6 1.6 0 0 0 2.3 2.3l5.6-5.6a4 4 0 0 0 5.4-5.4l-2.2 2.2-2.3-2.3 2.2-2.2Z"/></svg>',
+study: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2"/><path d="M4 19.5A2 2 0 0 0 6 21h13"/><path d="M9 7h6"/></svg>',
+gallery: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="m21 16-5-5-4 4-2-2-5 5"/></svg>',
+gate: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V7l8-3 8 3v13"/><path d="M9 20v-7h6v7"/><path d="M3 20h18"/></svg>'
+};
+var DATA = {
+plaza: { name:'한울 마당', short:'마당', sub:'모두가 모이는 나침반 광장', desc:'나침반 광장 한가운데 꺼지지 않는 결정의 빛이 길을 비춰요. 마음을 나누고 함께 어울리는 학급의 마당이에요.',
+items:[
+{ t:'마음 특별한 하루 30일', tag:'마음', s:'학생용 · 하루하루 마음을 기록해요', href:'/maeum-haru/student.html' },
+{ t:'마음 하루 30일', tag:'마음', s:'선생님용 · 학생들의 마음 기록 살펴보기', href:'/maeum-haru/teacher.html' },
+{ t:'모둠 배치기', tag:'학급', s:'자리와 모둠을 한 번에 정해요', href:'/tools/group-seats.html' },
+{ t:'우당탕탕 레이스', tag:'학급', s:'순서를 정하는 신나는 레이스', href:'/tools/race.html' }
+] },
+learn: { name:'별빛 천문대', short:'천문대', sub:'별을 보며 묻고 탐구하는 배움터', desc:'유리 돔 천문대와 망원경 아래에서 수업 자료와 탐구 도구가 차곡차곡 쌓여 가요.',
+items:[
+{ t:'마루비 과학실', tag:'과학', s:'과학 시뮬레이션 모음', href:'/science-dashboard/' },
+{ t:'마루비 천체투영관', tag:'천문', s:'별자리 해설과 밤하늘 관측', href:'/science-dashboard/maruvi-planetarium.html' },
+{ t:'오선보 음표 입력기', tag:'음악', s:'AI와 함께 쓰는 오선보', href:'/tools/staff-notes.html' }
+] },
+workshop: { name:'유리 아틀리에', short:'아틀리에', sub:'직접 만들고 실험하는 작업실', desc:'따뜻한 불빛이 켜진 나무와 유리의 작업실에서 직접 만든 웹앱과 도구들이 태어나요.',
+items:[
+{ t:'내 그림 홀로그램', tag:'메이킹', s:'그림을 홀로그램으로', href:'/hologram/' },
+{ t:'진로 나침반', tag:'진로', s:'진로 탐색 도구', href:'/Career-Compass/' },
+{ t:'서산 고입 희망 현황', tag:'데이터', s:'고입 희망 조사', href:'/highschooladmission/' },
+{ t:'명지 경제', tag:'경제', s:'명지증권 · 피어날 명지花', href:'/myongji-economy/' },
+{ t:'ConvertWheel 파일 변환기', tag:'내려받기', s:'윈도우용 · 마우스로 끌어 PDF·이미지·한글 변환 (zip, 27MB)', href:'/files/ConvertWheel.zip', dl:true }
+] },
+study: { name:'한울 서재', short:'서재', sub:'선생님의 일을 덜어 주는 서재', desc:'기와지붕 아래 조용한 서재에 생활기록부, 채점, 가정통신문처럼 학교 업무를 돕는 도구를 모았어요. 입력한 내용은 쓰는 컴퓨터의 브라우저에만 저장돼요.',
+items:[
+{ t:'생활기록부 작성기', tag:'업무', s:'생활기록부 초안 도우미', href:'/tools/record-writer.html' },
+{ t:'수행평가 채점기', tag:'업무', s:'수행평가를 기준에 맞춰 채점', href:'/tools/grader.html' },
+{ t:'수행평가 채점기 사용법', tag:'PDF', s:'처음 쓰는 분을 위한 안내', href:'/files/grader-guide.pdf', ext:true },
+{ t:'가정통신문 메이커', tag:'업무', s:'가정통신문을 빠르게 만들기', href:'/tools/letter-maker.html' },
+{ t:'현장체험학습 도우미', tag:'업무', s:'현장체험학습 준비와 안내', href:'/tools/field-trip.html' },
+{ t:'범교과 진도표 도우미', tag:'업무', s:'평가계획에 범교과 넣기 (2027)', href:'/tools/cross-curricular.html' }
+] },
+gallery: { name:'하얀 갤러리', short:'갤러리', sub:'작품과 자료를 걸어 두는 곳', desc:'하얀 아치 아래 함께 만든 작품과 사진, 내려받아 쓰는 도안과 카드뉴스를 걸어 두었어요.',
+items:[
+{ t:'청명한 가을 사진전', tag:'전시', s:'A5 작품 출품관', href:'/schoolphoto/' },
+{ t:'홀로그램 피라미드 도안', tag:'PDF', s:'홀로그램 과학 부스 도안', href:'/files/hologram-pyramid.pdf', ext:true },
+{ t:'피라미드 도안 (실제 크기)', tag:'PDF', s:'바로 인쇄해서 쓰는 실제 크기', href:'/files/hologram-pyramid-actual.pdf', ext:true },
+{ t:'사다리꼴 도안 (A4 한 장씩)', tag:'PDF', s:'A4에 한 장씩 인쇄', href:'/files/hologram-trapezoid-a4.pdf', ext:true },
+{ t:'크리스마스 조각 트리', tag:'PDF', s:'49조각 함께 만드는 트리', href:'/files/christmas-tree-49.pdf', ext:true },
+{ t:'명지 경제 카드뉴스', tag:'PDF', s:'명지 경제 프로젝트 소개', href:'/files/myongji-economy-cardnews.pdf', ext:true },
+{ t:'ConvertWheel 카드뉴스', tag:'PDF', s:'파일 변환기 사용법 한눈에 보기', href:'/files/ConvertWheel-cardnews.pdf', ext:true }
+] },
+gate: { name:'열린 문', short:'열린 문', sub:'한울타리로 들어서는 첫 문', desc:'돌담과 현판이 반기는 입구예요. 여기서 마을 전체를 둘러볼 수 있어요.', items:[],
+intro:'<p class="intro"><strong>한울타리</strong>는 ‘하나의 울타리’이자 <strong>한울</strong>의 이름을 담은 마당이에요. 수업 자료, 직접 만든 도구, 함께한 기록을 한 울타리 안에 모았습니다.</p>' }
+};
+var ORDER = ['plaza', 'learn', 'workshop', 'study', 'gallery', 'gate'];
+// 공개 주소 앞에 BASE (관리자 화면에서는 https://hanultari.kr)
+ORDER.forEach(function (id) { DATA[id].items.forEach(function (it) { if (it.href.charAt(0) === '/') it.href = BASE + it.href; }); });
+// 관리자 화면에서만: 비공개 도구 더하기 (admin 저장소의 private.js 가 채워요)
+var P = window.HANUL_PRIVATE || {};
+Object.keys(P).forEach(function (id) { if (DATA[id]) P[id].forEach(function (it) { it.lock = true; DATA[id].items.push(it); }); });
+window.HANUL = { ADMIN: ADMIN, ICON: ICON, DATA: DATA, ORDER: ORDER };
+})();
+</script>
 <script>
 (function () {
 var b = document.body;
@@ -248,6 +301,26 @@ if (!window.__hanul3d) { b.classList.add('flat', 'no3d'); var l = document.getEl
 document.getElementById('toFlat').onclick = function () { b.classList.add('flat'); try { localStorage.setItem('hanul-view', 'flat'); } catch (e) {} };
 document.getElementById('to3d').onclick = function () { b.classList.remove('flat'); try { localStorage.setItem('hanul-view', '3d'); } catch (e) {} window.dispatchEvent(new Event('resize')); };
 setTimeout(function () { var h = document.getElementById('hint'); if (h) h.classList.add('gone'); }, 9000);
+// 간편 보기 카드 만들기
+(function () {
+var H = window.HANUL, box = document.getElementById('flatBody'); if (!box) return;
+H.ORDER.forEach(function (id) {
+var z = H.DATA[id]; if (!z.items.length) return;
+var sec = document.createElement('section'); sec.className = 'zone z-' + id;
+var h = '<h2>' + z.name + '</h2><p class="sub">' + z.sub + '</p><ul>';
+z.items.forEach(function (it) {
+var attr = (it.dl ? ' download' : '') + (it.ext || it.dl ? ' target="_blank" rel="noopener"' : '');
+h += '<li><a href="' + it.href + '"' + attr + '>' + (it.lock ? '🔒 ' : '') + it.t + '<small>' + it.tag + ' · ' + it.s + '</small></a></li>';
+});
+sec.innerHTML = h + '</ul>'; box.appendChild(sec);
+});
+})();
+// 관리자 / 공개 화면 전환 버튼
+(function () {
+var H = window.HANUL, k = document.getElementById('keyBtn'); if (!k) return;
+if (H.ADMIN) { k.href = 'https://hanultari.kr/'; k.title = '공개 화면으로'; k.querySelector('.lab').textContent = '공개 화면'; k.firstChild.textContent = '🌍 ';
+document.querySelector('.brand .kicker').textContent = '관리자 · 하나의 울타리'; document.title = '한울타리 관리자'; }
+})();
 // 별하늘
 var sky = document.getElementById('sky');
 function drawSky() {
@@ -277,45 +350,9 @@ drawSky(); addEventListener('resize', drawSky);
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 if (!window.__hanulGL) throw new Error('WebGL 없음');
-/* ═════════ 내용 (링크와 설명은 여기서 고치면 돼요) ═════════ */
-const ICON = {
-plaza: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg>',
-learn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m10 14 10-7-2.5-3.5-10 7Z"/><path d="m7.5 10.5-3 2 2 3 3-2"/><path d="m12 13 4 8"/><path d="m12 13-3 8"/></svg>',
-workshop: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4l-5.6 5.6a1.6 1.6 0 0 0 2.3 2.3l5.6-5.6a4 4 0 0 0 5.4-5.4l-2.2 2.2-2.3-2.3 2.2-2.2Z"/></svg>',
-gallery: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="m21 16-5-5-4 4-2-2-5 5"/></svg>',
-gate: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V7l8-3 8 3v13"/><path d="M9 20v-7h6v7"/><path d="M3 20h18"/></svg>',
-};
-const DATA = {
-plaza: { name:'한울 마당', short:'마당', sub:'모두가 모이는 나침반 광장', desc:'나침반 광장 한가운데 꺼지지 않는 결정의 빛이 길을 비춰요. 마음을 나누고 궁금한 것을 묻는 곳이에요.',
-items:[
-{ t:'마음 특별한 하루 30일', tag:'마음', s:'학생용 · 하루하루 마음을 기록해요', href:'/maeum-haru/student.html' },
-{ t:'마음 하루 30일', tag:'마음', s:'선생님용 · 학생들의 마음 기록 살펴보기', href:'/maeum-haru/teacher.html' },
-{ t:'Why to Wow', tag:'소통', s:'학급 질문판', href:'/why-to-wow/' },
-] },
-learn: { name:'별빛 천문대', short:'천문대', sub:'별을 보며 묻고 탐구하는 배움터', desc:'유리 돔 천문대와 망원경 아래에서 수업 자료와 탐구 도구가 차곡차곡 쌓여 가요.',
-items:[
-{ t:'마루비 과학실', tag:'수업', s:'과학 수업 대시보드', href:'/science-dashboard/' },
-{ t:'펼침', tag:'수업', s:'수업을 펼치는 곳', href:'/pdfnote/' },
-{ t:'과학실 안전 대시보드', tag:'안전', s:'서산명지중 과학실', href:'/science-room/' },
-] },
-workshop: { name:'유리 아틀리에', short:'아틀리에', sub:'직접 만들고 실험하는 작업실', desc:'따뜻한 불빛이 켜진 나무와 유리의 작업실에서 직접 만든 웹앱과 도구들이 태어나요.',
-items:[
-{ t:'내 그림 홀로그램', tag:'메이킹', s:'그림을 홀로그램으로', href:'/hologram/' },
-{ t:'진로 나침반', tag:'진로', s:'진로 탐색 도구', href:'/Career-Compass/' },
-{ t:'서산 고입 희망 현황', tag:'데이터', s:'고입 희망 조사', href:'/highschooladmission/' },
-{ t:'명지 경제', tag:'경제', s:'명지증권 · 피어날 명지花', href:'/myongji-economy/' },
-] },
-gallery: { name:'하얀 갤러리', short:'갤러리', sub:'작품과 이야기를 걸어 두는 곳', desc:'하얀 아치 아래 함께 만든 작품과 사진, 소중한 기록을 걸어 두었어요.',
-items:[
-{ t:'청명한 가을 사진전', tag:'전시', s:'A5 작품 출품관', href:'/schoolphoto/' },
-{ t:'여행 다이어리', tag:'기록', s:'여행의 순간을 남기는 다이어리', href:'/travel-diary-app/' },
-] },
-gate: { name:'열린 문', short:'열린 문', sub:'한울타리로 들어서는 첫 문', desc:'돌담과 현판이 반기는 입구예요. 여기서 마을 전체를 둘러볼 수 있어요.', items:[],
-intro:'<p class="intro"><strong>한울타리</strong>는 ‘하나의 울타리’이자 <strong>한울</strong>의 이름을 담은 마당이에요. 수업 자료, 직접 만든 도구, 함께한 기록을 한 울타리 안에 모았습니다.</p>' },
-};
+const { ICON, DATA, ORDER } = window.HANUL; // 내용은 위쪽 <script>의 DATA에서 고쳐요
 const chip = id => `<span class="ico z-${id}">${ICON[id]}</span>`;
-const ORDER = ['plaza', 'learn', 'workshop', 'gallery', 'gate'];
-const LABEL_OFF = { plaza:[0, -60], learn:[100, -44], workshop:[76, -72], gallery:[-118, -42], gate:[-118, 42] };
+const LABEL_OFF = { plaza:[0, -60], learn:[100, -44], workshop:[76, -72], study:[104, 8], gallery:[-118, -42], gate:[-118, 42] };
 /* ═════════ 기본 설정 ═════════ */
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const small = () => innerWidth < 700;
@@ -673,6 +710,36 @@ spinners.push(add(new THREE.TorusKnotGeometry(0.2, 0.06, 64, 8), mat(0x475569, {
 add(new THREE.BoxGeometry(0.42, 0.55, 0.42), stone, 3.6, 0.62, 2.1, g);
 spinners.push(add(new THREE.TorusKnotGeometry(0.17, 0.055, 64, 8, 3, 2), mat(0x92704c, { flatShading:false, metalness:0.6, roughness:0.3 }), 3.6, 1.2, 2.1, g));
 }
+/* 한울 서재 */
+{
+const g = makeZone('study', 11.0, 1.7, 4.4);
+add(new THREE.BoxGeometry(4.8, 0.4, 3.8), stoneDark, 0, 0.2, 0, g);
+add(new THREE.BoxGeometry(4.4, 0.3, 3.4), stone, 0, 0.55, 0, g);
+steps(g, 2, 0, 1.95, 0.7, 1.4);
+const roofMat = mat(0x384152, { flatShading:true, roughness:0.6 });
+add(new THREE.BoxGeometry(3.4, 1.6, 2.2), white, 0, 1.5, -0.25, g);
+for (const x of [-1.7, 1.7]) for (const z of [-1.35, 0.85]) add(new THREE.BoxGeometry(0.2, 1.75, 0.2), woodDark, x, 1.55, z, g);
+add(new THREE.BoxGeometry(3.6, 0.14, 2.4), woodDark, 0, 2.35, -0.25, g);
+for (const x of [-1.05, 1.05]) {
+add(new THREE.PlaneGeometry(0.72, 0.72), lampMat, x, 1.55, 0.86, g, false);
+add(new THREE.BoxGeometry(0.06, 0.78, 0.04), woodDark, x, 1.55, 0.88, g, false);
+add(new THREE.BoxGeometry(0.78, 0.06, 0.04), woodDark, x, 1.55, 0.88, g, false);
+}
+add(new THREE.BoxGeometry(0.8, 1.25, 0.06), wood, 0, 1.32, 0.88, g);
+add(new THREE.SphereGeometry(0.05, 8, 6), brass, 0.25, 1.32, 0.93, g, false);
+const roof = add(new THREE.ConeGeometry(2.45, 1.25, 4), roofMat, 0, 3.0, -0.25, g);
+roof.rotation.y = Math.PI / 4; roof.scale.set(1.42, 1, 1);
+add(new THREE.BoxGeometry(1.9, 0.12, 0.16), roofMat, 0, 3.58, -0.25, g);
+for (const s of [-1, 1]) add(new THREE.ConeGeometry(0.09, 0.32, 6), brass, s * 0.98, 3.68, -0.25, g, false).rotation.z = s * 0.5;
+add(new THREE.BoxGeometry(0.2, 0.3, 0.2), lampMat, 1.25, 2.05, 1.05, g, false);
+halo(g, 1.25, 2.05, 1.1, 1.1);
+halo(g, 0, 1.5, 0.9, 2.6);
+// 책 더미와 의자
+const bookCols = [0xb45309, 0x1d4ed8, 0x15803d, 0xbe123c];
+for (let i = 0; i < 4; i++) add(new THREE.BoxGeometry(0.5, 0.1, 0.36), mat(bookCols[i]), -1.75, 0.76 + i * 0.1, 1.35, g).rotation.y = i * 0.25;
+add(new THREE.BoxGeometry(1.2, 0.08, 0.4), wood, 1.3, 1.05, 1.4, g);
+for (const x of [0.85, 1.75]) add(new THREE.BoxGeometry(0.08, 0.35, 0.36), woodDark, x, 0.87, 1.4, g);
+}
 /* 열린 문 */
 {
 const g = makeZone('gate', 0, FR, 4.6);
@@ -700,7 +767,7 @@ function path(ax, az, bx, bz, step = 0.95) {
 const len = Math.hypot(bx - ax, bz - az), n = Math.floor(len / step);
 for (let i = 0; i <= n; i++) { const t = i / Math.max(n, 1); const s = add(stoneGeo, stone, ax + (bx - ax) * t + Math.sin(i * 7.3) * 0.16, 0.04, az + (bz - az) * t + Math.cos(i * 5.1) * 0.16, world, false); s.rotation.y = i; s.scale.set(1.15, 1, 0.9); }
 }
-path(0, 16.4, 0, 5.6); path(-0.6, 5.4, -5.0, 3.8); path(-3.6, -4.2, -5.0, -4.6); path(3.6, -4.3, 5.2, -3.2);
+path(0, 16.4, 0, 5.6); path(-0.6, 5.4, -5.0, 3.8); path(-3.6, -4.2, -5.0, -4.6); path(3.6, -4.3, 5.2, -3.2); path(5.6, 0.9, 8.6, 1.4);
 function roundTree(x, z, s = 1) {
 const t = new THREE.Group(); t.position.set(x, 0, z); t.scale.setScalar(s); world.add(t);
 add(new THREE.CylinderGeometry(0.13, 0.24, 1.3, 7), woodDark, 0, 0.65, 0, t);
@@ -715,11 +782,11 @@ const c1 = new THREE.Group(); c1.position.y = 0.4; t.add(c1);
 [0.5, 1.0, 1.45, 1.85].forEach((y, i) => { const c = add(new THREE.ConeGeometry(0.95 - i * 0.17, 0.9, 8), mat(i >= 2 ? 0x48824d : 0x356940), 0, y, 0, c1); c.rotation.y = i * 0.45; });
 swayers.push({ o:c1, ph:x + z * 0.4, amp:0.03 });
 }
-[[-12.8, -1.2, 1.1, 1], [-11.2, 8.6, 1.0, 1], [-2.8, -12.6, 1.1, 0], [3.6, -12.8, 1.0, 1], [13.0, 0.4, 1.0, 1], [11.8, -10.0, 1.0, 0],
+[[-12.8, -1.2, 1.1, 1], [-11.2, 8.6, 1.0, 1], [-2.8, -12.6, 1.1, 0], [3.6, -12.8, 1.0, 1], [13.9, -2.2, 0.9, 1], [11.8, -10.0, 1.0, 0],
 [-11.2, -9.6, 1.0, 0], [5.2, 11.6, 0.95, 0], [-5.4, 12.0, 0.9, 1], [12.2, 8.0, 0.95, 1], [-0.4, -9.2, 0.9, 0], [-13.8, 3.2, 0.9, 1],
 [14.0, -4.6, 0.9, 1], [-6.8, -13.2, 0.85, 1], [-14.0, -5.4, 0.85, 0], [5.8, 4.2, 0.85, 0], [-5.2, 1.0, 0.8, 1], [9.8, -11.6, 0.8, 1]]
 .forEach(([x, z, s, k]) => k ? pineTree(x, z, s) : roundTree(x, z, s));
-[[-4.6, -3.4], [4.6, -5.6], [-5.8, 6.4], [-12.6, 2.0], [12.8, -6.6], [3.8, 7.2], [-3.4, 7.0], [7.2, 1.6], [-2.6, 13.0], [2.8, 13.2]].forEach(([x, z], i) => {
+[[-4.6, -3.4], [4.6, -5.6], [-5.8, 6.4], [-12.6, 2.0], [12.8, -6.6], [3.8, 7.2], [-3.4, 7.0], [7.0, 3.2], [-2.6, 13.0], [2.8, 13.2]].forEach(([x, z], i) => {
 const b = add(new THREE.IcosahedronGeometry(0.5 + (i % 3) * 0.14, 1), mat(i % 2 ? 0x4b6e34 : 0x5f8f43), x, 0.3, z); b.scale.set(1.25, 0.8, 1.15);
 });
 {
@@ -853,10 +920,13 @@ document.getElementById('pTitle').textContent = z.name;
 document.getElementById('pDesc').textContent = z.desc;
 pList.innerHTML = z.intro || '';
 for (const it of z.items) {
-const a = document.createElement('a'); a.className = 'item'; a.href = it.href;
+const a = document.createElement('a'); a.className = 'item' + (it.lock ? ' lock' : ''); a.href = it.href;
+if (it.dl) a.setAttribute('download', '');
+if (it.ext || it.dl) { a.target = '_blank'; a.rel = 'noopener'; }
 a.innerHTML = '<div class="row"><span class="t"></span><span class="tag"></span></div><div class="s"></div><div class="p"></div>';
-a.querySelector('.t').textContent = it.t; a.querySelector('.tag').textContent = it.tag;
-a.querySelector('.s').textContent = it.s; a.querySelector('.p').textContent = '↗ hanultari.kr' + it.href;
+a.querySelector('.t').textContent = (it.lock ? '🔒 ' : '') + it.t; a.querySelector('.tag').textContent = it.tag;
+const full = new URL(it.href, location.href);
+a.querySelector('.s').textContent = it.s; a.querySelector('.p').textContent = (it.dl ? '⤓ ' : '↗ ') + full.host + decodeURI(full.pathname);
 pList.append(a);
 }
 if (z.id === 'gate') {

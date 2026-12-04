@@ -1,0 +1,1784 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>생활기록부 초안 도우미</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@400;600&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+/* 레이아웃: 상단 API 키 바 / 왼쪽 학생 탭 + 하단 엑셀 업로드 / 오른쪽 4대 요소 입력과 결과 */
+:root{
+  --bg:#f2f4f6; --panel:#ffffff; --ink:#1c2630; --muted:#66727f; --line:#dde2e7;
+  --accent:#1d5c68; --accent-ink:#ffffff; --accent-soft:#e1eef0;
+  --ok:#2b7a4b; --warn:#a85d00; --bad:#b3261e; --sel:#e8f1f3;
+  --sans:'IBM Plex Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+  --serif:'Noto Serif KR','Batang','AppleMyungjo',serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#12181d; --panel:#1a2229; --ink:#e6ebef; --muted:#93a0ac; --line:#2b363f;
+    --accent:#6fb7c4; --accent-ink:#0d1a1e; --accent-soft:#1f3239;
+    --ok:#6cc08b; --warn:#e0a458; --bad:#f08a82; --sel:#1f2d34;
+    color-scheme:dark;
+  }
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font:14px/1.55 var(--sans);background:var(--bg);color:var(--ink);display:flex;flex-direction:column}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+[hidden]{display:none!important}
+
+.top{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;justify-content:space-between;padding:12px 20px;background:var(--panel);border-bottom:1px solid var(--line)}
+h1{font-size:17px;margin:0;font-weight:700;letter-spacing:-.01em}
+.sub{color:var(--muted);font-size:12px}
+.madeby{display:inline-flex;align-items:center;gap:8px;margin:6px 0 4px;padding:3px 14px 3px 4px;border:1px solid var(--line);border-radius:999px;background:var(--panel);box-shadow:0 1px 3px rgba(0,0,0,.06);user-select:none}
+.mb-av{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,#34a98a,#1b7a63);color:#fff;font:700 12px/1 var(--serif)}
+.mb-t{font-family:var(--serif);font-size:13px;color:var(--muted)}
+.mb-t b{color:#1b7a63;font-weight:700;margin-left:2px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .mb-t b{color:#5fd0ae}}
+.keybox{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.keybox label{font-size:12px;color:var(--muted)}
+.keybox .key{width:260px;max-width:100%}
+.keybox select{width:auto}
+.chk{display:inline-flex;gap:5px;align-items:center;cursor:pointer}
+.keylink{font-size:12px;color:var(--accent)}
+
+.sections{display:flex;gap:2px;padding:0 14px;background:var(--panel);border-bottom:1px solid var(--line);overflow-x:auto}
+.sec{border:0;border-bottom:3px solid transparent;border-radius:0;background:transparent;padding:11px 14px 8px;white-space:nowrap;color:var(--muted);font-weight:500}
+.sec:hover{color:var(--ink);border-color:transparent;border-bottom-color:var(--line)}
+.sec.on{color:var(--accent);border-bottom-color:var(--accent)}
+.soonbadge{margin-left:6px;font-size:11px;font-weight:400;padding:1px 6px;border-radius:9px;border:1px solid var(--line);color:var(--muted)}
+.spell{flex:1;min-height:0;display:grid;grid-template-columns:340px minmax(0,1fr)}
+.spell-side{padding:16px;display:grid;gap:12px;align-content:start;overflow:auto;background:var(--panel);border-right:1px solid var(--line)}
+.spell-side label{display:block;font-weight:500;margin-bottom:4px}
+.sp-steps{margin:0;padding-left:18px;display:grid;gap:2px}
+.btnlink{display:block;text-align:center;border:1px solid var(--line);border-radius:6px;padding:7px 12px;color:var(--accent);text-decoration:none}
+.btnlink:hover{border-color:var(--accent)}
+.spell-frame{min-height:0;background:var(--bg)}
+.spell-frame iframe{display:block;width:100%;height:100%;border:0;background:#fff}
+@media (max-width:760px){
+  .spell{grid-template-columns:1fr}
+  .spell-side{border-right:0;border-bottom:1px solid var(--line)}
+  .spell-frame{height:75vh}
+}
+.maintop{max-width:900px;margin:0 auto 12px;display:flex;justify-content:flex-end}
+.empty p{margin:0 0 6px}
+
+dialog{border:1px solid var(--line);border-radius:10px;padding:0;background:var(--panel);color:var(--ink);width:min(780px,calc(100vw - 32px));max-height:calc(100vh - 48px);overflow:hidden}
+dialog[open]{display:block}
+dialog::backdrop{background:rgba(10,16,20,.55)}
+.dlg{display:flex;flex-direction:column;max-height:calc(100vh - 48px)}
+.dlg-head{display:flex;justify-content:space-between;align-items:center;padding:12px 18px;border-bottom:1px solid var(--line)}
+.dlg-head h2{margin:0;font-size:16px}
+.dlg-body{padding:14px 18px;overflow:auto;display:grid;gap:12px;min-height:0}
+.dlg-foot{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:12px 18px;border-top:1px solid var(--line)}
+.dlg-foot .note{flex:1 1 220px}
+.extabs{display:flex;flex-wrap:wrap;gap:6px}
+.extab{border-radius:16px;padding:5px 12px;color:var(--muted)}
+.extab.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.exbody{display:grid;gap:12px}
+.exblock h3{margin:0 0 2px;font-size:12px;font-weight:500;color:var(--muted)}
+.exblock p{margin:0}
+.exresult{background:var(--accent-soft);border-radius:8px;padding:12px 14px}
+.exresult p{font-family:var(--serif);font-size:15px;line-height:1.85}
+.exresult .exmeta{margin-top:6px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+@media (max-width:760px){.dlg-head,.dlg-body,.dlg-foot{padding-left:16px;padding-right:16px}}
+
+.bkbox{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;flex-basis:100%}
+.bkbox .note.err{color:var(--bad)}
+.spdiff{font-family:var(--serif);line-height:1.8;font-size:14px;border:1px solid var(--line);border-radius:6px;padding:8px 10px;background:var(--panel);max-height:200px;overflow:auto}
+.spdiff ins{background:var(--accent-soft);text-decoration:none;font-weight:600}
+.spdiff del{color:var(--bad);text-decoration:line-through}
+.planbox{border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:12px 14px;margin-bottom:14px;display:grid;gap:8px}
+.planhead{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:space-between}
+.planhead b{font-weight:500}
+.plancnt{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.plancnt.full{color:var(--accent)}
+.planlist{display:grid;gap:2px;max-height:230px;overflow:auto;border:1px solid var(--line);border-radius:6px;padding:4px}
+.planitem{display:grid;grid-template-columns:20px 52px minmax(0,1fr) auto;gap:8px;align-items:center;padding:4px 6px;border-radius:4px;cursor:pointer}
+.planitem:hover{background:var(--sel)}
+.planitem.on{background:var(--accent-soft)}
+.planitem input{margin:0}
+.planitem .d{color:var(--muted);font-variant-numeric:tabular-nums;font-size:12px}
+.planitem .h{color:var(--muted);font-size:12px}
+.planitem.dis{opacity:.45;cursor:not-allowed}
+.planempty{color:var(--muted);font-size:13px;margin:0}
+.soon{flex:1;overflow:auto;display:grid;place-content:center;justify-items:center;gap:8px;text-align:center;padding:40px 24px;color:var(--muted)}
+.soon h2{margin:0;font-size:18px;color:var(--ink)}
+.soon p{margin:0;max-width:46ch}
+
+input[type=text],input[type=password],select,textarea{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:7px 10px;width:100%}
+textarea{resize:vertical;line-height:1.6}
+button{border:1px solid var(--line);background:var(--panel);border-radius:6px;padding:7px 12px;cursor:pointer}
+button:hover{border-color:var(--accent)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:500}
+button.ghost{border-color:transparent;color:var(--muted)}
+
+.layout{flex:1;min-height:0;display:grid;grid-template-columns:300px minmax(0,1fr)}
+.side{display:flex;flex-direction:column;min-height:0;background:var(--panel);border-right:1px solid var(--line)}
+.side-head{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line)}
+.list{flex:1;overflow:auto;padding:6px;display:flex;flex-direction:column;gap:2px}
+.tab{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:6px;align-items:center;text-align:left;border:1px solid transparent;border-radius:6px;padding:8px 8px}
+.tab:hover{background:var(--sel);border-color:transparent}
+.tab.on{background:var(--sel);border-color:var(--accent)}
+.tab .no{color:var(--muted);font-variant-numeric:tabular-nums;text-align:right}
+.tab .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.st{font-size:11px;padding:1px 7px;border-radius:10px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.st-ready{color:var(--accent);border-color:var(--accent)}
+.st-done{color:var(--ok);border-color:var(--ok)}
+.side-foot{padding:12px 14px;border-top:1px solid var(--line);display:grid;gap:10px;background:var(--panel)}
+.drop{display:grid;gap:2px;text-align:center;padding:14px 10px;border:1.5px dashed var(--line);border-radius:8px;background:transparent}
+.drop strong{font-weight:500}
+.drop span{font-size:12px;color:var(--muted)}
+.drop.over,.drop:hover{border-color:var(--accent);background:var(--accent-soft)}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.row>button{flex:1}
+#importmsg{font-size:12px;color:var(--muted);min-height:1em}
+#importmsg.err{color:var(--bad)}
+
+.main{overflow:auto;padding:20px 24px}
+.wrap{max-width:900px;margin:0 auto;display:grid;gap:18px}
+.empty{max-width:900px;margin:40px auto;color:var(--muted);text-align:center}
+.idrow{display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:12px;align-items:end}
+.field label,.idrow label{display:block;font-weight:500;margin-bottom:4px}
+.field .hint{display:block;font-size:12px;color:var(--muted);font-weight:400}
+.grid4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.full{grid-column:1/-1}
+.actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#status{font-size:13px;color:var(--muted)}
+#status.err{color:var(--bad)}
+
+.result{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;display:grid;gap:10px}
+.result-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.result h2{font-size:15px;margin:0}
+.counter{font-variant-numeric:tabular-nums;font-weight:500}
+.counter.warn{color:var(--warn)}
+.counter.over{color:var(--bad)}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--ok);transition:width .15s}
+.bar i.warn{background:var(--warn)}
+.bar i.over{background:var(--bad)}
+#f-result{font-family:var(--serif);font-size:15px;line-height:1.85}
+#checks{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:12px;padding:2px 9px;border-radius:10px;border:1px solid var(--warn);color:var(--warn)}
+.chip.bad{border-color:var(--bad);color:var(--bad)}
+.note{font-size:12px;color:var(--muted)}
+.note.err{color:var(--bad)}
+
+@media (max-width:760px){
+  html,body{height:auto}
+  .layout{grid-template-columns:1fr}
+  .side{border-right:0;border-bottom:1px solid var(--line)}
+  .list{max-height:240px}
+  .main{padding:16px}
+  .grid4{grid-template-columns:1fr}
+  .idrow{grid-template-columns:90px minmax(0,1fr) auto}
+  .top{padding:12px 16px}
+}
+.maintop{align-items:center;justify-content:space-between;gap:12px}
+.subjbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.subjbar label{font-weight:500}
+.subjbar input{width:150px}
+.limits{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;font-size:13px;color:var(--muted)}
+.limits input{width:76px;padding:4px 8px;border:1px solid var(--line);border-radius:6px;background:var(--panel)}
+.limits .note{flex:1 1 240px}
+.sec:disabled{opacity:.5;cursor:not-allowed}
+.tab{grid-template-columns:44px minmax(0,1fr) auto}
+.idrow.withcls{grid-template-columns:70px 90px minmax(0,1fr) auto}
+.st-ok{color:#fff;background:var(--ok);border-color:var(--ok)}
+.guide{max-width:900px;margin:0 auto 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:8px 14px;font-size:13px}
+.guide summary{cursor:pointer;font-weight:500;color:var(--accent)}
+.guide ol{margin:6px 0 2px;padding-left:20px;display:grid;gap:2px}
+.subjpick{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;margin-top:10px}
+.planitem .x{font-size:11px;color:var(--bad)}
+.ckbtn.on{background:var(--ok);border-color:var(--ok);color:#fff}
+.sub select{width:auto;padding:1px 6px;font-size:12px}
+@media (max-width:760px){.idrow.withcls{grid-template-columns:60px 70px minmax(0,1fr) auto}}
+.pltable-wrap{max-height:46vh;overflow:auto;border:1px solid var(--line);border-radius:6px}
+.pltable{width:100%;border-collapse:collapse;font-size:13px}
+.pltable th{position:sticky;top:0;z-index:1;background:var(--panel);text-align:left;font-weight:500;color:var(--muted);padding:6px;border-bottom:1px solid var(--line)}
+.pltable td{padding:3px 4px;border-bottom:1px solid var(--line)}
+.pltable input,.pltable select{padding:4px 6px}
+.pltable .bad{border-color:var(--bad);background:rgba(179,38,30,.06)}
+.pltable .chk2{border-color:var(--warn)}
+.pltable button{white-space:nowrap;padding:4px 8px}
+.pltable .contest{color:var(--bad)}
+.plbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.plbar .note{flex:1 1 200px}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div>
+    <h1>생활기록부 초안 도우미</h1>
+    <div class="madeby" aria-label="Made by Cho"><span class="mb-av" aria-hidden="true">C</span><span class="mb-t">Made by <b>Cho</b></span></div>
+    <div class="sub">중학교 · 2026학년도 기재요령 기준 · <label for="grade">적용 학년</label> <select id="grade"><option value="12">1·2학년</option><option value="3">3학년 (창체 ‘자율활동’)</option></select></div>
+  </div>
+  <div class="keybox">
+    <label for="apikey">Gemini API 키</label>
+    <input id="apikey" class="key" type="password" placeholder="AIza..." autocomplete="off" spellcheck="false">
+    <button id="keytoggle" type="button">보기</button>
+    <label class="chk" for="keysave"><input id="keysave" type="checkbox">이 브라우저에 저장</label>
+    <select id="model" aria-label="Gemini 모델">
+      <option value="gemini-3.8-flash">Gemini 3.8 Flash (권장)</option>
+      <option value="gemini-3.6-flash">Gemini 3.6 Flash (빠름·균형)</option>
+      <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite (빠르고 저렴)</option>
+      <option value="gemini-3.1-pro-preview">Gemini 3.1 Pro (정교함, 미리보기)</option>
+    </select>
+    <a class="keylink" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">키 발급받기</a>
+  </div>
+  <div class="bkbox">
+    <input id="bk-file" type="file" accept=".json,application/json" hidden>
+    <button id="bk-save" type="button" title="입력한 내용 전체(학생, 관찰 내용, 선택 활동, 결과)를 파일 하나로 저장합니다">작업 저장 (파일)</button>
+    <button id="bk-load" type="button" title="저장해 둔 작업 파일을 불러와 이어서 씁니다">작업 불러오기</button>
+    <span id="bk-stat" class="note"></span>
+    <span id="bk-msg" class="note" role="status"></span>
+  </div>
+</header>
+
+<nav id="sections" class="sections" role="tablist" aria-label="기재 영역"></nav>
+
+<div id="pane-roster" class="layout" role="tabpanel">
+  <aside class="side">
+    <div class="side-head">
+      <b id="count">학생 0명</b>
+      <button id="add" type="button">+ 학생 추가</button>
+    </div>
+    <nav id="list" class="list" role="tablist" aria-orientation="vertical" aria-label="학생 목록"></nav>
+    <div class="side-foot">
+      <input id="file" type="file" accept=".xlsx,.xls,.csv" hidden>
+      <button id="drop" class="drop" type="button">
+        <strong>엑셀 파일로 한꺼번에 불러오기</strong>
+        <span>파일을 끌어다 놓거나 눌러서 선택</span>
+      </button>
+      <div class="row">
+        <button id="tpl" type="button">엑셀 양식 받기</button>
+        <button id="exp" type="button">결과 내보내기</button>
+      </div>
+      <div id="importmsg" role="status"></div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <details id="guide" class="guide" open>
+      <summary>사용 순서 (처음이면 펼쳐 보세요)</summary>
+      <ol>
+        <li>맨 위에 Gemini API 키를 넣습니다. (처음 한 번, ‘이 브라우저에 저장’을 켜면 다음부터 생략)</li>
+        <li>위쪽 탭에서 영역(행동특성·자율·진로·교과세특)을 고릅니다. 행동특성·자율·진로는 같은 학생 명단을 쓰고, 교과세특은 과목마다 명단이 따로입니다.</li>
+        <li>왼쪽에서 ‘+ 학생 추가’ 또는 엑셀로 학생을 불러옵니다. (엑셀 양식 받기 → 채우기 → 불러오기)</li>
+        <li>네 칸에 직접 관찰한 사실을 적고 ‘AI 초안 생성’을 누릅니다. 자율·진로는 활동 계획표를 불러와 참여 활동을 고를 수 있습니다.</li>
+        <li>초안을 관찰 사실과 대조해 직접 고친 뒤 ‘교사 확인 완료로 표시’를 누릅니다. (기재요령: AI 문구를 그대로 입력 금지)</li>
+        <li>맞춤법 검사 탭에서 확인하고 ‘결과 내보내기’로 엑셀을 받습니다. 틈틈이 ‘작업 저장 (파일)’로 백업하세요.</li>
+      </ol>
+    </details>
+    <div class="maintop">
+      <div id="subjbar" class="subjbar" hidden>
+        <label for="f-subject">과목</label>
+        <input id="f-subject" type="text" list="subjlist" placeholder="예: 과학" autocomplete="off">
+        <datalist id="subjlist"><option value="국어"><option value="영어"><option value="수학"><option value="사회"><option value="역사"><option value="도덕"><option value="과학"><option value="기술·가정"><option value="정보"><option value="체육"><option value="음악"><option value="미술"></datalist>
+        <span class="note">과목마다 학생 명단과 기록이 따로 저장됩니다. (행동특성·자율·진로 명단과 별개) 과목명이 한 글자라도 다르면 다른 과목으로 저장되니 목록에서 고르세요. 여러 반을 가르치면 학생마다 ‘반’을 넣으세요.</span>
+      </div>
+      <button id="exbtn" type="button">예시 보기</button>
+    </div>
+    <div id="emptyview" class="empty" hidden>
+      <p id="empty-msg1">아직 학생이 없습니다. 왼쪽에서 ‘+ 학생 추가’를 누르거나 엑셀 파일을 불러오세요.</p>
+      <p>어떻게 쓰면 되는지 궁금하면 오른쪽 위 ‘예시 보기’를 눌러 보세요.</p>
+      <div id="subjpick" class="subjpick"></div>
+    </div>
+
+    <section id="editor" class="wrap" hidden>
+      <div class="idrow" id="idrow">
+        <div id="clsbox" hidden><label for="f-cls">반</label><input id="f-cls" type="text" inputmode="numeric" placeholder="예: 3" autocomplete="off"></div>
+        <div><label for="f-no">번호</label><input id="f-no" type="text" inputmode="numeric"></div>
+        <div><label for="f-name">이름</label><input id="f-name" type="text" autocomplete="off"></div>
+        <button id="del" class="ghost" type="button">삭제</button>
+      </div>
+
+      <div id="planbox" class="planbox" hidden>
+        <div class="planhead">
+          <b>이 학생이 참여한 활동 선택 <span class="hint">(학교 활동 계획표 기준, 최대 5개)</span></b>
+          <span><span id="plancnt" class="plancnt"></span>
+            <input id="plan-file" type="file" accept=".xlsx,.xls,.csv" multiple hidden>
+            <button id="plan-btn" type="button">활동 계획표 불러오기</button>
+            <button id="plan-edit" type="button" title="불러온 목록을 고치거나, 한글 문서의 표를 붙여 넣거나, 직접 추가합니다">목록 확인·수정</button>
+            <button id="plan-tpl" type="button" title="이 앱이 바로 읽는 형식의 예시 엑셀을 받습니다">계획표 양식 받기</button></span>
+        </div>
+        <div id="planinfo" class="note"></div>
+        <div id="planlist" class="planlist"></div>
+      </div>
+
+      <div id="officerbox" class="field" hidden style="margin-bottom:14px">
+        <label for="f-officer">학생자치 임원 사항 (선택)<span class="hint">있으면 날짜와 관계없이 본문 맨 앞 첫 문장으로 씁니다. 구분(전교·학년·학급)과 재임기간을 넣어 주세요.</span></label>
+        <input id="f-officer" type="text" placeholder="예: 1학기 학급 학생자치회 부회장(2026.03.01.-2026.08.18.)" autocomplete="off">
+      </div>
+
+      <div class="grid4">
+        <div class="field">
+          <label for="f-evidence"><span id="lb-evidence"></span><span class="hint" id="hn-evidence"></span></label>
+          <textarea id="f-evidence" rows="5"></textarea>
+        </div>
+        <div class="field">
+          <label for="f-learning"><span id="lb-learning"></span><span class="hint" id="hn-learning"></span></label>
+          <textarea id="f-learning" rows="5"></textarea>
+        </div>
+        <div class="field">
+          <label for="f-community"><span id="lb-community"></span><span class="hint" id="hn-community"></span></label>
+          <textarea id="f-community" rows="5"></textarea>
+        </div>
+        <div class="field">
+          <label for="f-growth"><span id="lb-growth"></span><span class="hint" id="hn-growth"></span></label>
+          <textarea id="f-growth" rows="5"></textarea>
+        </div>
+        <div class="field full">
+          <label for="f-memo">교사 메모 (선택)<span class="hint" id="hn-memo"></span></label>
+          <textarea id="f-memo" rows="2"></textarea>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button id="gen" class="primary" type="button">AI 초안 생성</button>
+        <button id="genall" type="button">작성 안 된 학생 전체 생성</button>
+        <button id="stop" type="button" hidden>중지</button>
+        <span id="status" role="status"></span>
+      </div>
+
+      <div class="result">
+        <div class="result-head">
+          <h2 id="res-title">행동특성 및 종합의견</h2>
+          <span id="counter" class="counter">0 / 300자</span>
+        </div>
+        <div class="bar"><i id="barfill"></i></div>
+        <textarea id="f-result" rows="7" placeholder="AI 초안이 여기에 나타납니다. 직접 쓰거나 고쳐도 됩니다."></textarea>
+        <div id="checks" aria-live="polite"></div>
+        <div class="limits"><span>글자 수 기준</span> 최소 <input id="lim-min" type="number" min="0" max="3000" aria-label="최소 글자 수"> 최대 <input id="lim-max" type="number" min="1" max="3000" aria-label="최대 글자 수"> 자 <span id="limbyte" class="note"></span> <span id="limnote" class="note"></span></div>
+        <div class="row" style="justify-content:flex-start">
+          <button id="copy" type="button" style="flex:none">복사</button>
+          <button id="undo" type="button" style="flex:none" hidden title="AI로 다시 만들기 전 문구와 지금 문구를 서로 바꿉니다">이전 문구로 되돌리기</button>
+          <button id="ck" class="ckbtn" type="button" style="flex:none">교사 확인 완료로 표시</button>
+        </div>
+        <div class="note">학생 이름은 Gemini에 전송되지 않습니다. 번호와 위에 입력한 관찰 내용만 전송되므로, 관찰 내용에는 실명 대신 ‘이 학생’처럼 적어 주세요. 무료 키는 입력 내용이 Google의 서비스 개선에 쓰일 수 있으니 개인정보는 넣지 마세요. 2026학년도 기재요령은 AI가 만든 내용을 그대로 입력하는 것을 금지하고 윤문 보조만 허용하며, 허위·과장 여부의 최종 확인을 교사에게 요구합니다. 이 초안은 교사가 직접 관찰한 사실과 대조해 고쳐 쓴 뒤 입력하세요.</div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<section id="pane-speller" class="spell" role="tabpanel" hidden>
+  <div class="spell-side">
+    <div class="field">
+      <label for="sp-sec">영역</label>
+      <select id="sp-sec">
+        <option value="behavior">행동특성 및 종합의견</option>
+        <option value="autonomy">자율자치활동</option>
+        <option value="career">진로활동</option>
+        <option value="subject">교과세특 (과목은 교과세특 탭 입력값)</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="sp-student">학생 선택</label>
+      <select id="sp-student"></select>
+    </div>
+    <div class="field">
+      <label for="sp-text">① 원문 (앱에 저장된 결과)</label>
+      <textarea id="sp-text" rows="6"></textarea>
+      <div id="sp-count" class="note"></div>
+    </div>
+    <div class="row" style="justify-content:flex-start;gap:6px;flex-wrap:wrap">
+      <button id="sp-copy" class="primary" type="button" style="flex:none">① 문구 복사</button>
+      <button id="sp-ai" type="button" style="flex:none">앱에서 바로 교정 (Gemini)</button>
+      <button id="sp-paste" type="button" style="flex:none">② 클립보드에서 붙여넣기</button>
+    </div>
+    <div class="field">
+      <label for="sp-final">② 검사 후 최종 문구 <span class="hint">(검사기에서 고친 문구를 여기에 붙여넣기)</span></label>
+      <textarea id="sp-final" rows="6"></textarea>
+      <div id="sp-fcount" class="note"></div>
+      <div id="sp-diff" class="spdiff" hidden></div>
+    </div>
+    <ol class="note sp-steps">
+      <li>①을 복사해 오른쪽 검사기에 붙여 넣고 검사합니다.</li>
+      <li>검사기에서 고칠 곳의 대치어를 눌러 반영한 뒤 ‘복사하기’를 누르고, ② 칸에 붙여 넣습니다. (붙여넣기가 안 되면 ‘검사기를 새 창으로 열기’를 쓰세요.) (앱에서 바로 교정을 쓰면 ②가 자동으로 채워집니다.)</li>
+      <li>바뀐 부분을 확인한 뒤 ‘이 학생 결과로 저장’을 누르면 ②가 저장됩니다.</li>
+    </ol>
+    <button id="sp-save" type="button">② 이 학생 결과로 저장</button>
+    <div id="sp-msg" class="note" role="status"></div>
+    <button id="sp-go" type="button" hidden>해당 영역 탭에서 확인</button>
+    <a class="btnlink" href="https://nara-speller.co.kr/speller/" target="_blank" rel="noopener">검사기를 새 창으로 열기</a>
+    <div class="note">오른쪽 화면이 비어 있으면 사이트가 앱 안 표시를 막은 것이니 새 창으로 여세요. 앱이 검사기에 자동으로 붙여 넣거나 결과를 읽어 오는 것은 브라우저 보안상 불가능해서, 붙여 넣기는 직접 합니다.</div>
+  </div>
+  <div class="spell-frame">
+    <iframe id="sp-frame" title="나라 맞춤법 검사기" referrerpolicy="no-referrer" allow="clipboard-write; clipboard-read"></iframe>
+  </div>
+</section>
+
+<dialog id="pldlg" aria-labelledby="pltitle">
+  <div class="dlg">
+    <div class="dlg-head">
+      <h2 id="pltitle">활동 계획표 확인·수정</h2>
+      <button id="plclose" class="ghost" type="button">닫기</button>
+    </div>
+    <div class="dlg-body">
+      <p id="plsrc" class="note"></p>
+      <div class="plbar">
+        <span id="plsum" class="note"></span>
+        <button id="pl-bulkA" type="button" hidden>미지정 → 자율</button>
+        <button id="pl-bulkC" type="button" hidden>미지정 → 진로</button>
+      </div>
+      <div class="plbar">
+        <button id="pl-add" type="button">+ 한 줄 추가</button>
+        <button id="pl-ai" type="button" title="학교 양식이 달라 잘 읽히지 않을 때 AI가 계획표를 읽어 목록을 만듭니다 (계획표 내용만 전송, 학생 정보 없음)">AI로 다시 읽기</button>
+        <button id="pl-clear" type="button" class="ghost">목록 모두 지우기</button>
+        <span id="plaimsg" class="note"></span>
+      </div>
+      <details id="pl-pastebox">
+        <summary style="cursor:pointer;color:var(--accent);font-weight:500">한글·엑셀 표를 복사해 붙여넣기 (한글 hwp 계획표는 이 방법으로)</summary>
+        <p class="note">한글이나 엑셀에서 계획표의 표를 드래그해 복사(Ctrl+C)한 뒤 아래에 붙여 넣으세요. 한 줄에 활동 하나(일자·요일·활동명·시수 순서는 상관없음)로 읽고, 중간에 “진로활동” 같은 영역 제목 줄이 있으면 영역이 바뀝니다.</p>
+        <div class="plbar"><label for="pl-psec">영역 제목이 없을 때</label><select id="pl-psec" style="width:auto"><option value="autonomy">자율·자치활동</option><option value="career">진로활동</option></select></div>
+        <textarea id="pl-paste" rows="6" placeholder="3.4	수	학교폭력예방교육	1&#10;3.18	수	학생자치회 임원 선거	1&#10;진로활동&#10;4.29	수	진로캠프	3"></textarea>
+        <button id="pl-pasteadd" type="button">붙여넣은 내용 목록에 추가</button>
+      </details>
+      <div class="pltable-wrap">
+        <table class="pltable"><thead><tr><th style="width:118px">영역</th><th style="width:96px">일자</th><th>활동명</th><th style="width:64px">시수</th><th style="width:64px"></th></tr></thead><tbody id="pl-rows"></tbody></table>
+      </div>
+    </div>
+    <div class="dlg-foot">
+      <button id="pl-save" class="primary" type="button">저장</button>
+      <button id="pl-cancel" type="button">취소</button>
+      <span id="plmsg" class="note" role="status"></span>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="exdlg" aria-labelledby="extitle">
+  <div class="dlg">
+    <div class="dlg-head">
+      <h2 id="extitle">작성 예시</h2>
+      <button id="exclose" class="ghost" type="button">닫기</button>
+    </div>
+    <div class="dlg-body">
+      <p class="note">유형별로 입력 메모와 완성 문구를 짝으로 보여 줍니다. 문장을 그대로 쓰지 말고 말투와 분량을 참고하세요.</p>
+      <div id="extabs" class="extabs" role="tablist" aria-label="예시 유형"></div>
+      <div id="exbody" class="exbody"></div>
+    </div>
+    <div class="dlg-foot">
+      <button id="exload" class="primary" type="button">현재 학생 칸에 불러오기</button>
+      <label class="chk" for="fewshot"><input id="fewshot" type="checkbox">AI 지침에 예시 문체 반영</label>
+      <span class="note">켜면 AI가 예시의 분량과 말투를 참고하지만 학생 문구가 비슷해질 수 있어, 기본은 꺼 둡니다.</span>
+    </div>
+  </div>
+</dialog>
+
+<script>
+(function(){
+'use strict';
+var $=function(s){return document.querySelector(s)};
+var PLAN_KEY='saenggibu-plan-v1', MAXPICK=5, plan={name:'',items:[]};
+var STU_KEY='haengbal-students-v1', SET_KEY='haengbal-settings-gemini-v1', SEC_KEY='saenggibu-section-v1';
+var FIELDS=['evidence','learning','community','growth'];
+var EMPTY=Object.freeze({evidence:'',learning:'',community:'',growth:'',memo:'',result:'',picks:Object.freeze([])});
+var students=[], sel=null, busy=false, stopFlag=false, activeSec='behavior', lastRoster='behavior';
+
+function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function uid(){return 's'+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function len(t){return Array.from(t||'').length}
+/* 나이스(NEIS) 바이트: 한글 3Byte, 영문·숫자·공백·줄바꿈 1Byte.
+   그 밖의 문자(가운뎃점 ·, 둥근 따옴표 ‘’ 등)는 넘치지 않도록 3Byte로 넉넉히 셈 */
+function bytes(t){
+  var b=0;
+  Array.from(String(t||'').replace(/\r\n?/g,'\n')).forEach(function(ch){b+=ch.charCodeAt(0)<128?1:3});
+  return b;
+}
+function maxB(sec){return LIM[sec||activeSec].max*3}
+function fmt(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,',')}
+
+/* ---------- 저장 · 영역별 기록 ----------
+   행동특성 기록은 학생 객체에 그대로 두고(이전 데이터 호환),
+   다른 영역은 s.rec[영역] (교과세특은 s.rec['subject::과목']) 에 따로 보관한다. */
+var saveT;
+var dirty=false,lastBk='';
+function bkStat(){var e=document.getElementById('bk-stat');if(e)e.textContent=lastBk?('마지막 파일 저장 '+lastBk+(dirty?' · 이후 변경 있음':' · 변경 없음')):(dirty?'아직 파일로 저장하지 않았습니다':'')}
+function save(){dirty=true;bkStat();clearTimeout(saveT);saveT=setTimeout(function(){try{localStorage.setItem(STU_KEY,JSON.stringify(students))}catch(e){}},250)}
+function loadStudents(){try{students=JSON.parse(localStorage.getItem(STU_KEY)||'[]')||[]}catch(e){students=[]}migrateSubject()}
+/* 행동특성·자율자치·진로는 공통 명단(s.sub 없음), 교과세특은 과목별 별도 명단(s.sub=과목명) */
+function scopeFor(sec){
+  if(sec==='subject'){var sj=subj();return sj?students.filter(function(x){return (x.sub||'')===sj}):[]}
+  return students.filter(function(x){return !x.sub});
+}
+function scope(){return scopeFor(activeSec)}
+function scopeKey(sec){return sec==='subject'?'subject::'+subj():'common'}
+var selMem={};
+function ensureSel(){
+  var sc=scope(),m=selMem[scopeKey(activeSec)];
+  sel=sc.some(function(x){return x.id===m})?m:(sc[0]?sc[0].id:null);
+}
+// 이전 버전: 공통 학생에 붙어 있던 과목별 기록을 과목 전용 학생으로 분리
+function migrateSubject(){
+  var add=[],changed=false;
+  students.forEach(function(st){
+    if(st.sub||!st.rec)return;
+    Object.keys(st.rec).forEach(function(k){
+      if(k.indexOf('subject::')!==0)return;
+      var nm=k.slice(9),c={id:uid(),no:st.no,name:st.name,sub:nm,evidence:'',learning:'',community:'',growth:'',memo:'',result:'',rec:{}};
+      c.rec[k]=st.rec[k];add.push(c);delete st.rec[k];changed=true;
+    });
+  });
+  if(changed){students=students.concat(add);try{localStorage.setItem(STU_KEY,JSON.stringify(students))}catch(e){}}
+}
+function numOr(v){var n=parseInt(v,10);return isNaN(n)?1e9:n}
+function sortStudents(){students.sort(function(a,b){return (numOr(a.cls)-numOr(b.cls))||(numOr(a.no)-numOr(b.no))})}
+function subjects(){var m={},o=[];students.forEach(function(x){if(x.sub){if(!m[x.sub]){m[x.sub]={n:x.sub,c:0};o.push(m[x.sub])}m[x.sub].c++}});return o}
+function blank(no,name){return {id:uid(),no:no||'',name:name||'',evidence:'',learning:'',community:'',growth:'',memo:'',result:''}}
+function isExample(s){return (s.name||'').indexOf('예시 학생')===0}
+function subj(){return ($('#f-subject').value||'').trim()}
+function recKey(sec,sn){return sec==='subject'?'subject::'+(sn!=null?String(sn).trim():subj()):sec}
+function rec(s,sec,sn){sec=sec||activeSec;if(sec==='behavior')return s;var k=recKey(sec,sn);return (s.rec&&s.rec[k])||EMPTY}
+function recW(s,sec,sn){
+  sec=sec||activeSec;if(sec==='behavior')return s;
+  var k=recKey(sec,sn);if(!s.rec)s.rec={};
+  if(!s.rec[k])s.rec[k]={evidence:'',learning:'',community:'',growth:'',memo:'',result:'',picks:[],officer:''};
+  return s.rec[k];
+}
+
+/* ---------- 영역 설정 ---------- */
+function mkCols(p){
+  var c=[['no',/번호|^no\.?$/i],['name',/이름|성명/]];
+  if(p.subject){c.push(['subject',/과목/]);c.push(['cls',/^반$|^학급$|^class$/i])}
+  c.push(['evidence',p.evidence],['learning',p.learning],['community',p.community],['growth',p.growth],['memo',/메모|참고|비고/],['result',p.result]);
+  return c;
+}
+var CFG={
+  behavior:{
+    title:'행동특성 및 종합의견', file:'행동특성', sentences:'4~5',
+    labels:{evidence:'관찰 근거 및 행동 사실',learning:'학습 태도 및 자기주도성',community:'공동체성 및 인성',growth:'성장과 변화 및 발전 가능성'},
+    hints:{evidence:'교실·학교에서 실제로 본 행동과 에피소드',learning:'수업 집중, 과제 책임감, 학습 습관의 변화',community:'나눔, 배려, 협력, 규칙 준수, 소통',growth:'학기 초와 비교한 변화, 앞으로의 기대'},
+    phs:{evidence:'예: 모둠 활동에서 의견이 갈릴 때 양쪽 이야기를 끝까지 듣고 절충안을 냄',learning:'예: 플래너로 복습 계획을 세우고 피드백을 받으면 바로 고쳐 제출함',community:'예: 1인 1역할로 환경 정리를 맡아 꾸준히 하고, 어려워하는 친구를 먼저 도움',growth:'예: 소극적이던 발표를 꾸준히 연습해 2학기에는 자기 의견을 또렷이 말함'},
+    memoHint:'AI에게 전달할 추가 참고 사항. 기재 불가 항목은 쓰지 마세요.',
+    limitNote:'2026학년도 중학교 행동특성 및 종합의견은 300자(공백 포함)입니다.',
+    sample:['모둠 활동에서 의견이 갈릴 때 양쪽 이야기를 듣고 절충안을 냄','플래너로 복습 계획을 세우고 피드백을 바로 반영함','전학 온 친구에게 먼저 학교 생활을 안내함','발표를 꺼렸으나 꾸준히 연습해 2학기에는 의견을 또렷이 말함'],
+    rules:['학습 태도, 공동체성과 인성, 성장과 변화를 균형 있게 담되, 제공되지 않은 영역은 억지로 채우지 않습니다.','단점이나 부정적 특성은 구체적 행동을 근거로 하고, 개선하려는 노력이나 변화, 향후 기대와 함께 교육적으로 서술합니다.','방과후학교 활동과 영재교육 이수 내용은 쓰지 않습니다.'],
+    cols:mkCols({evidence:/관찰|근거|행동\s*사실/,learning:/학습|자기주도/,community:/공동체|인성/,growth:/성장|변화|발전/,result:/종합의견|행동특성|기존|최종|초안|결과/})
+  },
+  autonomy:{
+    title:'자율·자치활동 특기사항', file:'자율자치활동', sentences:'5~7',
+    labels:{evidence:'구체적 역할과 실천 행동',learning:'참여도와 책임감',community:'협업과 갈등 조정',growth:'성장과 변화'},
+    hints:{evidence:'학급·학교 활동에서 맡은 역할과 직접 한 행동 (행동 동사로)',learning:'1인 1역할 수행, 회의·행사 참여 태도',community:'모둠·학급 안에서 의견 조율, 협력 사례',growth:'활동 전후의 변화와 배움'},
+    phs:{evidence:'예: 분리수거 캠페인에서 안내 표지판 도안을 직접 그려 제작함',learning:'예: 1인 1역할(칠판 정리)을 한 학기 동안 점검표에 빠짐없이 수행함',community:'예: 스마트폰 사용 규칙 회의에서 양측 입장을 절충한 대안을 발언함',growth:'예: 처음에는 듣기만 했으나 2학기에는 자기 의견을 근거와 함께 말함'},
+    memoHint:'행사 참석 사실만 나열하지 말고 학생의 구체적 행동을 적어 주세요. (임원 사항은 위 ‘학생자치 임원 사항’ 칸에)',
+    limitNote:'최대 500자(기초자료 가이드 기준)이며 최소값은 임의 설정입니다. 교육정보시스템의 영역별 최대 글자수를 확인하세요.',
+    sample:['분리수거 캠페인에서 안내 표지판 도안을 직접 제작함','1인 1역할(칠판 정리)을 한 학기 동안 빠짐없이 수행함','역할 분담으로 의견이 갈리자 각자 잘하는 일을 먼저 묻고 순서를 다시 정함','처음에는 듣기만 했으나 2학기에는 자기 의견을 근거와 함께 말함'],
+    rules:['교사가 선택한 활동(행사)이 있으면 각 활동을 ‘행사명(2026.00.00.) 학생의 구체적 역할·행동·성장.’ 형식으로 쓰고, 행사명과 날짜는 제공된 그대로 한 글자도 바꾸지 않으며 날짜순으로 배열합니다. 선택한 활동이 4~5개이면 모두 같은 형식으로 한 문단에 씁니다.','단순 참석 사실이나 행사 나열은 피하고, 활동마다 학생의 구체적 역할과 행동 사실, 협업·갈등 조정, 성장 과정을 중심으로 서술합니다. 관찰 기록에 없는 행동은 지어내지 말고, 기록이 부족한 활동은 참여 태도와 배움을 과장 없이 한 문장으로만 씁니다.','학생자치 임원 사항이 입력되면 다른 활동의 날짜와 관계없이 본문 첫 문장으로, 입력된 표기(예: 1학기 학급 학생자치회 부회장(2026.03.01.-2026.08.18.))를 그대로 쓰고 이어서 임원으로서의 구체적 역할을 서술합니다. 그 뒤에 선택한 활동을 날짜순으로 씁니다. 입력되지 않은 직책이나 기간은 만들지 않습니다.','자율탐구 활동은 주제 선정 노력, 자료 수집·분석 태도 같은 탐구 특성만 서술하고, 소논문 제목·연구 주제·참여 인원·소요 시간은 쓰지 않습니다.','체험 프로그램 비고란의 외부 강사명, 사설 기관·업체명은 쓰지 않습니다.'],
+    cols:mkCols({evidence:/역할|실천|행동|근거/,learning:/참여|책임/,community:/협업|갈등|협력/,growth:/성장|변화|배움/,result:/자율|특기사항|기존|최종|초안|결과/})
+  },
+  career:{
+    title:'진로활동 특기사항', file:'진로활동', sentences:'5~7',
+    labels:{evidence:'진로 고민과 탐색 과정',learning:'자기이해 노력',community:'체험 활동과 후속 탐구',growth:'가치관 형성과 진학·미래 계획'},
+    hints:{evidence:'진로상담에서 드러난 고민, 관심 분야를 알아본 과정',learning:'진로검사 해석, 강점·약점에 대한 인식',community:'진로체험 소감, 던진 질문, 이후 독서·조사',growth:'직업·학업에 대한 생각의 변화, 고교 진학과 역량 계발 계획'},
+    phs:{evidence:'예: 상담에서 환경 뉴스를 본 뒤 쓰레기 처리 방식이 궁금해졌다고 이야기함',learning:'예: 흥미검사 결과를 보고 자료를 정리하는 활동에서 만족을 느낀다고 해석함',community:'예: 직업인 특강에서 근무 환경에 대해 질문하고 관련 도서를 찾아 읽음',growth:'예: 직업명보다 일의 내용과 필요한 역량을 먼저 살펴보게 됨'},
+    memoHint:'희망 직업명만 나열하지 말고 관심 분야와 탐색 과정을 적어 주세요. 진로가 정해지지 않았으면 ‘다양한 분야를 탐색 중’으로 적습니다.',
+    limitNote:'최대 500자(기초자료 가이드 기준)이며 최소값은 임의 설정입니다. 교육정보시스템의 영역별 최대 글자수를 확인하세요.',
+    sample:['상담에서 환경 뉴스를 본 뒤 쓰레기 처리 방식이 궁금해졌다고 이야기함','흥미검사 결과를 보고 자료를 정리하는 활동에서 만족을 느낀다고 해석함','직업인 특강에서 근무 환경에 대해 질문하고 관련 도서를 찾아 읽음','직업명보다 일의 내용과 필요한 역량을 먼저 살펴보게 됨'],
+    rules:['1년간의 활동을 단순 나열하지 않고 ‘자기이해 → 탐색·체험 → 발전적 성찰’의 흐름으로 한 편의 글처럼 연결해 서술하고, 마지막은 진로를 능동적으로 설계해 나가는 모습이나 앞으로의 계획으로 맺습니다.','교사가 선택한 활동(진로검사, 진로캠프, 진로체험 등)은 ‘활동명(2026.00.00.) 학생의 구체적 행동·질문·깨달음.’ 형식으로 쓰고, 활동명과 날짜는 제공된 그대로 한 글자도 바꾸지 않으며 날짜순으로 배열합니다. 관찰 기록에 없는 질문이나 후속 탐구는 지어내지 않습니다.','희망 직업명 하나만 적는 서술을 피하고, 관심 분야에 대한 의문, 탐색 과정, 자기이해 노력, 체험 후 후속 탐구로 이어진 과정을 중심으로 서술합니다.','진로검사는 검사 결과 자체보다 학생이 결과를 어떻게 해석하고 자기이해로 연결했는지를 서술합니다.','진로체험 기관명·강사명·상호명은 쓰지 않습니다.','진로가 정해지지 않은 경우 ‘다양한 분야를 탐색 중인 관심사’ 중심으로 서술합니다.'],
+    cols:mkCols({evidence:/고민|탐색|상담/,learning:/자기이해|검사|이해/,community:/체험|후속|탐구/,growth:/가치관|진학|계획|변화/,result:/진로활동|특기사항|기존|최종|초안|결과/})
+  },
+  subject:{
+    title:'교과 세부능력 및 특기사항', file:'교과세특', sentences:'5~7',
+    labels:{evidence:'성취수준과 개념 이해',learning:'수행 과정',community:'교과 역량이 드러난 장면',growth:'태도와 성장'},
+    hints:{evidence:'관련 성취기준과 학생이 도달한 이해 수준',learning:'과제명, 세운 가설, 분석한 자료, 겪은 오류와 극복 과정',community:'탐구력, 추론력, 의사소통 등 교과 고유 역량이 보인 장면',growth:'복습 습관, 오개념을 고쳐 가는 노력'},
+    phs:{evidence:'예: 상태 변화 단원에서 입자 배열과 열의 출입을 연결해 설명함',learning:'예: 물이 얼 때 부피 변화 실험에서 가설을 세우고 시간별로 측정함',community:'예: 실험 결과를 입자 모형 그림으로 모둠원에게 설명함',growth:'예: 배움일지로 오개념을 스스로 고침'},
+    memoHint:'수행평가 과제명, 평가 척도 등 추가 참고 사항. 대회·방과후·소논문·MOOC 내용은 쓰지 마세요.',
+    limitNote:'기본값은 임의 설정입니다. 교육정보시스템의 영역별 최대 글자수에 맞춰 바꾸세요.',
+    sample:['상태 변화 단원에서 입자 배열과 열의 출입을 연결해 설명함','물이 얼 때 부피 변화 실험에서 가설을 세우고 시간별로 측정함','실험 결과를 입자 모형 그림으로 모둠원에게 설명함','배움일지로 증발과 끓음에 대한 오개념을 스스로 고침'],
+    rules:['성취기준과 성취수준에 근거해 학생 개인의 성취 과정과 특성이 드러나게 서술합니다.','수업 활동의 단순 나열과 성취기준에 있는 지식의 단순 서술은 피하고, 수행 과정(가설, 자료 분석, 오류와 극복)과 교과 역량이 드러난 장면을 구체적으로 서술합니다.','교내외 대회 참여·수상, 방과후학교, 소논문, K-MOOC 등은 쓰지 않습니다.'],
+    cols:mkCols({subject:true,evidence:/성취|기준|수준/,learning:/수행|과정|과제/,community:/역량|교과|장면/,growth:/태도|성장/,result:/세특|세부능력|특기사항|기존|최종|초안|결과/})
+  }
+};
+// 글자 수 기준(최소·최대). 행동특성 300자, 자율자치·진로 500자(기초자료 가이드 기준). 최소값과 교과세특은 임의 기본값이며 화면에서 바꿀 수 있다.
+var LIM={behavior:{min:200,max:300},autonomy:{min:400,max:500},career:{min:400,max:500},subject:{min:300,max:500}};
+function band(sec){var l=LIM[sec],d=l.max-l.min;return {lo:l.min+Math.round(d*0.3),hi:l.max-Math.round(d*0.1)}}
+
+/* ---------- 작성 예시 ---------- */
+var EXS={
+ behavior:[
+  {label:'차분한 자기관리형',
+   evidence:'학급 1인 1역할(환경 정리)을 한 학기 동안 빠짐없이 수행함. 점심시간에 전학 온 친구에게 먼저 말을 걸고 학교 생활을 안내함.',
+   learning:'수업 시간에 차분히 집중하고 플래너로 복습 계획을 세움. 과제를 기한 내에 제출하고, 피드백을 받으면 바로 고쳐서 다시 제출함.',
+   community:'청소 시간에 맡은 구역을 끝까지 정리하고, 친구가 힘들어하면 먼저 도움. 학급 규칙을 스스로 지킴.',
+   growth:'1학기에는 발표를 꺼렸으나 연습을 이어 가 2학기에는 자기 의견을 또렷이 말함.',
+   result:'평소 차분한 태도로 수업에 집중하며 플래너로 복습 계획을 세워 과제를 기한 내에 완수하고, 피드백을 받으면 바로 고쳐 다시 제출하는 자기관리 능력을 보임. 학급 1인 1역할로 환경 정리를 한 학기 동안 빠짐없이 맡았고, 전학 온 친구에게 먼저 다가가 학교 생활을 안내하는 등 배려와 협력을 실천함. 1학기에 소극적이던 발표를 꾸준히 연습하여 2학기에는 자기 의견을 또렷이 말하는 모습을 보여 앞으로 학업과 공동체 생활 모두에서의 성장이 기대됨.'},
+  {label:'중재·협력형',
+   evidence:'모둠 활동에서 의견이 갈리자 양쪽 이야기를 끝까지 듣고 절충안을 제시해 합의를 이끎. 학급 회의에서 사회를 맡아 발언 순서를 정리함.',
+   learning:'모르는 내용은 쉬는 시간에 교사를 찾아와 질문함. 오답 노트를 만들어 틀린 문제를 다시 풀어 봄.',
+   community:'소외된 모둠원에게 역할을 나눠 주고 참여하도록 격려함. 학급 행사 준비 때 자발적으로 자료 제작을 맡음.',
+   growth:'처음에는 자기 의견을 앞세웠으나 친구 의견을 먼저 묻는 습관이 생김. 협력적 의사소통 능력이 계속 자랄 것으로 기대됨.',
+   result:'모둠 활동에서 의견이 갈리자 양쪽 이야기를 끝까지 듣고 절충안을 제시하여 합의를 이끌어냄. 학급 회의에서 사회를 맡아 발언 순서를 정리하고, 소외된 모둠원에게 역할을 나눠 주며 참여를 격려함. 모르는 내용은 쉬는 시간에 질문하고 오답 노트로 보완하는 자기주도적 학습 태도를 보임. 처음에는 자기 의견을 앞세웠으나 친구 의견을 먼저 묻는 습관이 생겨 협력적 소통 능력의 성장이 기대됨.'},
+  {label:'조용하고 꾸준한 유형',
+   evidence:'조용하지만 맡은 일은 끝까지 해냄. 학급 도서 정리 당번을 매주 거르지 않고 수행함.',
+   learning:'수업 중 필기를 꼼꼼히 하고, 수행평가 준비를 일찍 시작해 여유 있게 제출함. 호기심이 생기면 관련 자료를 찾아 정리해 옴.',
+   community:'친구 말을 끝까지 듣고, 갈등이 생기면 감정을 가라앉힌 뒤 대화함. 공용 물품을 아껴 쓰고 제자리에 둠.',
+   growth:'모둠 활동에서 의견을 내는 횟수가 늘고 자신감이 붙음. 꾸준함을 바탕으로 학업과 학급 생활 모두에서 발전이 기대됨.',
+   result:'조용하지만 맡은 일은 끝까지 해내는 학생으로, 학급 도서 정리 당번을 매주 거르지 않고 수행함. 수업 중 필기를 꼼꼼히 하고 수행평가 준비를 일찍 시작하여 여유 있게 제출하며, 궁금한 내용은 관련 자료를 찾아 정리해 옴. 친구와 갈등이 생기면 감정을 가라앉힌 뒤 대화로 풀어 가는 모습을 보임. 모둠 활동에서 의견을 내는 횟수가 늘어 자신감이 자라고 있어 학업과 학급 생활 모두에서 발전이 기대됨.'},
+  {label:'갈등을 딛고 성장한 유형',
+   evidence:'1학기에 친구와 말다툼이 잦았고 수업 중 잡담으로 주의를 받은 일이 몇 차례 있었음. 담임과 상담한 뒤 감정이 올라오면 잠시 자리를 피하고 차분히 말하는 방법을 연습함.',
+   learning:'수업에 집중하는 시간이 짧았으나, 앞자리에서 수업을 들으며 집중하는 시간이 늘어남. 과제 제출 횟수가 1학기보다 늘어남.',
+   community:'다툼이 있었던 친구에게 먼저 사과하고 화해함. 학교 체육 행사 준비에서 응원 도구 제작에 적극 참여함.',
+   growth:'2학기 들어 갈등 횟수가 눈에 띄게 줄고 자기 감정을 말로 표현하려고 노력함. 지속적인 지도와 격려로 더 안정된 학교생활이 기대됨.',
+   result:'1학기에 친구와 말다툼이 잦아 담임과 상담하였고, 이후 감정이 올라오면 잠시 자리를 피한 뒤 차분히 말하는 방법을 연습함. 수업에 집중하는 시간이 점차 늘고 과제 제출 횟수도 1학기보다 늘어남. 다툼이 있었던 친구에게 먼저 사과하여 화해하였으며 학교 체육 행사 준비에서 응원 도구 제작에 적극 참여함. 2학기에는 갈등 횟수가 눈에 띄게 줄고 자기 감정을 말로 표현하려는 노력이 이어져 지속적인 지도와 격려로 더 안정된 학교생활이 기대됨.'}
+ ],
+ autonomy:[
+  {label:'학급 회의·캠페인 참여형',
+   officer:'1학기 학급 학생자치회 부회장(2026.03.01.-2026.08.18.)',
+   evidence:'학급 회의에서 스마트폰 사용 규칙을 정할 때 찬성과 반대 입장을 모두 칠판에 정리하고, 수업 중에는 보관함에 두고 쉬는 시간에는 사용하자는 대안을 발언함. 분리수거 캠페인에서 안내 표지판 도안을 직접 그려 제작함.',
+   learning:'1인 1역할(칠판 정리)을 한 학기 동안 점검표에 빠짐없이 수행함. 학급 자치 회의에 매번 안건 메모를 준비해 참여함.',
+   community:'캠페인 준비 중 모둠원 사이에 역할 분담으로 의견이 갈리자 각자 잘하는 일을 먼저 묻고 순서를 다시 정해 갈등을 줄임.',
+   growth:'처음에는 회의에서 듣기만 했으나 2학기에는 자기 의견을 근거와 함께 말함. 캠페인 후 소감문에 홍보 방법을 더 다양하게 해 보고 싶다고 씀.',
+   result:'1학기 학급 학생자치회 부회장(2026.03.01.-2026.08.18.)으로서 매주 자치회의 안건을 정리하고 급우들의 건의를 모아 전달함. 학교폭력예방교육(학교문화책임규약)(2026.03.04.) 학급 책임규약 제정 회의에서 스마트폰 사용 규칙에 대한 찬반 입장을 칠판에 정리하고 수업 중에는 보관함에 두자는 절충안을 발언하여 합의에 기여함. 학생회장 선거(2026.03.18.) 투표 관리 도우미로 명단 확인과 투표 안내를 맡아 공정한 절차를 성실히 지원함. 교내체육한마당(2026.05.22.) 응원 도구 제작에서 역할 분담으로 의견이 갈리자 각자 잘하는 일을 먼저 묻고 순서를 정해 협업을 이끎. 환경교육(2026.06.17.) 교내 분리배출 실태를 살펴 안내 표지판 도안을 직접 제작함. 처음에는 듣기만 했으나 2학기에는 자기 의견을 근거와 함께 말하며 자치활동에 주도적으로 참여하는 태도로 성장함.'}
+ ],
+ career:[
+  {label:'관심 분야를 넓혀 가는 유형',
+   evidence:'진로상담에서 환경 문제를 다룬 뉴스를 본 뒤 도시의 쓰레기 처리 방식이 궁금해졌다고 이야기함. 희망 분야는 아직 정하지 못했고 환경과 과학 쪽을 폭넓게 알아보고 있다고 말함.',
+   learning:'흥미검사 결과를 보고 탐구하고 자료를 정리하는 활동에서 만족을 느낀다고 해석함. 사람 앞에서 설명하는 일은 부담스러워 연습이 필요하다고 스스로 정리함.',
+   community:'직업인 특강에서 현장 근무 환경과 어려운 점에 대해 질문함. 특강 후 관련 도서를 도서관에서 찾아 읽고 새로 알게 된 점을 소감문에 적음.',
+   growth:'1학기에는 직업명 하나만 막연히 생각했으나 2학기에는 일의 내용과 필요한 역량을 먼저 살펴보게 됨. 고등학교에서 탐구 경험을 쌓겠다는 계획을 세움.',
+   result:'진로표준화검사(2026.05.13.) 결과를 보고 탐구하고 자료를 정리하는 일에 흥미가 높다고 해석하며 자신의 강점과 사람 앞에서 설명하는 일의 연습 필요성을 스스로 정리함. 자아이해역량강화진로캠프(2026.04.29.)에서 궁금한 것을 끝까지 찾아보는 사람이라는 가치 키워드를 도출함. 꿈디딤진로융합활동(2026.03.16.) 환경생태 주제관에서 도시의 쓰레기 처리 방식이 궁금하다고 질문하고, 이후 관련 도서를 찾아 읽어 새로 알게 된 점을 소감문에 정리함. 진로 희망 분야는 아직 정하지 못했으나 환경과 과학 분야를 폭넓게 탐색 중이며, 1학기에는 직업명만 막연히 생각했으나 2학기에는 일의 내용과 필요한 역량을 먼저 살펴보게 됨. 고등학교에서 탐구 경험을 쌓겠다는 계획을 세워 자신의 진로를 능동적으로 설계해 나가는 성장세를 보임.'}
+ ],
+ subject:[
+  {label:'과학: 상태 변화 실험',
+   evidence:'물질의 상태 변화 단원에서 고체·액체·기체의 입자 배열과 상태 변화 때 열의 출입을 연결해 설명하는 성취기준에 도달함.',
+   learning:'물이 얼 때 부피가 늘어나는 까닭을 알아보는 실험에서 가설을 세우고 얼음의 높이를 시간별로 측정해 표로 정리함. 처음에는 측정 간격이 일정하지 않아 자료가 고르지 않았으나, 간격을 정해 다시 측정함.',
+   community:'실험 결과를 입자 모형 그림으로 나타내 모둠원에게 설명하는 과정에서 과학적 의사소통 능력과 탐구력이 드러남.',
+   growth:'수업이 끝나면 배운 개념을 배움일지에 정리하고, 증발과 끓음을 같은 현상으로 이해했던 오개념을 질문과 자료 확인으로 스스로 고침.',
+   result:'물질의 상태 변화 단원에서 고체, 액체, 기체의 입자 배열과 상태 변화 때 열의 출입을 연결해 설명하는 성취기준에 도달함. 물이 얼 때 부피가 늘어나는 까닭을 알아보는 실험에서 가설을 세우고 얼음의 높이를 시간별로 측정해 표로 정리하였으며, 측정 간격이 고르지 않아 자료에 차이가 생기자 간격을 일정하게 정해 다시 측정하는 끈기를 보임. 실험 결과를 입자 모형 그림으로 나타내 모둠원에게 설명하며 과학적 탐구력과 의사소통 능력을 보여 줌. 수업이 끝나면 배운 개념을 배움일지에 정리하고, 증발과 끓음을 같은 현상으로 이해했던 오개념을 질문과 자료 확인으로 스스로 고치는 등 메타인지적 학습 태도가 돋보임.'}
+ ]
+};
+function exList(){return EXS[activeSec]||[]}
+
+/* ---------- 상태 표시 ---------- */
+function hasInput(s){var r=rec(s);return FIELDS.some(function(k){return (r[k]||'').trim()})||pickedItems(s).length>0||!!(activeSec==='autonomy'&&(rec(s).officer||'').trim())}
+function stateOf(s){var r=rec(s);return (r.result||'').trim()?(r.checked?'ok':'done'):(hasInput(s)?'ready':'empty')}
+var STL={ok:'교사 확인',done:'초안 완료',ready:'입력됨',empty:'입력 전'};
+
+function renderList(){
+  var list=$('#list'), top=list.scrollTop;
+  list.innerHTML='';
+  var sc=scope();
+  sc.forEach(function(s){
+    var b=document.createElement('button');
+    var st=stateOf(s);
+    b.type='button';b.className='tab'+(s.id===sel?' on':'');
+    b.setAttribute('role','tab');b.setAttribute('aria-selected',s.id===sel?'true':'false');
+    b.dataset.id=s.id;
+    b.innerHTML='<span class="no">'+(activeSec==='subject'&&s.cls?esc(s.cls)+'-':'')+(esc(s.no)||'–')+'</span><span class="nm">'+(esc(s.name)||'이름 없음')+'</span><span class="st st-'+st+'">'+STL[st]+'</span>';
+    list.appendChild(b);
+  });
+  list.scrollTop=top;
+  var ck=sc.filter(function(x){return stateOf(x)==='ok'}).length;
+  $('#count').textContent=(activeSec==='subject'?(subj()?subj()+' 수강 ':'과목 선택 전 '):'')+'학생 '+sc.length+'명'+(sc.length?' · 확인 '+ck:'');
+  var dl=$('#subjlist'),have={};
+  Array.prototype.forEach.call(dl.options,function(o){have[o.value]=1});
+  subjects().forEach(function(x){if(!have[x.n]){var o=document.createElement('option');o.value=x.n;dl.appendChild(o)}});
+}
+function cur(){return scope().find(function(s){return s.id===sel})||null}
+
+function applyCfg(){
+  var c=CFG[activeSec];
+  FIELDS.forEach(function(k){
+    $('#lb-'+k).textContent=c.labels[k];$('#hn-'+k).textContent=c.hints[k];$('#f-'+k).placeholder=c.phs[k];
+  });
+  $('#hn-memo').textContent=c.memoHint;
+  $('#res-title').textContent=c.title;
+  $('#subjbar').hidden=activeSec!=='subject';
+  $('#lim-min').value=LIM[activeSec].min;$('#lim-max').value=LIM[activeSec].max;
+  $('#limnote').textContent=c.limitNote;
+  exIdx=0;
+}
+function loadEditor(){
+  var s=cur(), needSubj=activeSec==='subject'&&!subj();
+  $('#editor').hidden=!s||needSubj;
+  $('#emptyview').hidden=!!s&&!needSubj;
+  $('#empty-msg1').textContent=needSubj?'위에서 과목명을 먼저 입력해 주세요. 교과세특은 과목마다 따로 학생을 등록합니다.':(activeSec==='subject'?subj()+' 과목의 학생이 아직 없습니다. 왼쪽에서 ‘+ 학생 추가’를 누르거나 엑셀 파일을 불러오세요. (다른 영역의 학생 명단과는 별개입니다.)':'아직 학생이 없습니다. 왼쪽에서 ‘+ 학생 추가’를 누르거나 엑셀 파일을 불러오세요.');
+  var sp=$('#subjpick');sp.innerHTML='';
+  if(activeSec==='subject'&&(!s||needSubj)){
+    var others=subjects().filter(function(x){return x.n!==subj()});
+    if(others.length){
+      var lab=document.createElement('span');lab.className='note';lab.textContent='저장된 과목 (눌러서 열기):';sp.appendChild(lab);
+      others.forEach(function(x){var b=document.createElement('button');b.type='button';b.textContent=x.n+' ('+x.c+'명)';
+        b.addEventListener('click',function(){$('#f-subject').value=x.n;saveSettings();ensureSel();renderList();loadEditor()});sp.appendChild(b)});
+    }
+  }
+  if(!s||needSubj)return;
+  var r=rec(s);
+  $('#f-no').value=s.no;$('#f-name').value=s.name;$('#f-memo').value=r.memo||'';
+  $('#clsbox').hidden=activeSec!=='subject';$('#idrow').classList.toggle('withcls',activeSec==='subject');$('#f-cls').value=s.cls||'';
+  FIELDS.forEach(function(k){$('#f-'+k).value=r[k]||''});
+  $('#f-result').value=r.result||'';
+  $('#officerbox').hidden=activeSec!=='autonomy';
+  $('#f-officer').value=activeSec==='autonomy'?(r.officer||''):'';
+  renderPlan();
+  setStatus('');
+  updateCounter();
+  resUi();
+}
+/* 되돌리기·교사 확인 버튼 상태 */
+function resUi(){
+  var s=cur();if(!s)return;var r=rec(s);
+  $('#undo').hidden=!((r.prev||'').trim());
+  var ck=$('#ck');ck.classList.toggle('on',!!r.checked);
+  ck.textContent=r.checked?'교사 확인 완료 ✓ (누르면 해제)':'교사 확인 완료로 표시';
+  ck.disabled=busy||(!(r.result||'').trim()&&!r.checked);
+}
+function select(id){sel=id;selMem[scopeKey(activeSec)]=id;renderList();loadEditor()}
+
+/* ---------- 글자 수·점검 ---------- */
+var BANNED=['토익','토플','텝스','TOEIC','TOEFL','HSK','JPT','JLPT','자격증','대회','수상','공모전','올림피아드','방과후','영재','학원','과외','출간','특허','부모','아버지','어머니','학부모','어학연수','해외','장학','소논문','논문','MOOC','KOCW','인증시험','교외','표창','감사장','공로상','한자급수','한자능력','DELF','DALF','실용신안','상표','연구보고서','인증서','장학금'];
+function checkText(s,t){
+  var w=[], n=len(t), l=LIM[activeSec];
+  var nb=bytes(t),mb=l.max*3;
+  if(nb>mb)w.push({bad:1,m:'나이스 입력 불가: '+fmt(mb)+'Byte를 '+fmt(nb-mb)+'Byte 넘음 (한글 약 '+Math.ceil((nb-mb)/3)+'자 줄이기)'});
+  if(n>0&&n<l.min)w.push({m:l.min+'자 미만 ('+(l.min-n)+'자 부족): 관찰 내용을 더 입력하거나 직접 보완'});
+  if(s&&t.trim())pickedItems(s).forEach(function(it){if(t.indexOf(itemLabel(it))<0)w.push({m:'선택한 활동 ‘'+itemLabel(it)+'’ 표기가 본문에 없음 (행사명(날짜) 형식 확인)'})});
+  if(s&&t.trim()){
+    var of=activeSec==='autonomy'?((rec(s).officer||'').trim()):'';
+    if(of&&t.trim().indexOf(of)!==0)w.push({m:'임원 사항 ‘'+of+'’이(가) 본문 첫 문장이 아님'});
+    var pos=pickedItems(s).map(function(it){return t.indexOf(itemLabel(it))}).filter(function(x){return x>=0});
+    for(var q=1;q<pos.length;q++)if(pos[q]<pos[q-1]){w.push({m:'선택한 활동이 날짜순으로 배열되지 않음'});break}
+  }
+  BANNED.forEach(function(k){if(t.indexOf(k)>=0)w.push({m:'‘'+k+'’ 포함: 기재 가능 여부 확인'})});
+  if(/다\s*\./.test(t))w.push({m:'‘~다.’로 끝나는 문장이 있음 (~함, ~임으로 통일)'});
+  if(t.trim()&&!/\.\s*$/.test(t))w.push({m:'마지막 문장이 마침표로 끝나지 않음'});
+  if(s&&s.name&&s.name.trim().length>=2&&t.indexOf(s.name.trim())>=0)w.push({bad:1,m:'학생 이름이 포함됨'});
+  return w;
+}
+function updateCounter(){
+  var s=cur(), t=$('#f-result').value, n=len(t), l=LIM[activeSec];
+  var c=$('#counter'), f=$('#barfill');
+  var nb=bytes(t),mb=l.max*3;
+  var cls=nb>mb?'over':(nb>mb*0.95?'warn':'');
+  c.textContent=n+'자 · '+fmt(nb)+' / '+fmt(mb)+'Byte'+(t.trim()?(nb>mb?' · 입력 불가 ('+fmt(nb-mb)+'Byte 초과)':' · 입력 가능 (남은 '+fmt(mb-nb)+'Byte)'):'');
+  c.className='counter '+cls;
+  c.title='나이스 기준: 한글 3Byte, 영문·숫자·공백·줄바꿈 1Byte (그 밖의 기호는 3Byte로 넉넉히 계산)';
+  f.style.width=Math.min(100,nb/mb*100)+'%'; f.className=cls;
+  var lb=$('#limbyte');if(lb)lb.textContent='(나이스 최대 '+fmt(mb)+'Byte)';
+  var box=$('#checks'); box.innerHTML='';
+  checkText(s,t).forEach(function(x){
+    var sp=document.createElement('span');sp.className='chip'+(x.bad?' bad':'');sp.textContent=x.m;box.appendChild(sp);
+  });
+}
+function setStatus(m,err){var e=$('#status');e.textContent=m||'';e.className=err?'err':''}
+
+function limChange(){
+  var mn=parseInt($('#lim-min').value,10), mx=parseInt($('#lim-max').value,10);
+  if(!(mn>=0&&mx>mn&&mx<=3000)){
+    $('#lim-min').value=LIM[activeSec].min;$('#lim-max').value=LIM[activeSec].max;
+    setStatus('글자 수 기준은 최소가 최대보다 작아야 합니다.',true);return;
+  }
+  LIM[activeSec]={min:mn,max:mx};saveSettings();updateCounter();setStatus('');
+}
+$('#lim-min').addEventListener('change',limChange);
+$('#lim-max').addEventListener('change',limChange);
+
+/* ---------- 입력 바인딩 ---------- */
+$('#f-no').addEventListener('input',function(e){var s=cur();if(!s)return;s.no=e.target.value;save();renderList()});
+$('#f-name').addEventListener('input',function(e){var s=cur();if(!s)return;s.name=e.target.value;save();renderList();updateCounter()});
+$('#f-officer').addEventListener('input',function(e){var s=cur();if(!s)return;recW(s).officer=e.target.value;save();renderList();updateCounter()});
+$('#f-memo').addEventListener('input',function(e){var s=cur();if(!s)return;recW(s).memo=e.target.value;save()});
+FIELDS.forEach(function(k){
+  $('#f-'+k).addEventListener('input',function(e){var s=cur();if(!s)return;recW(s)[k]=e.target.value;save();renderList()});
+});
+$('#f-result').addEventListener('input',function(e){var s=cur();if(!s)return;recW(s).result=e.target.value;save();renderList();updateCounter();resUi()});
+$('#f-cls').addEventListener('input',function(e){var s=cur();if(!s)return;s.cls=e.target.value.trim();save();renderList()});
+$('#undo').addEventListener('click',function(){
+  var s=cur();if(!s||busy)return;var r=recW(s),now=r.result||'';
+  if(!(r.prev||'').trim())return;
+  r.result=r.prev;r.prev=now;r.checked=false;save();
+  $('#f-result').value=r.result;updateCounter();renderList();resUi();
+  setStatus('이전 문구로 되돌렸습니다. 한 번 더 누르면 방금 문구로 돌아갑니다.');
+});
+$('#ck').addEventListener('click',function(){
+  var s=cur();if(!s)return;var r=recW(s);r.checked=!r.checked;save();renderList();resUi();
+  setStatus(r.checked?'교사 확인 완료로 표시했습니다.':'교사 확인 표시를 해제했습니다.');
+});
+$('#f-subject').addEventListener('input',function(){saveSettings();ensureSel();renderList();loadEditor()});
+
+$('#list').addEventListener('click',function(e){
+  var b=e.target.closest('.tab'); if(b)select(b.dataset.id);
+});
+$('#add').addEventListener('click',function(){
+  if(activeSec==='subject'&&!subj()){$('#f-subject').focus();return}
+  var c0=activeSec==='subject'&&cur()?(cur().cls||''):'';
+  var max=0;scope().forEach(function(s){if(activeSec==='subject'&&(s.cls||'')!==c0)return;var n=parseInt(s.no,10);if(!isNaN(n)&&n>max)max=n});
+  var s=blank(String(max+1),'');if(activeSec==='subject'){s.sub=subj();s.cls=c0}students.push(s);sortStudents();save();select(s.id);if(!$('#editor').hidden)$('#f-name').focus();
+});
+var delT;
+$('#del').addEventListener('click',function(){
+  var b=$('#del');
+  if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent=activeSec==='subject'?'한 번 더 누르면 삭제 (이 과목 기록만)':'한 번 더 누르면 삭제 (행특·자율·진로 기록 모두)';b.style.color='var(--bad)';
+    delT=setTimeout(function(){b.dataset.arm='';b.textContent='삭제';b.style.color=''},4000);return}
+  clearTimeout(delT);b.dataset.arm='';b.textContent='삭제';b.style.color='';
+  var sc=scope(),i=sc.findIndex(function(s){return s.id===sel});
+  if(i<0)return;students.splice(students.indexOf(sc[i]),1);save();
+  var rest=scope();sel=rest.length?rest[Math.min(i,rest.length-1)].id:null;selMem[scopeKey(activeSec)]=sel;
+  renderList();loadEditor();
+});
+
+/* ---------- 설정(API 키·글자 수·과목) ---------- */
+function loadSettings(){
+  try{
+    var o=JSON.parse(localStorage.getItem(SET_KEY)||'{}');
+    if(o.model&&Array.prototype.some.call($('#model').options,function(x){return x.value===o.model}))$('#model').value=o.model;
+    if(o.keysave){$('#keysave').checked=true;$('#apikey').value=o.key||''}
+    $('#fewshot').checked=!!o.fewshot;
+    if(o.grade)$('#grade').value=o.grade;
+    if(o.subject)$('#f-subject').value=o.subject;
+    if(o.limits)Object.keys(LIM).forEach(function(k){
+      var v=o.limits[k];if(v&&v.min>=0&&v.max>v.min&&v.max<=3000)LIM[k]={min:v.min,max:v.max};
+    });
+  }catch(e){}
+}
+function saveSettings(){
+  try{
+    var keep=$('#keysave').checked;
+    localStorage.setItem(SET_KEY,JSON.stringify({model:$('#model').value,keysave:keep,key:keep?$('#apikey').value:'',fewshot:$('#fewshot').checked,grade:$('#grade').value,subject:$('#f-subject').value,limits:LIM}));
+  }catch(e){}
+}
+$('#apikey').addEventListener('input',saveSettings);
+$('#keysave').addEventListener('change',saveSettings);
+$('#model').addEventListener('change',saveSettings);
+$('#grade').addEventListener('change',function(){saveSettings();applyGrade();if(activeSec==='autonomy'){applyCfg();loadEditor()}});
+/* 3학년은 훈령 제477호 적용: 창체 영역 이름이 ‘자율활동’ */
+function applyGrade(){
+  var g3=$('#grade').value==='3',nm=g3?'자율활동':'자율자치활동';
+  CFG.autonomy.title=g3?'자율활동 특기사항':'자율·자치활동 특기사항';
+  CFG.autonomy.file=nm;
+  if(typeof SECTIONS!=='undefined'&&SECTIONS)SECTIONS[1].label=nm;
+  var b=document.querySelector('#sections .sec[data-sec="autonomy"]');if(b)b.textContent=nm;
+  var o=document.querySelector('#sp-sec option[value="autonomy"]');if(o)o.textContent=nm;
+}
+$('#keytoggle').addEventListener('click',function(){
+  var i=$('#apikey'),show=i.type==='password';i.type=show?'text':'password';$('#keytoggle').textContent=show?'숨기기':'보기';
+});
+
+/* ---------- AI 호출 ---------- */
+function sysBase(sec){
+  var c=CFG[sec],l=LIM[sec],b=band(sec);
+  var r=[
+    '당신은 한국 중학교 교사를 돕는 학교생활기록부 작성 보조자입니다. 교사가 제공한 관찰·누가기록 메모를 바탕으로 2026학년도 기준 ‘'+c.title+'’ 초안을 작성합니다.',
+    '',
+    '작성 규칙',
+    '- 분량은 공백 포함 '+b.lo+'~'+b.hi+'자로 맞춥니다(최소 '+l.min+'자, 최대 '+l.max+'자). '+c.sentences+'문장, 한 문단으로 작성합니다.',
+    '- 관찰 내용이 짧아도 이 분량을 채웁니다. 단, 새로운 사례·수치·활동은 지어내지 않고, ① 제공된 행동을 맥락과 과정까지 구체적으로 풀어 쓰고 ② 그 행동에서 드러나는 학생의 특성과 교육적 의미를 서술하고 ③ 변화와 앞으로의 기대로 마무리하는 방식으로 분량을 확보합니다.',
+    '- 모든 문장은 ‘~함.’, ‘~임.’, ‘~음.’ 같은 명사형 어미로 끝냅니다.',
+    '- 교사가 제공한 내용에 있는 사실만 사용합니다. 없는 사례, 수치, 활동을 만들어내지 않습니다.',
+    '- ‘뛰어난’, ‘탁월한’ 같은 강조 형용사를 줄이고, 관찰된 구체적 행동을 동사 중심으로 서술합니다.'
+  ];
+  c.rules.forEach(function(x){r.push('- '+x)});
+  r.push('- 학생 이름, 공인어학시험·인증시험(한자급수 등), 교외 대회·수상과 교외 표창·감사장·공로상, 교내대회의 참가·준비 사실, 자격증, 도서 출간, 특허·실용신안·상표, 논문·연구보고서(소논문), 장학금, 부모 직업을 암시하는 내용, 구체적 기관명·상호명·강사명, 해외 활동, 방과후학교 활동은 쓰지 않습니다. ‘대회’라는 표현도 쓰지 않으며, 이름을 바꿔 돌려 쓰지도 않습니다.');
+  r.push('- 출력은 완성된 본문만 쓰고, 제목, 설명, 따옴표, 번호, 특수문자, 글자 수 표기는 붙이지 않습니다.');
+  return r.join('\n');
+}
+// '예시 문체 반영'을 켜면 예시를 문체·분량 참고용으로 지침에 덧붙임 (행동특성은 서로 다른 유형 3개)
+function systemText(){
+  var base=sysBase(activeSec);
+  if(!$('#fewshot').checked)return base;
+  var list=exList(),idx=activeSec==='behavior'?[0,2,3]:list.map(function(_,i){return i});
+  var c=CFG[activeSec];
+  var parts=[base,'','아래는 분량과 문체를 참고하기 위한 예시입니다. 문장을 그대로 따라 쓰지 말고, 입력된 학생의 사실에 맞게 새로 작성하세요.'];
+  idx.forEach(function(i,n){
+    var x=list[i],inp=[];if(!x)return;
+    if(x.officer)inp.push('● 학생자치 임원 사항\n'+x.officer);
+    FIELDS.forEach(function(k){inp.push('● '+c.labels[k]+'\n'+x[k])});
+    parts.push('','[예시 '+(n+1)+' 입력]\n'+inp.join('\n\n'),'[예시 '+(n+1)+' 출력]\n'+x.result);
+  });
+  return parts.join('\n');
+}
+function buildPrompt(s){
+  var c=CFG[activeSec],r=rec(s),b=band(activeSec);
+  var p=['[학생 번호 '+(s.no||'미지정')+']'];
+  if(activeSec==='subject')p.push('[과목: '+subj()+']');
+  FIELDS.forEach(function(k){var v=(r[k]||'').trim();if(v)p.push('● '+c.labels[k]+'\n'+v)});
+  var of=activeSec==='autonomy'?(r.officer||'').trim():'';
+  if(of)p.push('● 학생자치 임원 사항 (교사 입력)\n'+of+'\n※ 이 임원 사항을 본문 맨 앞 첫 문장으로, 위 표기를 한 글자도 바꾸지 말고 그대로 쓴 뒤 임원으로서의 구체적 역할을 이어서 서술하세요. 다른 활동의 날짜와 관계없이 항상 가장 먼저 씁니다.');
+  var pk=pickedItems(s);
+  if(pk.length)p.push('● 학생이 참여한 학교 교육활동 (교사가 선택, 학교 활동 계획표 기준, 날짜순)\n'+pk.map(function(it){return '- '+itemLabel(it)}).join('\n')+'\n※ 본문에서 위 활동은 위에 나열된 순서(날짜가 이른 활동이 앞)대로, 반드시 ‘행사명(날짜) 학생의 구체적 행동.’ 형식으로 쓰고, 행사명과 날짜는 위에 적힌 그대로(괄호 포함) 한 글자도 바꾸지 마세요. 활동명만 나열하지 말고 위 관찰 기록에 적힌 학생의 구체적 행동을 중심으로 서술하되, 관찰 기록에 없는 행동·역할·성과는 지어내지 마세요.');
+  if((r.memo||'').trim())p.push('● 교사 추가 메모\n'+r.memo.trim());
+  p.push('위 기록만 근거로 ‘'+c.title+'’을 공백 포함 '+b.lo+'~'+b.hi+'자로 작성해 주세요.');
+  return p.join('\n\n');
+}
+/* ---------- 활동 계획표 (자율활동·진로활동) ---------- */
+function loadPlan(){try{var o=JSON.parse(localStorage.getItem(PLAN_KEY)||'null');if(o&&o.items)plan=o}catch(e){}}
+function savePlan(){try{localStorage.setItem(PLAN_KEY,JSON.stringify(plan))}catch(e){}}
+function planSec(){return activeSec==='autonomy'||activeSec==='career'}
+function planItems(sec){return plan.items.filter(function(i){return i.sec===sec})}
+function schoolYear(){var d=new Date();return d.getMonth()+1>=3?d.getFullYear():d.getFullYear()-1}
+function planYear(){return +plan.year||schoolYear()}
+function itemDate(it){   // 학년도 기준: 1·2월 활동은 다음 해
+  var m=String(it.date||'').match(/^(?:(\d{4})\s*[-./]\s*)?(\d{1,2})\s*[-./월]\s*(\d{1,2})/);
+  if(!m)return String(it.date||'');
+  return (m[1]?+m[1]:(+m[2]<3?planYear()+1:planYear()))+'.'+('0'+m[2]).slice(-2)+'.'+('0'+m[3]).slice(-2)+'.';
+}
+function dateKey(it){ // 학년도 기준(3월 시작) 날짜순 키
+  var m=String(it.date||'').match(/^(?:(\d{4})\s*[-./]\s*)?(\d{1,2})\s*[-./월]\s*(\d{1,2})/);
+  if(!m)return 99999;
+  var mo=+m[2];return (mo<3?mo+12:mo)*100+(+m[3]);
+}
+function itemLabel(it){return String(it.name||'')+'('+itemDate(it)+')'}
+function isContest(it){return /대회/.test(String(it&&it.name||''))}   // 교내대회 참가 사실은 수상경력 외 기재 불가
+function pickedItems(s){
+  if(!planSec())return [];
+  var ids=(rec(s).picks)||[];
+  return planItems(activeSec).filter(function(i){return ids.indexOf(i.id)>=0&&!isContest(i)}).map(function(i,n){return {i:i,n:n}}).sort(function(a,b){return (dateKey(a.i)-dateKey(b.i))||(a.n-b.n)}).map(function(x){return x.i});
+}
+/* 날짜를 ‘M.D’ 또는 ‘YYYY.M.D’로 맞춘다 (3.4 / 3/4 / 3월 4일 / 2026-03-04 / 26.3.4 / 엑셀의 3/4/26) */
+function normDate(v){
+  var t=String(v==null?'':v).trim(),m;
+  function ok(a,b){return a>=1&&a<=12&&b>=1&&b<=31}
+  if(!t)return '';
+  if((m=t.match(/^(\d{4})\s*[-./년]\s*(\d{1,2})\s*[-./월]\s*(\d{1,2})/)))return ok(+m[2],+m[3])?m[1]+'.'+(+m[2])+'.'+(+m[3]):'';
+  if((m=t.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2}|\d{4})$/)))return ok(+m[1],+m[2])?(m[3].length===2?'20'+m[3]:m[3])+'.'+(+m[1])+'.'+(+m[2]):'';
+  if((m=t.match(/^(\d{2})\s*\.\s*(\d{1,2})\s*\.\s*(\d{1,2})/))&&+m[1]>12)return ok(+m[2],+m[3])?'20'+m[1]+'.'+(+m[2])+'.'+(+m[3]):'';
+  if((m=t.match(/^(\d{1,2})\s*[-./월]\s*(\d{1,2})/)))return ok(+m[1],+m[2])?(+m[1])+'.'+(+m[2]):'';
+  return '';
+}
+var SEC_TITLE=/(자율|자치|진로|동아리|봉사|주제선택|예술|체육|스포츠)/, WDAY=/^\(?[월화수목금토일](요일)?\)?$/;
+/* 영역 이름 → 'autonomy' | 'career' | ''(다른 영역) | null(알 수 없음) */
+function secOf(t){t=String(t||'');if(/동아리|봉사|주제선택|예술|체육|스포츠/.test(t))return '';if(/진로/.test(t))return 'career';if(/자율|자치/.test(t))return 'autonomy';return null}
+function cellsOf(r){return r.map(function(c){return String(c==null?'':c).replace(/\s+/g,' ').trim()})}
+function isSecTitle(cells){
+  var f=cells.filter(Boolean),t=f.join(' ');
+  return f.length<=2&&SEC_TITLE.test(t)&&/활동|계획|영역/.test(t)&&!/누계|합계|누적/.test(t)&&!f.some(function(c){return normDate(c)});
+}
+/* 1) 머리글(일자·활동명 등)이 있는 표 */
+function parsePlanRows(rows,out,label){
+  var sec0=secOf(label),cur=sec0,col=null,lastDate='';
+  rows.forEach(function(r){
+    var cells=cellsOf(r),filled=cells.filter(Boolean);
+    if(!filled.length)return;
+    if(isSecTitle(cells)){var sc=secOf(filled.join(' '));if(sc!==null)cur=sc;col=null;lastDate='';return}
+    var di=cells.findIndex(function(c){return /^(일자|날짜|일시|월\s*일|월일|실시\s*일자?|운영\s*일자?|활동\s*일자?|행사\s*일자?)$/.test(c)});
+    var mi=cells.indexOf('월'),dj=cells.indexOf('일');
+    var ni=cells.findIndex(function(c){return /^(활동명|행사명|프로그램명?|교육명|활동\s*주제|주제)$/.test(c)});
+    if(ni<0)ni=cells.findIndex(function(c){return /^(활동\s*내용|내용|활동)$/.test(c)});
+    if((di>=0||(mi>=0&&dj>=0))&&ni>=0){
+      col={d:di,m:mi,dd:dj,n:ni,
+        h:cells.findIndex(function(c){return /시수|시간|차시/.test(c)}),
+        b:cells.findIndex(function(c){return /비고/.test(c)}),
+        a:cells.findIndex(function(c){return /^(영역|구분|활동\s*영역)$/.test(c)})};
+      lastDate='';return;
+    }
+    if(!col)return;
+    var sec=cur;
+    if(col.a>=0){var as=secOf(cells[col.a]);if(as!==null)sec=as}
+    if(sec==='')return;                                    // 동아리·봉사 등 다른 영역
+    var raw=col.d>=0?cells[col.d]:((cells[col.m]&&cells[col.dd])?cells[col.m]+'.'+cells[col.dd]:'');
+    var name=cells[col.n]||'';
+    if(!name||/누계|합계|누적|소계/.test(name))return;
+    var d=normDate(raw);
+    if(!d){if(raw||!lastDate)return;d=lastDate}            // 병합돼 비어 있는 날짜 칸은 위 행의 날짜
+    lastDate=d;
+    out.push({sec:sec===null?'':sec,unk:sec===null,date:d,name:name,hours:col.h>=0?String(cells[col.h]||'').replace(/\s*(시간|차시)$/,''):'',note:col.b>=0?cells[col.b]:''});
+  });
+}
+/* 2) 머리글이 없거나 붙여 넣은 글: 줄마다 날짜·요일·활동명·시수를 알아본다 */
+function splitLine(t){
+  var tk=t.split(' '),d='',k;
+  for(k=1;k<=Math.min(3,tk.length-1);k++){d=normDate(tk.slice(0,k).join(' '));if(d)break}
+  if(!d)return null;
+  var rest=tk.slice(k);if(rest.length&&WDAY.test(rest[0]))rest.shift();
+  var hours='';if(rest.length>1&&/^\d+(\.\d+)?(시간|차시)?$/.test(rest[rest.length-1]))hours=rest.pop().replace(/(시간|차시)$/,'');
+  return {d:d,name:rest.join(' '),hours:hours};
+}
+function parseLoose(rows,sec0,out){
+  var cur=sec0,lastDate='';
+  rows.forEach(function(r){
+    var cells=cellsOf(r).filter(Boolean);
+    if(!cells.length)return;
+    if(isSecTitle(cells)){var sc=secOf(cells.join(' '));if(sc!==null){cur=sc;lastDate=''}return}
+    if(cur==='')return;
+    if(/^(일자|날짜|일시|월)$/.test(cells[0]))return;           // 머리글 줄
+    var d='',name='',hours='';
+    if(cells.length===1){
+      var sp=splitLine(cells[0]);
+      if(sp){d=sp.d;name=sp.name;hours=sp.hours}else name=cells[0];
+    }else cells.forEach(function(c){
+      if(!d&&normDate(c)){d=normDate(c);return}
+      if(WDAY.test(c))return;
+      if(!hours&&/^\d+(\.\d+)?\s*(시간|차시)?$/.test(c)){hours=c.replace(/\s*(시간|차시)$/,'');return}
+      if(!name&&!/^\d+$/.test(c))name=c;
+    });
+    if(!name||/누계|합계|누적|소계/.test(name))return;
+    if(!d){if(!lastDate)return;d=lastDate}
+    lastDate=d;
+    out.push({sec:cur===null?'':cur,unk:cur===null,date:d,name:name,hours:hours,note:''});
+  });
+}
+function cleanPlanList(list){
+  var seen={};
+  return list.filter(function(i){
+    if(/\(예시\)/.test(i.name))return false;                  // 양식의 예시 줄
+    var k=i.sec+'|'+i.date+'|'+i.name;if(seen[k])return false;seen[k]=1;return true;
+  });
+}
+var plSrc={text:'',name:'',year:0};
+function importPlan(files){
+  if(!files||!files.length)return;
+  if(typeof XLSX==='undefined'){$('#planinfo').textContent='엑셀 라이브러리를 불러오지 못했습니다. 인터넷에 연결한 뒤 새로고침해 주세요.';return}
+  var items=[],loose=[],names=[],texts=[],left=files.length,errs=[],yr=0;
+  Array.prototype.forEach.call(files,function(f){
+    var fr=new FileReader();
+    fr.onerror=function(){errs.push(f.name);done()};
+    fr.onload=function(){
+      try{
+        var wb=XLSX.read(fr.result,{type:'array'});
+        wb.SheetNames.forEach(function(n){
+          var rws=XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,defval:'',raw:false});
+          if(!yr)rws.some(function(r){var m=r.join(' ').match(/(20\d{2})\s*학년도/);if(m){yr=+m[1];return true}return false});
+          texts.push('[시트: '+n+']\n'+rws.filter(function(r){return r.some(function(c){return String(c).trim()})}).map(function(r){return cellsOf(r).join(' | ')}).join('\n'));
+          parsePlanRows(rws,items,n);
+          var sc=secOf(n);parseLoose(rws,sc,loose);
+        });
+        names.push(f.name);
+      }catch(e){errs.push(f.name)}
+      done();
+    };
+    fr.readAsArrayBuffer(f);
+  });
+  function done(){
+    if(--left>0)return;
+    // 머리글 표에서 영역이 정해진 것 → 없으면 머리글 없이 읽은 것 → 그래도 없으면 영역 미지정이라도
+    var exN=items.concat(loose).filter(function(i){return /\(예시\)/.test(i.name)}).length;
+    items=cleanPlanList(items);loose=cleanPlanList(loose);
+    var pick=items.filter(function(i){return !i.unk}),how='표 머리글로';
+    if(!pick.length){pick=loose.filter(function(i){return !i.unk});how='줄 단위로'}
+    if(!pick.length){pick=items.length?items:loose;how='영역을 알 수 없어 미지정으로'}
+    pick=cleanPlanList(pick);
+    plSrc={text:texts.join('\n\n').slice(0,40000),name:names.join(', '),year:yr};
+    var msg=pick.length
+      ?names.join(', ')+'에서 '+how+' '+pick.length+'개를 읽었습니다. 맞는지 확인하고 ‘저장’을 눌러야 반영됩니다.'
+      :exN?'양식의 예시 줄(이름에 ‘(예시)’)만 있습니다. 예시 줄을 지우고 학교 활동을 적은 뒤 다시 불러오세요.'
+      :'계획표 형식을 알아보지 못했습니다. ‘AI로 다시 읽기’를 누르거나, 표를 복사해 ‘붙여넣기’로 추가하거나, ‘+ 한 줄 추가’로 직접 넣어 주세요.';
+    if(errs.length)msg+=' (읽지 못한 파일: '+errs.join(', ')+')';
+    openPlanDlg(pick,msg,!pick.length);
+  }
+}
+function renderPlan(){
+  var box=$('#planbox');box.hidden=!planSec();
+  if(!planSec())return;
+  var s=cur(),list=$('#planlist'),items=planItems(activeSec),secName=activeSec==='career'?'진로활동':'자율활동';
+  var ids=s?((rec(s).picks)||[]).filter(function(id){return !items.some(function(x){return x.id===id&&isContest(x)})}):[];
+  list.innerHTML='';
+  if(!items.length){
+    list.hidden=true;
+    $('#planinfo').textContent=plan.items.length?('불러온 계획표에 '+secName+' 항목이 없습니다. ‘목록 확인·수정’에서 추가할 수 있습니다.'):'학교 활동 계획표(엑셀)를 불러오면 학생마다 참여한 활동을 고를 수 있습니다. 형식은 ‘계획표 양식 받기’에서 볼 수 있고, 학교 양식 그대로 올려도 대부분 읽습니다. 한글 문서 계획표는 ‘목록 확인·수정’에서 표를 붙여 넣으세요. 불러오지 않아도 아래 입력만으로 작성할 수 있습니다.';
+  }else{
+    list.hidden=false;
+    var nc=items.filter(isContest).length;
+    $('#planinfo').textContent='불러온 파일: '+plan.name+' · '+planYear()+'학년도 · '+secName+' '+items.length+'개'+(nc?' · ‘대회’가 들어간 활동 '+nc+'개는 기재요령상 선택할 수 없습니다(수상경력 외 기재 불가, 이름을 바꿔 써도 불가).':'');
+    items.forEach(function(it){
+      var bad=isContest(it),on=!bad&&ids.indexOf(it.id)>=0,dis=bad||(!on&&ids.length>=MAXPICK);
+      var lb=document.createElement('label');lb.className='planitem'+(on?' on':'')+(dis?' dis':'');
+      if(it.note)lb.title=it.note+' (비고는 생활기록부에 쓰지 않음)';
+      if(bad)lb.title='교내대회 참가 사실은 수상경력 외 항목에 기재할 수 없습니다. 이름을 바꿔 쓰는 것도 안 됩니다.';
+      lb.innerHTML='<input type="checkbox"'+(on?' checked':'')+(dis?' disabled':'')+'><span class="d">'+esc(itemDate(it).replace(/^\d{4}\./,''))+'</span><span>'+esc(it.name)+(bad?' <span class="x">· 기재 불가(대회)</span>':'')+'</span><span class="h">'+(it.hours?esc(it.hours)+'시간':'')+'</span>';
+      lb.querySelector('input').addEventListener('change',function(e){
+        var st=cur();if(!st)return;
+        var r=recW(st);if(!r.picks)r.picks=[];
+        var i=r.picks.indexOf(it.id);
+        if(e.target.checked&&i<0&&r.picks.length<MAXPICK)r.picks.push(it.id);
+        else if(!e.target.checked&&i>=0)r.picks.splice(i,1);
+        save();renderPlan();renderList();
+      });
+      list.appendChild(lb);
+    });
+  }
+  var c=$('#plancnt');c.textContent=s?('선택 '+ids.length+' / '+MAXPICK):'';c.className='plancnt'+(ids.length>=MAXPICK?' full':'');
+}
+$('#plan-btn').addEventListener('click',function(){$('#plan-file').click()});
+$('#plan-file').addEventListener('change',function(e){importPlan(e.target.files);e.target.value=''});
+var plDraft=[],plDirty=false;
+function plSecName(v){return v==='career'?'진로활동':(v==='autonomy'?($('#grade').value==='3'?'자율활동':'자율·자치활동'):'영역 선택')}
+function openPlanDlg(list,msg,openPaste){
+  plDraft=(list||plan.items).map(function(i){return {id:i.id||'',sec:i.sec||'',date:i.date||'',name:i.name||'',hours:i.hours||'',note:i.note||'',ai:!!i.ai}});
+  plDirty=!!list;
+  $('#plsrc').textContent=msg||(plan.items.length?'저장된 목록: '+(plan.name||'직접 입력')+' · '+planYear()+'학년도. 고친 뒤 ‘저장’을 누르세요.':'아직 목록이 없습니다. 계획표 파일을 불러오거나, 표를 붙여 넣거나, 직접 추가하세요.');
+  $('#pl-psec').options[0].textContent=plSecName('autonomy');
+  $('#pl-pastebox').open=!!openPaste||!plDraft.length;
+  $('#plmsg').textContent='';$('#plaimsg').textContent='';
+  plRender();
+  var d=$('#pldlg');if(d.showModal)d.showModal();else d.setAttribute('open','');
+}
+function closePlanDlg(){var d=$('#pldlg');if(d.close)d.close();else d.removeAttribute('open')}
+function plRowBad(it){return {date:!normDate(it.date),sec:!it.sec}}
+function plRender(){
+  var tb=$('#pl-rows');tb.innerHTML='';
+  plDraft.forEach(function(it,i){
+    var tr=document.createElement('tr');tr.dataset.i=i;
+    tr.innerHTML='<td><select data-k="sec"><option value="">영역 선택</option><option value="autonomy"></option><option value="career">진로활동</option></select></td>'+
+      '<td><input data-k="date" type="text" placeholder="3.4"></td><td><input data-k="name" type="text" placeholder="활동명"></td>'+
+      '<td><input data-k="hours" type="text" placeholder="1"></td><td><button type="button" class="ghost" data-del="1" title="이 줄 삭제">삭제</button></td>';
+    tr.querySelector('option[value=autonomy]').textContent=plSecName('autonomy');
+    ['sec','date','name','hours'].forEach(function(k){tr.querySelector('[data-k='+k+']').value=it[k]||''});
+    tb.appendChild(tr);plMark(tr,it);
+  });
+  plSummary();
+}
+function plSummary(){
+  var nA=0,nC=0,nU=0,nB=0,nX=0;
+  plDraft.forEach(function(it){
+    if(it.sec==='autonomy')nA++;else if(it.sec==='career')nC++;else nU++;
+    if(it.name&&plRowBad(it).date)nB++;
+    if(isContest(it))nX++;
+  });
+  $('#plsum').textContent=plSecName('autonomy')+' '+nA+'개 · 진로활동 '+nC+'개'+(nU?' · 영역 미지정 '+nU+'개':'')+(nB?' · 날짜 확인 필요 '+nB+'개':'')+(nX?' · ‘대회’ '+nX+'개(학생 선택 불가)':'');
+  $('#pl-bulkA').hidden=$('#pl-bulkC').hidden=!nU;
+  $('#pl-bulkA').textContent='미지정 → '+plSecName('autonomy');
+  $('#pl-ai').disabled=!plSrc.text;
+  $('#pl-ai').title=plSrc.text?'학교 양식이 달라 잘 읽히지 않을 때 AI가 계획표를 다시 읽습니다 (계획표 내용만 전송, 학생 정보 없음)':'먼저 계획표 파일을 불러오거나 표를 붙여 넣어야 쓸 수 있습니다';
+}
+function plMark(tr,it){
+  var b=plRowBad(it);
+  tr.querySelector('[data-k=sec]').classList.toggle('bad',b.sec);
+  tr.querySelector('[data-k=date]').classList.toggle('bad',b.date);
+  var nm=tr.querySelector('[data-k=name]');
+  nm.classList.toggle('bad',!it.name.trim());
+  nm.classList.toggle('contest',isContest(it));
+  nm.classList.toggle('chk2',!!it.ai&&it.name.trim()!==''&&!isContest(it)&&!plInSrc(it.name));
+  nm.title=isContest(it)?'‘대회’가 들어간 활동은 학생 선택 목록에서 막힙니다(수상경력 외 기재 불가).':(nm.classList.contains('chk2')?'AI가 읽은 이름이 원문과 똑같지 않습니다. 원문과 비교해 확인하세요.':'');
+}
+function plInSrc(n){return plSrc.text.replace(/\s+/g,'').indexOf(String(n).replace(/\s+/g,''))>=0}
+$('#pl-rows').addEventListener('input',function(e){
+  var el=e.target,k=el.dataset.k,tr=el.closest('tr');if(!k||!tr)return;
+  var it=plDraft[+tr.dataset.i];it[k]=el.value;plDirty=true;plMark(tr,it);plSummary();
+});
+$('#pl-rows').addEventListener('click',function(e){
+  var b=e.target.closest('[data-del]');if(!b)return;
+  plDraft.splice(+b.closest('tr').dataset.i,1);plDirty=true;plRender();
+});
+$('#pl-add').addEventListener('click',function(){
+  var last=plDraft[plDraft.length-1];
+  plDraft.push({id:'',sec:last?last.sec:'autonomy',date:'',name:'',hours:'',note:''});plDirty=true;plRender();
+  var f=$('#pl-rows tr:last-child [data-k=date]');if(f)f.focus();
+});
+$('#pl-bulkA').addEventListener('click',function(){plDraft.forEach(function(i){if(!i.sec)i.sec='autonomy'});plDirty=true;plRender()});
+$('#pl-bulkC').addEventListener('click',function(){plDraft.forEach(function(i){if(!i.sec)i.sec='career'});plDirty=true;plRender()});
+$('#pl-clear').addEventListener('click',function(){if(!plDraft.length||!window.confirm('목록을 모두 지울까요? (저장을 눌러야 반영됩니다)'))return;plDraft=[];plDirty=true;plRender()});
+$('#pl-pasteadd').addEventListener('click',function(){
+  var t=$('#pl-paste').value;if(!t.trim()){$('#plmsg').textContent='붙여 넣은 내용이 없습니다.';return}
+  var rows=t.replace(/\r/g,'').split('\n').map(function(l){return l.split(/\t|\s{2,}|\|/)});
+  var got=[];parseLoose(rows,$('#pl-psec').value,got);got=cleanPlanList(got);
+  if(!got.length){$('#plmsg').textContent='날짜가 있는 줄을 찾지 못했습니다. “3.4  학교폭력예방교육”처럼 날짜와 활동명이 한 줄에 있어야 합니다.';return}
+  var have={};plDraft.forEach(function(i){have[i.sec+'|'+normDate(i.date)+'|'+i.name]=1});
+  var add=got.filter(function(i){return !have[i.sec+'|'+i.date+'|'+i.name]});
+  plDraft=plDraft.concat(add);plDirty=true;
+  plSrc={text:(plSrc.text?plSrc.text+'\n\n':'')+'[붙여넣기]\n'+t.slice(0,20000),name:plSrc.name||'붙여넣기',year:plSrc.year};
+  $('#pl-paste').value='';plRender();
+  $('#plmsg').textContent=add.length+'개를 추가했습니다'+(got.length>add.length?' (이미 있는 '+(got.length-add.length)+'개 제외)':'')+'. 확인한 뒤 저장하세요.';
+});
+$('#pl-ai').addEventListener('click',async function(){
+  if(!plSrc.text)return;
+  if(!$('#apikey').value.trim()){$('#plaimsg').textContent='API 키가 없습니다. 이 창을 닫고 맨 위에 키를 넣은 뒤 다시 열어 주세요. (목록은 ‘저장’ 전까지 반영되지 않습니다)';return}
+  if(plDraft.length&&!window.confirm('지금 목록을 AI가 읽은 결과로 바꿀까요? (저장을 눌러야 반영됩니다)'))return;
+  var b=$('#pl-ai');b.disabled=true;$('#plaimsg').textContent='AI가 계획표를 읽는 중… (보통 10~30초)';
+  try{
+    var sys='당신은 학교 교육계획 문서에서 창의적 체험활동 일정을 뽑아내는 보조자입니다. 설명 없이 JSON만 출력합니다.';
+    var prompt=['아래는 학교의 창의적 체험활동 계획표를 텍스트로 옮긴 것입니다. 엑셀 칸은 " | "로 구분되어 있고, 병합된 칸은 비어 있을 수 있습니다.',
+      '자율·자치활동(자율활동)과 진로활동에 해당하는 개별 활동만 골라 JSON 배열로 출력하세요.',
+      '- 각 항목: {"sec":"autonomy" 또는 "career", "date":"M.D" 또는 "YYYY.M.D", "name":"활동명", "hours":"시수(없으면 빈 문자열)"}',
+      '- 동아리활동·봉사활동·주제선택 등 다른 영역과 누계·합계 행은 빼세요.',
+      '- 활동명은 문서에 적힌 그대로 한 글자도 바꾸지 말고 옮기세요. 없는 활동이나 날짜는 만들지 마세요.',
+      '- 날짜 칸이 병합되어 비어 있으면 바로 위 행의 날짜를 쓰세요. 날짜를 알 수 없는 활동은 빼세요.',
+      '- 영역이 분명하지 않은 활동은 빼세요.','','[계획표]',plSrc.text].join('\n');
+    var schema={type:'ARRAY',items:{type:'OBJECT',properties:{sec:{type:'STRING',enum:['autonomy','career']},date:{type:'STRING'},name:{type:'STRING'},hours:{type:'STRING'}},required:['sec','date','name']}};
+    var t=await callGemini(prompt,0,sys,{json:true,schema:schema});
+    var a=t.indexOf('['),z=t.lastIndexOf(']');if(a<0||z<a)throw new Error('AI 답을 읽지 못했습니다.');
+    var arr=JSON.parse(t.slice(a,z+1)),got=[];
+    arr.forEach(function(x){
+      var d=normDate(x&&x.date),nm=String(x&&x.name||'').trim(),sc=x&&(x.sec==='career'||x.sec==='autonomy')?x.sec:'';
+      if(nm)got.push({sec:sc,date:d||String(x.date||''),name:nm,hours:String(x.hours||'').replace(/\s*(시간|차시)$/,''),note:'',ai:true});
+    });
+    got=cleanPlanList(got);
+    if(!got.length){$('#plaimsg').textContent='AI도 자율·진로 활동을 찾지 못했습니다. 붙여넣기나 직접 추가를 써 주세요.';return}
+    plDraft=got;plDirty=true;plRender();
+    var unv=got.filter(function(i){return !plInSrc(i.name)}).length;
+    $('#plaimsg').textContent='AI가 '+got.length+'개를 읽었습니다.'+(unv?' 원문과 이름이 다른 '+unv+'개(노란 테두리)는 확인하세요.':'')+' 확인한 뒤 저장하세요.';
+  }catch(e){$('#plaimsg').textContent=explain(e)}
+  finally{b.disabled=!plSrc.text}
+});
+$('#pl-save').addEventListener('click',function(){
+  var rows=plDraft.filter(function(i){return (i.name||'').trim()});
+  var bad=rows.filter(function(i){var b=plRowBad(i);return b.date||b.sec}).length;
+  if(bad){$('#plmsg').textContent='영역이나 날짜를 고쳐야 하는 줄이 '+bad+'개 있습니다(빨간 칸). 고치거나 삭제한 뒤 저장하세요.';return}
+  var used={},out=[];
+  rows.forEach(function(i){
+    var it={sec:i.sec,date:normDate(i.date),name:i.name.trim(),hours:String(i.hours||'').trim(),note:i.note||''};
+    var id=i.id;
+    if(!id||used[id]){var base=it.sec+'|'+it.date+'|'+it.name,n=1;id=base;while(used[id]){n++;id=base+'#'+n}}
+    used[id]=1;it.id=id;out.push(it);
+  });
+  out.sort(function(a,b){return (a.sec<b.sec?-1:a.sec>b.sec?1:0)||(dateKey(a)-dateKey(b))});
+  plan={name:plSrc.name||plan.name||'직접 입력',items:out,year:plSrc.year||plan.year||schoolYear()};
+  savePlan();plDirty=false;closePlanDlg();renderPlan();renderList();
+  $('#planinfo').className='note';
+  setStatus('활동 계획표를 저장했습니다 ('+out.length+'개).');
+});
+function plTryClose(){if(plDirty&&!window.confirm('저장하지 않은 변경이 있습니다. 닫을까요?'))return;plDirty=false;closePlanDlg()}
+$('#pl-cancel').addEventListener('click',plTryClose);
+$('#plclose').addEventListener('click',plTryClose);
+$('#pldlg').addEventListener('cancel',function(e){e.preventDefault();plTryClose()});
+$('#plan-edit').addEventListener('click',function(){plSrc={text:'',name:plan.name,year:plan.year};openPlanDlg(null)});
+$('#plan-tpl').addEventListener('click',function(){
+  if(typeof XLSX==='undefined'){$('#planinfo').textContent='엑셀 라이브러리를 불러오지 못했습니다.';return}
+  var Y=schoolYear(),A=$('#grade').value==='3'?'자율활동':'자율·자치활동';
+  var ws=XLSX.utils.aoa_to_sheet([
+    [Y+'학년도 ○학년 창의적 체험활동 계획'],[],
+    [A+' 세부 계획'],['일자','요일','활동명','시수','비고'],
+    ['3.4','수','학교폭력예방교육 (예시)','1','비고는 생활기록부에 쓰지 않음'],
+    ['3.18','수','학생자치회 임원 선거 (예시)','1',''],
+    ['','','학급 자치회의 (예시)','1','같은 날 활동은 일자를 비우거나 병합해도 됨'],[],
+    ['진로활동 세부 계획'],['일자','요일','활동명','시수','비고'],
+    ['4.29','수','진로캠프 (예시)','3',''],
+    ['5.13','수','진로검사 (예시)','1','']]);
+  ws['!cols']=[{wch:8},{wch:6},{wch:34},{wch:6},{wch:36}];
+  var g=XLSX.utils.aoa_to_sheet([['작성 안내'],
+    ['1. 영역 제목 줄(“'+A+' 세부 계획”, “진로활동 세부 계획”) 아래에 머리글(일자·요일·활동명·시수·비고)과 활동을 한 줄에 하나씩 적습니다.'],
+    ['2. 일자는 3.4 / 3/4 / 3월 4일 / 2026.3.4 모두 됩니다. 1·2월 활동은 다음 해 날짜로 자동 처리됩니다.'],
+    ['3. 같은 날 활동이 여러 개면 일자를 반복해 적거나, 일자 칸을 비우거나 병합해도 됩니다(위 행의 날짜를 씁니다).'],
+    ['4. 이름에 ‘(예시)’가 있는 줄은 읽지 않습니다. 예시 줄을 지우고 쓰세요.'],
+    ['5. 활동명에 ‘대회’가 들어가면 기재요령상 학생 활동으로 고를 수 없습니다.'],
+    ['6. 학교 양식 그대로 올려도 됩니다. 머리글이 ‘날짜·일시·행사명·프로그램’ 등이어도, 영역이 ‘구분’ 열이나 시트 이름에 있어도 대부분 읽습니다.'],
+    ['7. 불러오면 읽은 목록을 먼저 보여 주므로, 틀린 줄은 그 자리에서 고치고 저장하면 됩니다. 잘 안 읽히면 ‘AI로 다시 읽기’를 쓰세요.'],
+    ['8. 한글(hwp) 계획표는 표를 드래그해 복사한 뒤 앱의 ‘목록 확인·수정 → 붙여넣기’에 붙여 넣으세요.']]);
+  g['!cols']=[{wch:110}];
+  var wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'활동계획');XLSX.utils.book_append_sheet(wb,g,'작성 안내');
+  XLSX.writeFile(wb,'활동계획표_양식.xlsx');
+});
+
+function sleep(ms){return new Promise(function(r){setTimeout(r,ms)})}
+
+var MODELS_FB=['gemini-3.8-flash','gemini-3.6-flash','gemini-3.5-flash-lite'];
+var runCtrl=null;
+function cancelled(){var e=new Error('중지했습니다.');e.status='cancel';return e}
+async function callOnce(model,userText,sys,outer,opt){
+  var key=$('#apikey').value.trim();
+  var ctrl=new AbortController(),timer=setTimeout(function(){ctrl.abort()},90000);
+  var onAb=function(){ctrl.abort()};
+  if(outer){if(outer.aborted)ctrl.abort();else outer.addEventListener('abort',onAb)}
+  try{
+    var cfg={maxOutputTokens:16384};               // 생각(thinking) 분량까지 들어가므로 넉넉히
+    if(opt&&opt.json){cfg.responseMimeType='application/json';if(opt.schema)cfg.responseSchema=opt.schema}
+    if(!/^gemini-3/.test(model))cfg.temperature=0.6; // Gemini 3 계열은 기본 온도 권장
+    var res=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent',{
+      method:'POST',signal:ctrl.signal,
+      headers:{'content-type':'application/json','x-goog-api-key':key},   // 키는 주소가 아니라 헤더로
+      body:JSON.stringify({
+        systemInstruction:{parts:[{text:sys||systemText()}]},
+        contents:[{role:'user',parts:[{text:userText}]}],
+        generationConfig:cfg
+      })
+    });
+    if(!res.ok){
+      var msg='';try{var j=await res.json();msg=(j.error&&j.error.message)||''}catch(e){}
+      var err=new Error(msg||('요청 실패 (HTTP '+res.status+')'));err.status=res.status;throw err;
+    }
+    var j2=await res.json();
+    var cand=(j2.candidates||[])[0];
+    var parts=(cand&&cand.content&&cand.content.parts)||[];
+    var text=parts.filter(function(p){return !p.thought}).map(function(p){return p.text||''}).join('').trim();
+    if(cand&&cand.finishReason==='MAX_TOKENS'){var e3=new Error('AI 답이 중간에 끊겼습니다.');e3.status='trunc';throw e3}
+    if(!text){
+      var why=(j2.promptFeedback&&j2.promptFeedback.blockReason)||(cand&&cand.finishReason)||'응답 없음';
+      var e2=new Error('Gemini가 결과를 돌려주지 않았습니다 ('+why+'). 관찰 내용을 조금 고쳐 다시 시도해 보세요.');e2.status='empty';throw e2;
+    }
+    return text;
+  }catch(e){
+    if(e&&e.name==='AbortError'){if(outer&&outer.aborted)throw cancelled();var t=new Error('응답이 너무 늦습니다.');t.status='timeout';throw t}
+    throw e;
+  }finally{clearTimeout(timer);if(outer)outer.removeEventListener('abort',onAb)}
+}
+/* 고른 모델부터 시도하고, 혼잡하면 잠시 뒤 다시, 그래도 안 되거나 모델이 없거나·답이 잘리거나·너무 늦으면 다음 모델로 */
+async function callGemini(userText,_tries,sys,opt){
+  var first=$('#model').value,models=[first].concat(MODELS_FB.filter(function(m){return m!==first}));
+  var outer=runCtrl?runCtrl.signal:null,last=null;
+  for(var i=0;i<models.length;i++){
+    if(i>0)setStatus('응답이 원활하지 않아 '+models[i]+' 모델로 다시 시도하는 중…');
+    for(var t=0;t<3;t++){
+      if(outer&&outer.aborted)throw cancelled();
+      try{return await callOnce(models[i],userText,sys,outer,opt)}
+      catch(e){
+        last=e;
+        if(e.status==='cancel'||e.status===401||e.status===403)throw e;
+        if(e.status===400&&!/not found|is not supported|unknown model/i.test(e.message||''))throw e;
+        if((e.status===429||e.status===503||e.status===500)&&t<2){setStatus('Gemini 서버가 혼잡해 다시 시도하는 중… ('+(t+1)+'/2)');await sleep(3000*Math.pow(2,t));continue}
+        break;
+      }
+    }
+  }
+  throw last||new Error('사용할 수 있는 모델이 없습니다.');
+}
+function clean(t){return t.replace(/\s*\n+\s*/g,' ').replace(/^["“‘']+|["”’']+$/g,'').trim()}
+
+async function makeDraft(s){
+  var base=buildPrompt(s), l=LIM[activeSec], b=band(activeSec), mid=Math.round((b.lo+b.hi)/2), title=CFG[activeSec].title;
+  var t=clean(await callGemini(base));
+  var n=0;
+  // 글자 수 기준을 벗어나면 최대 3번까지 다시 맞춤
+  while((bytes(t)>l.max*3||len(t)<l.min)&&n<3){
+    if(bytes(t)>l.max*3){
+      t=clean(await callGemini('다음 글은 '+len(t)+'자로 너무 깁니다. 핵심 사실은 유지하고 ‘행사명(날짜)’ 표기가 있으면 그대로 두면서 공백 포함 '+mid+'자 안팎으로 줄여 주세요. 모든 문장은 ~함, ~임 같은 명사형으로 끝내고 본문만 출력하세요.\n\n[현재 글]\n'+t));
+    }else{
+      t=clean(await callGemini('다음 ‘'+title+'’ 글은 '+len(t)+'자로 너무 짧습니다. 아래 [기록]에 있는 사실만 사용해 행동의 맥락과 과정을 더 구체적으로 풀어 쓰고, 그 행동에서 드러나는 학생의 특성과 교육적 의미, 앞으로의 기대를 덧붙여 공백 포함 '+b.lo+'~'+b.hi+'자로 늘려 주세요. 새로운 사례·수치·활동은 지어내지 마세요. ‘행사명(날짜)’ 표기는 그대로 유지하세요. 모든 문장은 ~함, ~임 같은 명사형으로 끝내고 본문만 출력하세요.\n\n[기록]\n'+base+'\n\n[현재 글]\n'+t));
+    }
+    n++;
+  }
+  return t;
+}
+function isNet(e){return e instanceof TypeError||/failed to fetch|networkerror|load failed|network request failed/i.test((e&&e.message)||'')}
+function explain(e){
+  if(e.status===400&&/api key/i.test(e.message||''))return 'Gemini API 키가 올바르지 않습니다. 키를 다시 확인해 주세요.';
+  if(e.status===401||e.status===403)return 'Gemini API 키가 올바르지 않거나 이 모델을 쓸 권한이 없습니다.';
+  if(e.status===404)return '사용할 수 있는 모델을 찾지 못했습니다. 위에서 다른 모델을 골라 보세요.';
+  if(e.status==='cancel')return '중지했습니다. 입력한 내용과 기존 결과는 그대로 있습니다.';
+  if(e.status==='timeout')return '모든 모델의 응답이 너무 늦어 멈췄습니다. 잠시 뒤 다시 시도해 주세요.';
+  if(e.status==='trunc')return 'AI 답이 계속 중간에 끊겨 저장하지 않았습니다. 다시 시도하거나 관찰 내용을 조금 줄여 보세요.';
+  if(e.status===503||e.status===500)return 'Gemini 서버가 일시적으로 혼잡합니다(여러 번 다시 시도하고 다른 모델로도 시도했습니다). 몇 분 뒤 다시 눌러 주세요. 입력한 내용은 그대로 저장되어 있습니다.';
+  if(e.status===429)return '사용량 한도에 걸렸습니다. 잠시 뒤 다시 시도하거나 Flash-Lite 모델을 써 보세요.';
+  if(isNet(e))return 'Gemini 서버에 연결하지 못했습니다. 이 파일을 크롬이나 엣지에서 직접 열었는지(Claude 미리보기 창에서는 외부 연결이 막힙니다), 학교 네트워크나 보안 프로그램이 generativelanguage.googleapis.com을 막는지, 광고 차단 확장 프로그램이 켜져 있는지 확인해 주세요.';
+  return e.message||'알 수 없는 오류가 발생했습니다.';
+}
+function setBusy(b){
+  busy=b;
+  runCtrl=b?new AbortController():null;
+  ['#gen','#genall','#add','#del','#drop','#tpl','#exload','#f-subject','#lim-min','#lim-max','#undo','#grade','#bk-load','#plan-btn','#plan-edit'].forEach(function(id){$(id).disabled=b});
+  resUi();
+  Array.prototype.forEach.call(document.querySelectorAll('#sections .sec'),function(x){x.disabled=b});
+  $('#stop').hidden=!b;
+}
+function needKey(){
+  if(!$('#apikey').value.trim()){setStatus('위쪽에 API 키를 먼저 입력해 주세요.',true);$('#apikey').focus();return true}
+  return false;
+}
+
+$('#gen').addEventListener('click',async function(){
+  var s=cur();if(!s||busy)return;
+  if(!hasInput(s)){setStatus('네 가지 요소 중 하나 이상을 입력하거나 참여 활동을 선택해 주세요.',true);return}
+  if(needKey())return;
+  var old=(rec(s).result||'').trim();
+  if(old&&!window.confirm('이미 결과 문구가 있습니다'+(rec(s).checked?'(교사 확인 완료 표시됨)':'')+'.\n새 초안으로 바꿀까요? 지금 문구는 ‘이전 문구로 되돌리기’로 다시 살릴 수 있습니다.'))return;
+  var l=LIM[activeSec];
+  setBusy(true);setStatus('초안을 작성하는 중…');
+  try{
+    var t=await makeDraft(s);
+    var rw=recW(s);if((rw.result||'').trim())rw.prev=rw.result;rw.result=t;rw.checked=false;save();
+    $('#f-result').value=t;updateCounter();
+    renderList();
+    var tn=len(t);
+    if(bytes(t)>l.max*3)setStatus('나이스 기준 '+fmt(l.max*3)+'Byte를 넘습니다('+fmt(bytes(t))+'Byte). 직접 줄여 주세요.',true);
+    else if(tn<l.min)setStatus(l.min+'자에 못 미칩니다. 관찰 내용을 조금 더 적으면 더 풍부하게 작성됩니다.',true);
+    else setStatus('초안을 작성했습니다.');
+  }catch(e){setStatus(explain(e),true)}
+  setBusy(false);
+});
+
+$('#genall').addEventListener('click',async function(){
+  if(busy)return;
+  var targets=scope().filter(function(s){return hasInput(s)&&!(rec(s).result||'').trim()});
+  if(!targets.length){setStatus('작성할 학생이 없습니다. 내용이 입력됐고 결과가 비어 있는 학생만 대상입니다.',true);return}
+  if(needKey())return;
+  if(!window.confirm(targets.length+'명의 초안을 만듭니다.\n글자 수를 맞추느라 학생 한 명에 AI를 1~4번 호출합니다(최대 약 '+(targets.length*4)+'번).\n계속할까요?'))return;
+  stopFlag=false;setBusy(true);
+  var ok=0,fail=0,fatal='';
+  for(var i=0;i<targets.length;i++){
+    if(stopFlag)break;
+    var s=targets[i];
+    setStatus((i+1)+' / '+targets.length+'명 작성 중… ('+(s.no||'')+'번)');
+    try{
+      var t=await makeDraft(s);recW(s).result=t;ok++;save();
+      if(sel===s.id){$('#f-result').value=t;updateCounter()}
+      renderList();
+    }catch(e){
+      if(e.status==='cancel')break;
+      fail++;
+      if(e.status===400||e.status===401||e.status===403||e.status===404||isNet(e)){fatal=explain(e);break}
+    }
+    await sleep(300);
+  }
+  var m=ok+'명 작성 완료'+(fail?', '+fail+'명 실패':'')+(stopFlag?' (중지함)':'');
+  setStatus(fatal?m+'. '+fatal:m,!!fatal||fail>0);
+  setBusy(false);
+});
+$('#stop').addEventListener('click',function(){stopFlag=true;if(runCtrl)runCtrl.abort();setStatus('중지하는 중…')});
+
+$('#copy').addEventListener('click',async function(){
+  var ta=$('#f-result');if(!ta.value)return;
+  try{await navigator.clipboard.writeText(ta.value)}catch(e){ta.select();try{document.execCommand('copy')}catch(_){}}
+  var b=$('#copy');b.textContent='복사됨';setTimeout(function(){b.textContent='복사'},1500);
+});
+
+/* ---------- 엑셀 ---------- */
+function posOrder(){return activeSec==='subject'?['cls','no','name','subject','evidence','learning','community','growth','memo','result']:['no','name','evidence','learning','community','growth','memo','result']}
+function importMsg(m,err){var e=$('#importmsg');e.textContent=m;e.className=err?'err':''}
+
+function parseSheet(rows){
+  var COLS=CFG[activeSec].cols;
+  var header=(rows[0]||[]).map(function(c){return String(c).trim()});
+  var map={},used={};
+  header.forEach(function(h,ci){
+    if(!h)return;
+    // 결과 열: ‘결과 내보내기’로 만든 파일의 제목(영역 이름)이나 ‘기존 문구’·‘결과’를 먼저 알아본다
+    if(!used.result&&(h===CFG[activeSec].title||/^(결과|기존\s*문구|최종\s*문구|초안)/.test(h))){map.result=ci;used.result=1;return}
+    if(/^글자\s*수$|^교사\s*확인$|^바이트|byte/i.test(h))return;
+    for(var i=0;i<COLS.length;i++){
+      var k=COLS[i][0];
+      if(!used[k]&&COLS[i][1].test(h)){map[k]=ci;used[k]=1;break}
+    }
+  });
+  var content=FIELDS.concat(['result']).filter(function(k){return map[k]!==undefined}).length;
+  if(content<1){ // 머리글을 못 찾으면 열 순서대로 읽음
+    map={};posOrder().forEach(function(k,i){map[k]=i});
+  }
+  var out=[],skipped=0;
+  for(var r=1;r<rows.length;r++){
+    var row=rows[r]||[];
+    if(!row.some(function(c){return String(c).trim()}))continue;
+    var o={};
+    Object.keys(map).forEach(function(k){o[k]=String(row[map[k]]==null?'':row[map[k]]).trim()});
+    if(!o.no&&!o.name&&!FIELDS.some(function(k){return o[k]}))continue;
+    if(/\(예시\)/.test(o.name||'')){skipped++;continue}   // 양식의 예시 줄은 건너뜀
+    out.push(o);
+  }
+  return {rows:out,usedHeader:content>=1,skipped:skipped};
+}
+
+function importFile(file){
+  if(!file)return;
+  if(typeof XLSX==='undefined'){importMsg('엑셀 라이브러리를 불러오지 못했습니다. 인터넷에 연결한 뒤 새로고침해 주세요.',true);return}
+  if(activeSec==='subject'&&!subj()){
+    // 파일에 과목 열이 없으면 과목명이 필요함. 열이 있는지는 읽은 뒤 확인
+  }
+  var fr=new FileReader();
+  fr.onerror=function(){importMsg('파일을 읽지 못했습니다.',true)};
+  fr.onload=function(){
+    try{
+      var wb=XLSX.read(fr.result,{type:'array'});
+      var ws=wb.Sheets[wb.SheetNames[0]];
+      var rows=XLSX.utils.sheet_to_json(ws,{header:1,defval:'',raw:false});
+      var p=parseSheet(rows);
+      if(!p.rows.length){importMsg(p.skipped?'예시 줄(이름에 ‘(예시)’)만 있습니다. 예시 줄 아래에 학생을 적거나 예시 줄을 고쳐 쓰세요.':'불러올 학생 행을 찾지 못했습니다. 양식을 받아 형식을 확인해 주세요.',true);return}
+      if(activeSec==='subject'&&!subj()){
+        var firstSub='';p.rows.forEach(function(o){if(!firstSub&&o.subject)firstSub=o.subject});
+        if(!firstSub){importMsg('교과세특은 과목별로 저장합니다. 위에 과목명을 입력하거나 엑셀에 과목 열을 넣어 주세요.',true);return}
+        $('#f-subject').value=firstSub;saveSettings();
+      }
+      var added=0,updated=0,first=null;
+      p.rows.forEach(function(o){
+        var sbn=activeSec==='subject'?(o.subject||subj()):'';
+        var ex=students.find(function(s){return (o.no||o.name)&&s.no===(o.no||'')&&s.name===(o.name||'')&&(s.sub||'')===sbn&&(!sbn||(s.cls||'')===(o.cls||''))});
+        var s=ex;
+        if(!s){s=blank(o.no,o.name);if(sbn){s.sub=sbn;s.cls=o.cls||''}students.push(s);added++}else updated++;
+        var r=recW(s,activeSec,activeSec==='subject'?(o.subject||subj()):null);
+        FIELDS.concat(['memo','result']).forEach(function(k){if(o[k])r[k]=o[k]});
+        if(!first)first=s;
+      });
+      // 예시 학생이 그대로 남아 있으면 정리
+      if(added>0)students=students.filter(function(s){return !(isExample(s)&&s.id!==(first&&first.id))});
+      sortStudents();
+      save();
+      var sc2=scope();select(sc2.indexOf(first)>=0?first.id:(sc2[0]?sc2[0].id:null));
+      importMsg(file.name+': '+p.rows.length+'명 불러옴 (새로 '+added+', 갱신 '+updated+')'+(p.skipped?' · 예시 줄 '+p.skipped+'개는 건너뜀':'')+(p.usedHeader?'':' · 머리글을 찾지 못해 열 순서대로 읽음'));
+    }catch(e){importMsg('엑셀 파일을 해석하지 못했습니다: '+(e.message||e),true)}
+  };
+  fr.readAsArrayBuffer(file);
+}
+$('#drop').addEventListener('click',function(){$('#file').click()});
+$('#file').addEventListener('change',function(e){importFile(e.target.files[0]);e.target.value=''});
+['dragenter','dragover'].forEach(function(ev){$('#drop').addEventListener(ev,function(e){e.preventDefault();$('#drop').classList.add('over')})});
+['dragleave','drop'].forEach(function(ev){$('#drop').addEventListener(ev,function(e){e.preventDefault();$('#drop').classList.remove('over')})});
+$('#drop').addEventListener('drop',function(e){importFile(e.dataTransfer.files[0])});
+
+$('#tpl').addEventListener('click',function(){
+  if(typeof XLSX==='undefined'){importMsg('엑셀 라이브러리를 불러오지 못했습니다.',true);return}
+  var c=CFG[activeSec],sb=activeSec==='subject';
+  var head=(sb?['반']:[]).concat(['번호','이름'],sb?['과목(선택)']:[],FIELDS.map(function(k){return c.labels[k]}),['교사 메모(선택)','기존 문구(선택)']);
+  var ex=(sb?['1']:[]).concat(['1','홍길동 (예시)'],sb?[subj()||'과학']:[],c.sample,['','']);
+  var ws=XLSX.utils.aoa_to_sheet([head,ex]);
+  ws['!cols']=head.map(function(h){return {wch:/^(반|번호)$/.test(h)?6:(h==='이름'?14:(/과목/.test(h)?10:40))}});
+  var wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'학생 입력');
+  XLSX.writeFile(wb,c.file+'_입력양식.xlsx');
+});
+$('#exp').addEventListener('click',function(){
+  if(typeof XLSX==='undefined'){importMsg('엑셀 라이브러리를 불러오지 못했습니다.',true);return}
+  var c=CFG[activeSec],sb=activeSec==='subject';
+  if(sb&&!subj()){importMsg('내보낼 과목명을 위에 입력해 주세요.',true);return}
+  if(!scope().length){importMsg('내보낼 학생이 없습니다.',true);return}
+  var rows=[(sb?['반']:[]).concat(['번호','이름'],sb?['과목']:[],[c.title,'글자수','바이트(나이스)','교사 확인'])];
+  scope().forEach(function(s){var t=rec(s).result||'';rows.push((sb?[s.cls||'']:[]).concat([s.no,s.name],sb?[subj()]:[],[t,len(t),bytes(t),rec(s).checked?'완료':'']))});
+  var ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=(sb?[{wch:5}]:[]).concat([{wch:6},{wch:14}],sb?[{wch:10}]:[],[{wch:90},{wch:8},{wch:12},{wch:9}]);
+  var wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,c.file);
+  XLSX.writeFile(wb,c.file+(sb?'_'+subj():'')+'_결과.xlsx');
+  var unk=scope().filter(function(s){return (rec(s).result||'').trim()&&!rec(s).checked}).length;
+  importMsg('결과를 엑셀로 내보냈습니다.'+(unk?' 교사 확인 전인 학생이 '+unk+'명 있습니다.':''),unk>0);
+});
+
+/* ---------- 예시 보기 ---------- */
+var exIdx=0, exTimer;
+function renderExample(){
+  var list=exList(),c=CFG[activeSec],l=LIM[activeSec];
+  $('#extitle').textContent='작성 예시 · '+c.title;
+  var tabs=$('#extabs');tabs.innerHTML='';
+  list.forEach(function(x,i){
+    var b=document.createElement('button');
+    b.type='button';b.className='extab'+(i===exIdx?' on':'');b.dataset.i=i;
+    b.setAttribute('role','tab');b.setAttribute('aria-selected',i===exIdx?'true':'false');
+    b.textContent=x.label;tabs.appendChild(b);
+  });
+  var x=list[exIdx]||list[0],html='';
+  if(x.officer)html+='<div class="exblock"><h3>학생자치 임원 사항</h3><p>'+esc(x.officer)+'</p></div>';
+  FIELDS.forEach(function(k){html+='<div class="exblock"><h3>'+esc(c.labels[k])+'</h3><p>'+esc(x[k])+'</p></div>'});
+  var n=len(x.result);
+  html+='<div class="exresult"><div class="exblock"><h3>완성 문구 ('+esc(c.title)+')</h3><p>'+esc(x.result)+'</p></div><div class="exmeta">'+n+'자 · '+fmt(bytes(x.result))+'Byte (기준 '+l.min+'~'+l.max+'자, 나이스 최대 '+fmt(l.max*3)+'Byte)</div></div>';
+  $('#exbody').innerHTML=html;
+  var b2=$('#exload');b2.dataset.arm='';clearTimeout(exTimer);
+  b2.textContent=cur()?'현재 학생 칸에 불러오기':'새 학생으로 불러오기';
+}
+function loadExample(){
+  var x=exList()[exIdx],s=cur(),b=$('#exload');
+  if(!x)return;
+  if(activeSec==='subject'&&!subj()){
+    b.textContent='먼저 위에 과목명을 입력하세요';exTimer=setTimeout(function(){b.textContent=cur()?'현재 학생 칸에 불러오기':'새 학생으로 불러오기'},2500);return;
+  }
+  if(s&&(hasInput(s)||(rec(s).result||'').trim())&&b.dataset.arm!=='1'){
+    b.dataset.arm='1';b.textContent='입력한 내용이 바뀝니다. 한 번 더 누르면 불러오기';
+    exTimer=setTimeout(function(){b.dataset.arm='';b.textContent='현재 학생 칸에 불러오기'},4000);return;
+  }
+  clearTimeout(exTimer);b.dataset.arm='';
+  if(!s){
+    var max=0;scope().forEach(function(t){var n=parseInt(t.no,10);if(!isNaN(n)&&n>max)max=n});
+    s=blank(String(max+1),'');if(activeSec==='subject')s.sub=subj();students.push(s);
+  }
+  var r=recW(s);
+  FIELDS.forEach(function(k){r[k]=x[k]});
+  if(activeSec==='autonomy')r.officer=x.officer||'';
+  save();select(s.id);
+  setStatus('예시 입력 메모를 불러왔습니다. 학생에 맞게 고쳐 쓴 뒤 AI 초안을 생성하세요.');
+  closeExample();
+}
+function openExample(){
+  renderExample();
+  var d=$('#exdlg');
+  if(d.showModal)d.showModal();else d.setAttribute('open','');
+}
+function closeExample(){var d=$('#exdlg');if(d.close)d.close();else d.removeAttribute('open')}
+$('#exbtn').addEventListener('click',openExample);
+$('#exclose').addEventListener('click',closeExample);
+$('#exdlg').addEventListener('click',function(e){if(e.target===$('#exdlg'))closeExample()});
+$('#extabs').addEventListener('click',function(e){var b=e.target.closest('.extab');if(b){exIdx=+b.dataset.i;renderExample()}});
+$('#exload').addEventListener('click',loadExample);
+$('#fewshot').addEventListener('change',saveSettings);
+
+/* ---------- 작업 저장·불러오기 (파일) ---------- */
+function bkMsg(m,err){var e=$('#bk-msg');e.className='note'+(err?' err':'');e.textContent=m||''}
+function two(n){return ('0'+n).slice(-2)}
+$('#bk-save').addEventListener('click',function(){
+  var d=new Date(),stamp=d.getFullYear()+'-'+two(d.getMonth()+1)+'-'+two(d.getDate())+'_'+two(d.getHours())+two(d.getMinutes());
+  var data={app:'saenggibu-helper',version:1,savedAt:d.toISOString(),subject:subj(),limits:LIM,plan:plan,students:students};
+  try{
+    var blob=new Blob([JSON.stringify(data)],{type:'application/json'});
+    var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='생기부작업저장_'+stamp+'.json';
+    document.body.appendChild(a);a.click();a.remove();
+    lastBk=two(d.getHours())+':'+two(d.getMinutes());dirty=false;bkStat();
+    bkMsg('학생 '+students.length+'명의 작업을 파일로 저장했습니다. 다운로드 폴더를 확인하세요. API 키는 포함되지 않습니다.');
+  }catch(e){bkMsg('파일 저장에 실패했습니다: '+(e.message||e),true)}
+});
+$('#bk-load').addEventListener('click',function(){if(busy){bkMsg('초안 생성 중에는 불러올 수 없습니다.',true);return}$('#bk-file').click()});
+$('#bk-file').addEventListener('change',function(e){
+  var f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
+  var fr=new FileReader();
+  fr.onerror=function(){bkMsg('파일을 읽지 못했습니다.',true)};
+  fr.onload=function(){
+    var data;
+    try{data=JSON.parse(fr.result)}catch(x){bkMsg('작업 저장 파일이 아닙니다. ‘작업 저장 (파일)’로 만든 .json 파일을 선택하세요.',true);return}
+    if(!data||data.app!=='saenggibu-helper'||!Array.isArray(data.students)){bkMsg('이 앱의 작업 저장 파일이 아닙니다.',true);return}
+    var apply=function(){
+      students=data.students;migrateSubject();
+      if(data.plan&&Array.isArray(data.plan.items)){plan=data.plan;savePlan()}
+      if(data.limits)Object.keys(LIM).forEach(function(k){var v=data.limits[k];if(v&&v.min>=0&&v.max>v.min&&v.max<=3000)LIM[k]={min:v.min,max:v.max}});
+      if(data.subject)$('#f-subject').value=data.subject;
+      try{localStorage.setItem(STU_KEY,JSON.stringify(students))}catch(x){}
+      saveSettings();selMem={};dirty=false;bkStat();
+      var id='behavior';try{id=localStorage.getItem(SEC_KEY)||'behavior'}catch(x){}
+      showSection(id);
+      bkMsg('불러왔습니다. 학생 '+students.length+'명 (저장 시각 '+(data.savedAt?new Date(data.savedAt).toLocaleString('ko-KR'):'알 수 없음')+')');
+    };
+    if(!students.length){apply();return}
+    var box=$('#bk-msg');box.className='note err';box.textContent='지금 작업(학생 '+students.length+'명)이 파일 내용(학생 '+data.students.length+'명)으로 바뀝니다. ';
+    var ok=document.createElement('button'),no=document.createElement('button');
+    ok.type=no.type='button';ok.textContent='파일 내용으로 바꾸기';no.textContent='취소';
+    ok.addEventListener('click',apply);no.addEventListener('click',function(){bkMsg('')});
+    box.appendChild(ok);box.appendChild(document.createTextNode(' '));box.appendChild(no);
+  };
+  fr.readAsText(f);
+});
+
+/* ---------- 맞춤법 검사 ---------- */
+var spId=null, spSec='behavior', spLoaded=false;
+function bInfo(t,sec){var b=bytes(t),m=maxB(sec);return len(t)+'자 · '+fmt(b)+' / '+fmt(m)+'Byte'+(String(t).trim()?(b>m?' · 입력 불가':' · 입력 가능'):'')}
+function spCount(){$('#sp-count').textContent=bInfo($('#sp-text').value,spSec)}
+function spMsg(m,err,ok){var e=$('#sp-msg');e.textContent=m||'';e.style.color=err?'var(--bad)':(ok?'var(--ok)':'');$('#sp-go').hidden=!ok}
+function spNeedSubj(){return spSec==='subject'&&!subj()}
+function spName(s){return (s.cls?s.cls+'반 ':'')+(s.no||'–')+'번 '+(s.name||'이름 없음')}
+function spSecName(){return (CFG[spSec]||{}).title||''}
+function spDiff(a,b){
+  var box=$('#sp-diff');
+  a=Array.from(a||'');b=Array.from(b||'');
+  if(!b.length||a.join('')===b.join('')||a.length*b.length>1500000){box.hidden=true;box.innerHTML='';return}
+  var n=a.length,m=b.length,dp=[],i,j;
+  for(i=0;i<=n;i++){dp.push(new Uint16Array(m+1))}
+  for(i=n-1;i>=0;i--)for(j=m-1;j>=0;j--)dp[i][j]=a[i]===b[j]?dp[i+1][j+1]+1:Math.max(dp[i+1][j],dp[i][j+1]);
+  var out='';i=0;j=0;
+  while(i<n&&j<m){
+    if(a[i]===b[j]){out+=esc(b[j]);i++;j++}
+    else if(dp[i+1][j]>=dp[i][j+1]){out+='<del>'+esc(a[i])+'</del>';i++}
+    else{out+='<ins>'+esc(b[j])+'</ins>';j++}
+  }
+  while(i<n){out+='<del>'+esc(a[i++])+'</del>'}
+  while(j<m){out+='<ins>'+esc(b[j++])+'</ins>'}
+  box.innerHTML='바뀐 부분 (취소선=삭제, 굵게=추가)<br>'+out;box.hidden=false;
+}
+function spFinalCount(){
+  var f=$('#sp-final').value,o=$('#sp-text').value;
+  $('#sp-fcount').textContent=bInfo(f,spSec)+(f.trim()&&f.trim()===o.trim()?' · 원문과 같음':'');
+  spDiff(o,f);
+}
+function spPick(){
+  var s=students.find(function(x){return x.id===$('#sp-student').value});
+  spId=s?s.id:null;
+  if(s)selMem[scopeKey(spSec)]=s.id; // 영역 탭으로 돌아갔을 때 같은 학생이 열리도록 맞춤
+  $('#sp-text').value=(s&&!spNeedSubj())?(rec(s,spSec).result||''):'';
+  $('#sp-final').value='';
+  spCount();spFinalCount();
+  spMsg(spNeedSubj()?'교과세특 탭 위쪽에 과목명을 먼저 입력해 주세요.':'',spNeedSubj());
+}
+function spellerShow(){
+  if(!spLoaded){$('#sp-frame').src='https://nara-speller.co.kr/speller/';spLoaded=true}
+  spSec=lastRoster;$('#sp-sec').value=spSec;
+  spId=selMem[scopeKey(spSec)]||spId;
+  spFill();
+}
+function spFill(){
+  var sl=$('#sp-student');sl.innerHTML='';
+  scopeFor(spSec).forEach(function(s){
+    var o=document.createElement('option');o.value=s.id;
+    o.textContent=spName(s)+((!spNeedSubj()&&(rec(s,spSec).result||'').trim())?'':' (결과 없음)');
+    sl.appendChild(o);
+  });
+  var scs=scopeFor(spSec),mm=selMem[scopeKey(spSec)];
+  var want=(spId&&scs.some(function(s){return s.id===spId}))?spId:(scs.some(function(s){return s.id===mm})?mm:(scs[0]&&scs[0].id));
+  if(want)sl.value=want;
+  spPick();
+}
+$('#sp-sec').addEventListener('change',function(){spSec=$('#sp-sec').value;spFill()});
+$('#sp-student').addEventListener('change',spPick);
+$('#sp-text').addEventListener('input',function(){spCount();spFinalCount()});
+$('#sp-final').addEventListener('input',spFinalCount);
+$('#sp-paste').addEventListener('click',async function(){
+  var t='';
+  try{t=await navigator.clipboard.readText()}catch(e){}
+  if(!t||!t.trim()){spMsg('클립보드에서 읽지 못했습니다. ② 칸을 눌러 Ctrl+V로 붙여 넣어 보세요. 그래도 비어 있으면 검사기의 복사가 막힌 것이니 ‘검사기를 새 창으로 열기’를 쓰세요.',true);$('#sp-final').focus();return}
+  $('#sp-final').value=t;spFinalCount();
+  spMsg(t.trim()===$('#sp-text').value.trim()?'붙여넣었지만 원문과 같습니다. 검사기에서 대치어를 눌러 고친 뒤 다시 복사했는지 확인하세요.':'② 칸에 붙여넣었습니다. 바뀐 부분을 확인한 뒤 저장하세요.');
+});
+$('#sp-copy').addEventListener('click',async function(){
+  var ta=$('#sp-text');if(!ta.value.trim()){spMsg('복사할 문구가 없습니다.',true);return}
+  try{await navigator.clipboard.writeText(ta.value)}catch(e){ta.select();try{document.execCommand('copy')}catch(_){}}
+  spMsg('복사했습니다. 검사기 입력칸에 Ctrl+V로 붙여 넣으세요. 검사 후에는 고친 결과를 ② 칸에 붙여 넣어야 저장됩니다.');
+});
+$('#sp-ai').addEventListener('click',async function(){
+  var o=$('#sp-text').value.trim();
+  if(!o){spMsg('교정할 문구가 없습니다.',true);return}
+  if(!$('#apikey').value.trim()){spMsg('위쪽에 API 키를 먼저 입력해 주세요.',true);$('#apikey').focus();return}
+  var b=$('#sp-ai');b.disabled=true;spMsg('교정 중…');
+  try{
+    var t=clean(await callGemini('다음 글에서 맞춤법, 띄어쓰기, 오탈자, 문장부호만 바로잡아 주세요. 내용, 어휘, 문장 순서, 문장 구조는 바꾸지 말고, 모든 문장의 명사형 종결(~함, ~임)과 괄호 안 날짜 표기는 그대로 두세요. 교정한 본문만 출력하세요.\n\n'+o,0,'당신은 한국어 교정 보조자입니다. 의미와 표현을 바꾸지 않고 맞춤법·띄어쓰기·오탈자만 최소한으로 고칩니다. 설명 없이 교정된 본문만 출력합니다.'));
+    $('#sp-final').value=t;spFinalCount();
+    spMsg(t===o?'고칠 곳을 찾지 못했습니다. 그래도 나라 맞춤법 검사기로 한 번 더 확인해 보세요.':'교정 결과를 ② 칸에 넣었습니다. 바뀐 부분을 확인한 뒤 저장하세요.');
+  }catch(e){spMsg(explain(e),true)}
+  b.disabled=false;
+});
+$('#sp-save').addEventListener('click',function(){
+  var s=students.find(function(x){return x.id===spId});
+  if(!s){spMsg('저장할 학생이 없습니다.',true);return}
+  if(spNeedSubj()){spMsg('교과세특 탭 위쪽에 과목명을 먼저 입력해 주세요.',true);return}
+  var f=$('#sp-final').value.trim();
+  if(!f){spMsg('② 칸이 비어 있습니다. 검사기에서 고친 문구를 ② 칸에 붙여 넣은 뒤 저장해 주세요.',true);return}
+  var r=recW(s,spSec),same=f===(r.result||'').trim();
+  if(!same&&(r.result||'').trim())r.prev=r.result;
+  r.result=f;save();renderList();
+  $('#sp-text').value=f;spCount();spFinalCount();
+  var opt=Array.prototype.filter.call($('#sp-student').options,function(x){return x.value===s.id})[0];
+  if(opt)opt.textContent=spName(s);
+  var n=len(f),nb=bytes(f),mx=maxB(spSec);
+  spMsg((same?'원문과 같은 내용을 저장했습니다. ':'')+spSecName()+' · '+spName(s)+' 결과로 저장했습니다 ('+n+'자 · '+fmt(nb)+'Byte).'+(nb>mx?' 단, 나이스 기준 '+fmt(mx)+'Byte를 '+fmt(nb-mx)+'Byte 넘어 입력할 수 없습니다.':''),nb>mx,true);
+  var b=$('#sp-save');b.textContent='저장됨';setTimeout(function(){b.textContent='② 이 학생 결과로 저장'},1800);
+});
+$('#sp-go').addEventListener('click',function(){var id=spId,sc=spSec;showSection(sc);if(id)select(id)});
+
+/* ---------- 기재 영역 탭 ---------- */
+var SECTIONS=[
+  {id:'behavior',label:'행동특성 및 종합의견',rec:true,pane:'roster'},
+  {id:'autonomy',label:'자율자치활동',rec:true,pane:'roster'},
+  {id:'career',label:'진로활동',rec:true,pane:'roster'},
+  {id:'subject',label:'교과세특',rec:true,pane:'roster'},
+  {id:'speller',label:'맞춤법 검사',pane:'speller'}
+];
+function paneOf(id){return document.getElementById('pane-'+id)}
+function showSection(id){
+  if(busy)return;
+  var sec=SECTIONS.filter(function(x){return x.id===id})[0];
+  if(!sec){id='behavior';sec=SECTIONS[0]}
+  if(sec.rec){activeSec=id;lastRoster=id}
+  ['roster','speller'].forEach(function(p){var el=paneOf(p);if(el)el.hidden=(p!==sec.pane)});
+  Array.prototype.forEach.call(document.querySelectorAll('#sections .sec'),function(b){
+    var on=b.dataset.sec===id;
+    b.classList.toggle('on',on);b.setAttribute('aria-selected',on?'true':'false');b.tabIndex=on?0:-1;
+  });
+  try{localStorage.setItem(SEC_KEY,id)}catch(e){}
+  if(sec.rec){applyCfg();ensureSel();renderList();loadEditor()}
+  if(id==='speller')spellerShow();
+}
+function buildSections(){
+  var nav=$('#sections');
+  SECTIONS.forEach(function(sec){
+    var b=document.createElement('button');
+    b.type='button';b.className='sec';b.dataset.sec=sec.id;b.setAttribute('role','tab');
+    b.textContent=sec.label;
+    nav.appendChild(b);
+  });
+  nav.addEventListener('click',function(e){var b=e.target.closest('.sec');if(b)showSection(b.dataset.sec)});
+  nav.addEventListener('keydown',function(e){
+    if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;
+    var on=document.querySelector('#sections .sec.on'),btns=Array.prototype.slice.call(document.querySelectorAll('#sections .sec'));
+    var i=btns.indexOf(on)+(e.key==='ArrowRight'?1:-1);
+    i=(i+btns.length)%btns.length;btns[i].focus();showSection(btns[i].dataset.sec);e.preventDefault();
+  });
+  var saved='behavior';try{saved=localStorage.getItem(SEC_KEY)||'behavior'}catch(e){}
+  showSection(saved);
+}
+
+/* ---------- 시작 ---------- */
+loadStudents();loadPlan();
+// 이전 버전이 넣어 둔 예시 학생은 정리 (예시는 ‘예시 보기’에서만 제공)
+var beforeN=students.length;
+students=students.filter(function(s){return !isExample(s)});
+if(students.length!==beforeN)save();
+loadSettings();
+applyGrade();
+try{if(localStorage.getItem('saenggibu-guide')==='0')$('#guide').open=false}catch(e){}
+$('#guide').addEventListener('toggle',function(){try{localStorage.setItem('saenggibu-guide',$('#guide').open?'1':'0')}catch(e){}});
+buildSections();
+})();
+</script>
+</body>
+</html>
