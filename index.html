@@ -431,14 +431,44 @@ scene.add(sun, sun.target);
 const rim = new THREE.DirectionalLight(0xb9a6ff, 0.55); rim.position.set(-20, 10, -24); scene.add(rim);
 /* ═════════ 섬 ═════════ */
 const R = 17;
-const grassMat = new THREE.MeshStandardMaterial({ roughness:0.92, map:canvasTex(1024, 1024, (x) => {
-const g = x.createRadialGradient(512, 512, 60, 512, 512, 520); g.addColorStop(0, '#8fbf66'); g.addColorStop(0.6, '#7cae57'); g.addColorStop(1, '#5f8f43');
-x.fillStyle = g; x.fillRect(0, 0, 1024, 1024);
-for (let i = 0; i < 380; i++) { const px = rnd() * 1024, py = rnd() * 1024, r = 12 + rnd() * 44, p = x.createRadialGradient(px, py, 2, px, py, r);
-p.addColorStop(0, rnd() > 0.5 ? 'rgba(170,205,105,.16)' : 'rgba(54,88,40,.16)'); p.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = p; x.beginPath(); x.arc(px, py, r, 0, 7); x.fill(); }
-for (let i = 0; i < 4200; i++) { x.fillStyle = rnd() > 0.45 ? 'rgba(185,215,115,.2)' : 'rgba(42,68,30,.2)'; x.fillRect(rnd() * 1024, rnd() * 1024, 2, 5); }
-}) });
-add(new THREE.CylinderGeometry(R, R, 0.7, 64), [mat(0x4f8a3c), grassMat, mat(0x2b74ba)], 0, -0.35, 0, world, false);
+// 잔디: 수만 개의 풀잎을 직접 그려 실제 잔디밭처럼 (외부 이미지 없이)
+const grassCanvas = (() => {
+const S = 2048, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d');
+x.fillStyle = '#5f8f3e'; x.fillRect(0, 0, S, S);
+for (let i = 0; i < 260; i++) { // 큰 얼룩 (햇볕 든 곳 · 그늘진 곳)
+const px = rnd() * S, py = rnd() * S, r = 60 + rnd() * 220, g = x.createRadialGradient(px, py, 0, px, py, r), k = rnd();
+g.addColorStop(0, k > 0.55 ? 'rgba(150,190,90,.28)' : k > 0.2 ? 'rgba(40,78,32,.26)' : 'rgba(170,160,90,.18)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+x.fillStyle = g; x.beginPath(); x.arc(px, py, r, 0, 7); x.fill();
+}
+x.lineCap = 'round';
+for (let i = 0; i < 90000; i++) { // 풀잎
+const px = rnd() * S, py = rnd() * S, len = 5 + rnd() * 9, ang = -Math.PI / 2 + (rnd() - 0.5) * 1.1;
+const h = 78 + rnd() * 30, l = 24 + rnd() * 30;
+x.strokeStyle = `hsla(${h},${42 + rnd() * 22}%,${l}%,.75)`; x.lineWidth = 0.8 + rnd() * 1.1;
+x.beginPath(); x.moveTo(px, py); x.quadraticCurveTo(px + Math.cos(ang) * len * 0.5 + (rnd() - 0.5) * 3, py + Math.sin(ang) * len * 0.5, px + Math.cos(ang) * len, py + Math.sin(ang) * len); x.stroke();
+}
+for (let i = 0; i < 9000; i++) { x.fillStyle = `hsla(${70 + rnd() * 25},60%,${55 + rnd() * 20}%,.55)`; x.fillRect(rnd() * S, rnd() * S, 1.5, 1.5); } // 햇빛 받은 끝
+for (let i = 0; i < 500; i++) { x.fillStyle = rnd() > 0.5 ? 'rgba(255,255,240,.8)' : 'rgba(255,225,120,.8)'; x.beginPath(); x.arc(rnd() * S, rnd() * S, 1.6, 0, 7); x.fill(); } // 작은 들꽃
+return c;
+})();
+const grassTex = new THREE.CanvasTexture(grassCanvas); grassTex.colorSpace = THREE.SRGBColorSpace; grassTex.anisotropy = 8;
+const grassBump = new THREE.CanvasTexture(grassCanvas); grassBump.anisotropy = 8;
+const grassMat = new THREE.MeshStandardMaterial({ map:grassTex, bumpMap:grassBump, bumpScale:1.6, roughness:0.95 });
+// 단면 흙: 위는 풀뿌리, 아래로 갈수록 진한 흙과 자갈
+const soilTex = canvasTex(2048, 160, (x, W, H) => {
+const g = x.createLinearGradient(0, 0, 0, H);
+g.addColorStop(0, '#4f7a33'); g.addColorStop(0.16, '#5b4630'); g.addColorStop(0.5, '#6b4f35'); g.addColorStop(1, '#3f2d1f');
+x.fillStyle = g; x.fillRect(0, 0, W, H);
+for (let i = 0; i < 2200; i++) { const y = H * (0.2 + rnd() * 0.8); x.fillStyle = rnd() > 0.5 ? 'rgba(160,130,95,.35)' : 'rgba(30,20,12,.35)'; x.fillRect(rnd() * W, y, 6 + rnd() * 30, 1.5); } // 지층 결
+for (let i = 0; i < 900; i++) { const r = 1.5 + rnd() * 4; x.fillStyle = `hsl(30,${8 + rnd() * 12}%,${40 + rnd() * 25}%)`; x.beginPath(); x.ellipse(rnd() * W, H * (0.25 + rnd() * 0.75), r * 1.4, r, rnd() * 3, 0, 7); x.fill(); } // 자갈
+x.lineCap = 'round';
+for (let i = 0; i < 5000; i++) { const px = rnd() * W, py = H * 0.17, len = 4 + rnd() * 14; x.strokeStyle = `hsla(${80 + rnd() * 25},45%,${25 + rnd() * 25}%,.9)`; x.lineWidth = 1 + rnd(); x.beginPath(); x.moveTo(px, py); x.lineTo(px + (rnd() - 0.5) * 5, py - len); x.stroke(); } // 풀 가장자리
+x.strokeStyle = 'rgba(40,28,18,.6)'; x.lineWidth = 1.2;
+for (let i = 0; i < 260; i++) { let px = rnd() * W, py = H * 0.2; x.beginPath(); x.moveTo(px, py); for (let k = 0; k < 5; k++) { px += (rnd() - 0.5) * 10; py += 6 + rnd() * 10; x.lineTo(px, py); } x.stroke(); } // 잔뿌리
+});
+soilTex.wrapS = THREE.RepeatWrapping; soilTex.repeat.set(10, 1);
+const soilMat = new THREE.MeshStandardMaterial({ map:soilTex, roughness:1 });
+add(new THREE.CylinderGeometry(R, R, 1.3, 96, 1, false), [soilMat, grassMat, mat(0x3f2d1f)], 0, -0.65, 0, world, false);
 /* ═════════ 섬 아래 지구본 ═════════ */
 // 실사 지구 사진(NASA Blue Marble 기반, three.js 예제 텍스처)을 jsDelivr에서 받아 써요
 const EARTH = 'https://cdn.jsdelivr.net/gh/mrdoob/three.js@r169/examples/textures/planets/';
@@ -463,11 +493,11 @@ earthMap('earth_day_4096.jpg', true, t => { dayTex = t; globeMat.map = t; globeM
 earthMap('earth_specular_2048.jpg', false, t => { globeMat.specularMap = t; globeMat.needsUpdate = true; });
 earthMap('earth_night_4096.jpg', true, t => { nightTex = t; });
 const globe = new THREE.Mesh(bowlGeo(R), globeMat);
-globe.position.y = -0.7; globe.scale.y = GLOBE_SY; globe.rotation.y = Math.PI - 0.55; world.add(globe);
+globe.position.y = -1.3; globe.scale.y = GLOBE_SY; globe.rotation.y = Math.PI - 0.55; world.add(globe);
 const cloudMat = new THREE.MeshBasicMaterial({ color:0xffffff, transparent:true, opacity:0, depthWrite:false });
 earthMap('earth_clouds_1024.png', true, t => { cloudMat.map = t; cloudMat.alphaMap = t; cloudMat.opacity = 0.8; cloudMat.needsUpdate = true; });
 const clouds = new THREE.Mesh(bowlGeo(R * 1.012), cloudMat);
-clouds.position.y = -0.7; clouds.scale.y = GLOBE_SY; clouds.rotation.y = Math.PI - 0.55; world.add(clouds);
+clouds.position.y = -1.3; clouds.scale.y = GLOBE_SY; clouds.rotation.y = Math.PI - 0.55; world.add(clouds);
 { // 한울타리가 있는 곳 (서산) 표시
 const t = (LAT0 - 36.78) / (LAT0 - LAT1), th = Math.PI / 2 + t * Math.PI / 2, ph = (126.45 + 180) / 360 * Math.PI * 2, r = R * 1.02;
 const pin = new THREE.Sprite(new THREE.SpriteMaterial({ map:warmHalo, color:0xffd27a, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending }));
@@ -480,7 +510,7 @@ vertexShader:`varying vec3 vN; varying vec3 vV; void main(){ vN = normalize(norm
 fragmentShader:`uniform vec3 uColor; varying vec3 vN; varying vec3 vV; void main(){ float f = pow(1.0 - abs(dot(normalize(vN), normalize(vV))), 2.4); gl_FragColor = vec4(uColor, f * 0.75); }`,
 });
 const atmo = new THREE.Mesh(new THREE.SphereGeometry(R * 1.04, 96, 48, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), atmoMat);
-atmo.position.y = -0.7; atmo.scale.y = GLOBE_SY * 1.02; world.add(atmo);
+atmo.position.y = -1.3; atmo.scale.y = GLOBE_SY * 1.02; world.add(atmo);
 /* ═════════ 울타리 ═════════ */
 const wood = mat(0xa9744a), woodDark = mat(0x6f4a2e);
 const FR = 15.6, GATE_ANG = Math.PI / 2, N = 62, posts = [];
@@ -727,7 +757,7 @@ gl_FragColor = vec4(uColor + hl * 0.35, a);
 const dome = new THREE.Mesh(new THREE.SphereGeometry(R + 0.15, 72, 36, 0, Math.PI * 2, 0, Math.PI / 2), domeMat);
 dome.scale.y = 0.82; dome.renderOrder = 10; world.add(dome);
 const goldMat = new THREE.MeshStandardMaterial({ color:0xe1bd72, emissive:0x9a7330, emissiveIntensity:0.5, metalness:0.85, roughness:0.25 });
-{ const baseRing = new THREE.Mesh(new THREE.TorusGeometry(R + 0.12, 0.16, 10, 200), goldMat); baseRing.position.y = -0.55; baseRing.rotation.x = Math.PI / 2; world.add(baseRing); }
+{ const baseRing = new THREE.Mesh(new THREE.TorusGeometry(R + 0.12, 0.16, 10, 200), goldMat); baseRing.position.y = -1.26; baseRing.rotation.x = Math.PI / 2; world.add(baseRing); }
 /* ═════════ 금빛 궤도 · 반짝이 · 별자리 ═════════ */
 const sparkles = [];
 function sparkle(parent, x, y, z, s) {
