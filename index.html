@@ -332,7 +332,7 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(32, innerWidth / innerHeight, 0.1, 500);
-const HOME_TARGET = new THREE.Vector3(0, -0.5, 0);
+const HOME_TARGET = new THREE.Vector3(0, -2.2, 0);
 function homePos() {
 const a = innerWidth / innerHeight;
 const k = a < 0.6 ? 1.95 : a < 0.85 ? 1.65 : a < 1.15 ? 1.35 : 1;
@@ -438,23 +438,63 @@ for (let i = 0; i < 380; i++) { const px = rnd() * 1024, py = rnd() * 1024, r = 
 p.addColorStop(0, rnd() > 0.5 ? 'rgba(170,205,105,.16)' : 'rgba(54,88,40,.16)'); p.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = p; x.beginPath(); x.arc(px, py, r, 0, 7); x.fill(); }
 for (let i = 0; i < 4200; i++) { x.fillStyle = rnd() > 0.45 ? 'rgba(185,215,115,.2)' : 'rgba(42,68,30,.2)'; x.fillRect(rnd() * 1024, rnd() * 1024, 2, 5); }
 }) });
-add(new THREE.CylinderGeometry(R, R, 0.7, 64), [mat(0x5f9c47), grassMat, mat(0x8a5e3c)], 0, -0.35, 0, world, false);
-add(new THREE.CylinderGeometry(R, R - 0.5, 1.4, 40), mat(0x8a5e3c), 0, -1.4, 0, world, false);
-add(new THREE.CylinderGeometry(R - 0.5, R - 1.4, 1.8, 36), mat(0x6f4b31), 0, -3.0, 0, world, false);
-add(new THREE.CylinderGeometry(R - 1.4, R - 3.6, 2.2, 32), mat(0x5a3d29), 0, -5.0, 0, world, false);
-add(new THREE.CylinderGeometry(R - 3.6, 6, 2.4, 24), mat(0x4a3222), 0, -7.3, 0, world, false);
-add(new THREE.ConeGeometry(6, 2.2, 18), mat(0x3f2b1e), 0, -9.6, 0, world, false).rotation.x = Math.PI;
-for (let i = 0; i < 46; i++) {
-const a = rnd() * Math.PI * 2, y = -0.9 - rnd() * 5.5, rad = R - 0.25 - Math.max(0, -y - 2.1) * 0.55;
-add(new THREE.DodecahedronGeometry(0.22 + rnd() * 0.35), mat([0x9b9284, 0x7f776b, 0xb0a898][i % 3]), Math.cos(a) * rad, y, Math.sin(a) * rad, world, false).rotation.set(i, i * 2, 0);
+add(new THREE.CylinderGeometry(R, R, 0.7, 64), [mat(0x4f8a3c), grassMat, mat(0x2b74ba)], 0, -0.35, 0, world, false);
+/* ═════════ 섬 아래 지구본 ═════════ */
+// 대륙 모양: Natural Earth 110m 육지 데이터를 단순화해 넣었어요 (경도·위도 0.5° 단위, 36진수)
+const LAND = '6p9g6o9i6b9h6p9g,169f129f0x9d129d169f,7i9c7k9d7l9g779i709h7b9c7i9c,3a933f933c9437933a93,4i904o914e914b904i90,678y669062915w915u8z608y618v638u678y,009p0k9o189r229q1h9n1i9k1a9i1n9j1v9h1p9f1d9e189c179a1l9b1w991w971y963o933r954f974g964b9449914n93509352915s9466926a90678v698q6i8l6s8j6t8k6k8m6j8n6k8o6d8s6k8x6m9363995q995x9c5o9d5o9e5t9h6p9l6s9m789j7m9k8f9h8d9f819f819c91969595939495929f8z9l8z9m8ya08zaf8wam8yar8wbi8xbs8vbw8tc58wd18odf8sdk8rdu8sdv8uds8xdu8xds90dw91e48web8vem8qeu8qew8oez8qfc8rfj8qfq8nfw8qgb8ogo8rgu8phi8ohi8nhn8qi38qia8til8tiz8xji8zjf93j895j398j59cja9ej09eiw9ijf9ojx9p009p,68806e8166835v7y6280657x6880,6r7u6s7w6m7w6r7u,dx7rdt7sdu7pdx7qdx7r,i37ai97ai87ei47fi17ai37a,jm7ajo7bjl7fjm7gjj7gjf7lj97kja7ijm7a,jp70ju74jx73jw76ju76jq7bjp7bjq78jo77jp73jl6xjp6zjp70,ja68j767j464ja68,005xjx5yjz5x005w005x,cs5rct5vcr5vcm6ecj6fcg6ecf68ch64ch5wcn5tcq5ocs5r,hz5si35ui562ia65ib69id69ii6gii6qic73i576i274hz76ht74hr70ho6zho6xhm6zho6uhk6yhh6thb6rh06sgv6wgo6wgk6yge6wgf6rgb6ggc6hgb6fgc6hgb6dgc68gc69gh65gq63gu5xgw5ygv5xgz5sh25sh75uh95phd5ohc5nhd5mhj5ohl5ohm5phj5uhs5zhv5uhw5mhy5mhz5s,gx5kgv5kgw5jh35hgx5k,gu5ggu5hgo5igu5g,g15eg65dgf5hg15gfv5efw5cg15e,ig5bic5di95bic5aie5bif58ih59ig5b,h956ha58h457h456h956,hg52hh56hj57hp53i158i75ci65fid5li85ki15fhx5jhq5ghn5hhp5fho5bhf57he58hc56hf54hc54h952hd51hg52,gy4xgv50go50gq53gv51gr54gu5bgs5bgt59gr59gq55gp56gp5bgn5bgn57gm56go4zgq4xgy4x,h54yh452h34wh54y,fw5cft5cfp58fb4pff4qfs50fr51fw56fw5c,gk4wgm4ygk4ygg58g456g251g34wg64wg74vga4ugh4mgm4pgj4ugk4w,h14jh14mh04nh04lgz4mgz4pgw4ogv4kgs4mgv4jgw4kgz4igz4gh14j,ei4oeh4oeg4meg4gek4lei4o,gw4fgu4igt4hgu4egv4fgw4egw4f,gz4ch04egy4dgy4ggx4bgz4c,gr3zgs3zgt42gr44gr47gw48gw4bgu49gp48gq47go46go43gp44gp3zgr3z,5z3w643x673z633z61415w405v3z5z3z5x3x5z3w,g53zg13zg13xg63wg53z,5l3q5w3v5o3w5q3v5n3t5g3r5a3s5f3q5l3q,gq3qgp3sgo3pgr3lgq3q,hh34hg36hd36he34hh34,av2wau2zap2xav2w,ai2qaj2uai2uag2qai2q,hu2yht32hm33hk35hi33ha34hc36hb39h839h937h735hd31hj31hl2xhn2yhr2wht2qhv2phw2shu2y,i02ki32ji32lhy2ohv2nhu2phs2phs2nhv2lhw2hi02k,352b312a2v263027352b,6w276u28712a702b722b732d722f702e702c6x2e6v2d6p2d6t276w256w27,2n202p202o222q242m212n20,hz27i12ahy29hx2chz2ghx2fhw2ghv21hx1zhz27,9m239g249i229h209n1y9p1z9m23,ap1xao1yam1wap1x,1i1u1g1v1f1t1j1s1k1t1i1u,9u1r9s1t9w1t9u1w9w1wa122a323a3259q289t259p249s239r219u219u209q1y9q1w9p1x9o1u9q1r9u1r,5a1d5k1h5e1g591i561h581d5a1d,971b971c991e8z1h8q1g8s1f8o1e8s1d8n1d8s1b8v1d971b,5s1a5q195s175u185s1a,00160a1a0b1b0b1a0g1a0k1c0f1d0e1f031d031c001c011d001ek01ejv1fjz1ijy1jjn1ljh1oje1nj31oj01sj21tj21wiz1xj01yix1ziw22it22iq26in1xio1uj31mj51jiw1niv1kip1lik1oim1qif1qif1pic1phw1qhi1zho20hs20hv24hs2bho2fhi2lhf2mhd2lh32sh72yh632h133h02zh22ygx2wgz2tgx2sgq2ugs2rgr2qgk2ugj2vgm2xgt2xgt2ygm32gs39gr3bgs3cgr3ggl3ngg3qg63tg53vg43vg43tg13tfw3wfv3yg245g349g24dfu4jfu4gfr4ffp4cfm4bfm49fk49fi4ifq4pfs4xfn4ufk4nfh4jfh4kfi4dfe42fb45f844f940f33qf13qf13seu3tet3wek43eh44eg4feb4ke344e13tdx3udp3ldf3md73ld53id13jcv3gcs3cco3ccu3mcu3kcv3kcw3od03od53jd63odc3rd83wd73yd342cx43cw45cp48cf4bcd42c63tc53pbx3gby3dbw3hbt3cbz3qc23sc33zc744cf4bcd4dch4fcu4ccu4fcn4sc955c659c65dc95mca5tc75xby64bz6cbt6fbs6mbk6ubg6wb96wb36yb06wb06rau6iat68ao60ao5war5lao5aai52aj4tah4qac4ra94n9w4r9i4q9b4l964e934c91479440923s973j9h3c9h379m349o309w32a32zaj2xam2yal34b23bb43ab438b736bm3abq39bw3ac033c02zbt30bj2zbg2tbm2qbv2oc52qc92qcb2oc12ic62dby2fc12ibw2jbt2hbv2gbp2fbm2ibj2nbm2qbh2sbe2qbb2rbd2sbc2sb92rbc2xba2wba2zb92zb32rb32paq2hap2hap2kb12say2ray2uaw2wav2sai2jad2ma62ma62oa22q9z2ta02v9w2z9p309n2y9i2y9h2m9k2l9w2l9x2k9y2g9r2c9r2b9x2b9w289y29a328a326a825a922ag21ai20ag1xah1ual1tal1uam1vaj1xam20ap1zas20az1yb31zb71yb71tbc1ubd1rbb1qbm1obk1nba1ob71nb71ibf1ebc1cb81db71fb01jay1lb21oay1raw1waq1xal1pah1rab1raa1kac1jal1fau18b214bd12bk12br13bo14bq15bs14c918ca1ac81bbu1bby1cby1fc21gc11ec21ec71fc91ec81dcc1bcg1cch1acf17cl18cm19cj1acl1bcz16d116cz18da16dc17de16dc15dd14dt18du17dq15dp12du0ye10ye011e213e116e317dz1be11ce618e517e616e315e513e211e610e50ye70ze711e912e810eb0zej11eh0xeu0wes0veu0ufm0rft0pfy0rg60rgc0sg30wgu0ygv0xh20xh50yh60zh510hb12hd10hs11hq0zht0yib10ii12iu12iy15jc15jf17ji16jg15jh14jx150016,4p164g154k144p16,0011051100120011,4z154z175215551a591659145f155h165g185h195d1b581b551e4u1k4r1q4u1q4v1u5f1y5g215k265n235k1z5r1v5n1q5p1o5o1j5w1j651m651q691s6f1n6l1u6k1v6t1z6w216x246o286b28622e6e2a6g2b6e2c6f2g6l2g6n2e6o2g6d2l6c2l6c2j6f2h6a2i632m642p5x2q602q5w2q5u2u5t2t5u2v5s2y5r2u5r2w5q2w5t315h395k3i5j3m5h3k5e3e5c3c523b523d503e4s3d4n3f4l3h4k3r4n3x4r404w3z4y3x4z3u563t52445a445d455c4e5h4i5l4h5q4j5u4e604b624c604d614i624g614e644c684f6e4g6k4f6j4f6j4g6u4o704o754s784x77507b507b527c517i537j557s56815a835f825i7v5q7t607q687o6a7d6e7a6l706x6w6y6r6w6u726q756j766k796j7a6e7a6e7c6h7d6e7f6d7i697j697l6d7m6c7o667t687x627y62805u7x5t7p5w7m5t7l5v7g5y7h5z7d5x7c5x7f5v7e5y775x72616t6464615z5s5t5k5e5h5c5h595k555i545i525q4s5o4j5l4i5i4m594g594e55494y484r444n45493z453w443q3x3l3x3j3s3e3o393m383n3c3x3p3w3q3s3n3r3k3m3h3o3f3l3d3h363b33332r342h332c362c372e362a2x262w232u222k1s1u1m1s1n1s1o1l1q1n1l1g1p1h1q1g1s171w0u1z191t1a1q101r101p0w1o0s1l0v1i121g111f121e0u1f0o1d0v1b111c0q1710131b112f162u142w1330153314331539143m163o173l183w183y1940183y17401744164d194j184j174l174o184o194s164n144n124q104u114x144v154z15,3o0y3n0z3u0z3w0y401141103z0y430y450z47124e144b154b163p173k163h143r133g133f123k113d113g0z3o0y,5r0y5l0z5i0x5r0y,570y580z5f0w5j0z5i105o0y5w11601168146a1666176k1a6g1e6b1b681b681d6f1h6e1j661h6c1k621i5u1f5p1g5n1f5o1d5w1d5y195m1453135112531250125010530x580w570y,4f0w4l0w4k0y4n0z4n114h114b0z4f0z4d0x4f0w,hz0yhs0xhw0whz0y,4u0y4p104o0x4r0w4z0w4u0y,3b1136123010340x320v3h0w3l0x3e0z3b11,4t0u4m0u4q0t4t0u,i20ti10uhq0vhm0thq0si20t,4j0r4l0r4k0u4b0t4b0r4j0r,400s440s430u3p0v3s0u3h0u3l0r3y0t3v0r400s,d713cv11cx0yd10xcz0wd40vd30udo0qdu0rd90vd30zd311d713,4r0q520t5i0t5k0u4v0u4s0r4m0q4r0q,3k0p3i0r360s3e0p3k0p,bd0ob50pb70ob60nba0nbd0o,4o0o4k0o4j0m4o0o,4g0n460n480n450l4g0n,fu0nfj0ofo0lfu0n,b10lb70mb20nay0qaw0qal0lb10l,bf0jbj0kba0laz0jbf0j,cu0jcn0kci0jcu0j,fk0mfa0mf20jfc0hfk0kfk0m,560l580l4y0o4u0n4s0m4u0l4n0k4r0i4v0h560l,670e6k0f690h6d0h620k5q0l5t0m5s0m5t0n5k0q5o0q5j0s510r540q530o5a0p540n5a0l560j5g0j550j4x0g5l0e670e,8i0d8u0f890g8q0g8s0h8q0i940g9c0h8w0k910k8x0m8x0p8z0q8t0r8w0s8x0u8v0u8x0v8p0x8r108m0z8s118s138p138l118m128j148r147s1d7q1h7m1j7n1k7l1o7b1m751h701a76146z156z1275136w116z0z6r0t670s610q6a0p5x0o6d0l680k6k0h6j0g770f7j0h7e0f7l0e8i0d';
+const LAT0 = 68, LAT1 = -36; // 지구본에 그릴 위도 범위 (위쪽 테두리 → 아래 꼭지)
+function earthTex() {
+return canvasTex(2048, 1024, (x, W, H) => {
+const X = lon => (lon + 180) / 360 * W, Y = lat => (LAT0 - lat) / (LAT0 - LAT1) * H;
+const sea = x.createLinearGradient(0, 0, 0, H);
+sea.addColorStop(0, '#4aa3dc'); sea.addColorStop(0.45, '#2b74ba'); sea.addColorStop(1, '#173f80');
+x.fillStyle = sea; x.fillRect(0, 0, W, H);
+for (let i = 0; i < 2600; i++) { x.fillStyle = rnd() > 0.5 ? 'rgba(255,255,255,.05)' : 'rgba(10,30,80,.06)'; x.fillRect(rnd() * W, rnd() * H, 6 + rnd() * 10, 2); }
+const path = new Path2D();
+for (const ring of LAND.split(',')) {
+for (let i = 0; i < ring.length; i += 4) {
+const lon = parseInt(ring.substr(i, 2), 36) / 2 - 180, lat = 90 - parseInt(ring.substr(i + 2, 2), 36) / 2;
+i ? path.lineTo(X(lon), Y(lat)) : path.moveTo(X(lon), Y(lat));
 }
-const rootMat = mat(0x3a281b);
-for (let i = 0; i < 22; i++) {
-const a = rnd() * Math.PI * 2, sr = 6 + rnd() * 7, pts = [];
-let x = Math.cos(a) * sr, z = Math.sin(a) * sr, y = -7.9 + (sr - 6) * 0.5;
-for (let k = 0; k < 5; k++) { pts.push(new THREE.Vector3(x, y, z)); x += (rnd() - 0.5) * 0.9 + Math.cos(a) * 0.35; z += (rnd() - 0.5) * 0.9 + Math.sin(a) * 0.35; y -= 0.6 + rnd() * 0.8; }
-add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 12, 0.07 + rnd() * 0.05, 5), rootMat, 0, 0, 0, world, false);
+path.closePath();
 }
+x.lineJoin = 'round';
+x.strokeStyle = 'rgba(120,205,238,.45)'; x.lineWidth = 22; x.stroke(path);
+x.strokeStyle = 'rgba(160,228,246,.55)'; x.lineWidth = 9; x.stroke(path);
+const g = x.createLinearGradient(0, 0, 0, H);
+g.addColorStop(0, '#a9c98a'); g.addColorStop(0.22, '#7fb45a'); g.addColorStop(0.5, '#6ea74c'); g.addColorStop(1, '#5d9444');
+x.fillStyle = g; x.fill(path);
+x.save(); x.clip(path);
+const dz = x.createLinearGradient(0, Y(38), 0, Y(-35));
+dz.addColorStop(0, 'rgba(214,190,128,0)'); dz.addColorStop(0.18, 'rgba(214,190,128,.55)'); dz.addColorStop(0.32, 'rgba(214,190,128,0)');
+dz.addColorStop(0.72, 'rgba(214,190,128,0)'); dz.addColorStop(0.85, 'rgba(214,190,128,.45)'); dz.addColorStop(1, 'rgba(214,190,128,0)');
+x.fillStyle = dz; x.fillRect(0, 0, W, H);
+for (let i = 0; i < 900; i++) { const px = rnd() * W, py = rnd() * H, r = 6 + rnd() * 26; x.fillStyle = rnd() > 0.5 ? 'rgba(200,225,150,.16)' : 'rgba(40,80,35,.16)'; x.beginPath(); x.arc(px, py, r, 0, 7); x.fill(); }
+x.restore();
+x.strokeStyle = 'rgba(255,255,255,.6)'; x.lineWidth = 1.8; x.stroke(path);
+x.strokeStyle = 'rgba(255,255,255,.13)'; x.lineWidth = 1.6;
+for (let lon = -180; lon < 180; lon += 30) { x.beginPath(); x.moveTo(X(lon), 0); x.lineTo(X(lon), H); x.stroke(); }
+for (let lat = 60; lat > LAT1; lat -= 20) { x.beginPath(); x.moveTo(0, Y(lat)); x.lineTo(W, Y(lat)); x.stroke(); }
+// 한울타리가 있는 곳 (서산)
+const kx = X(126.45), ky = Y(36.78), kg = x.createRadialGradient(kx, ky, 0, kx, ky, 26);
+kg.addColorStop(0, 'rgba(255,236,170,1)'); kg.addColorStop(0.3, 'rgba(255,200,90,.7)'); kg.addColorStop(1, 'rgba(255,200,90,0)');
+x.fillStyle = kg; x.beginPath(); x.arc(kx, ky, 26, 0, 7); x.fill();
+x.fillStyle = '#fff'; x.beginPath(); x.arc(kx, ky, 4.5, 0, 7); x.fill();
+});
+}
+const GLOBE_SY = 0.85;
+const globeTex = earthTex();
+const globeMat = new THREE.MeshStandardMaterial({ map:globeTex, emissive:0xffffff, emissiveMap:globeTex, emissiveIntensity:0.1, roughness:0.55, metalness:0.08 });
+const globe = new THREE.Mesh(new THREE.SphereGeometry(R, 96, 48, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), globeMat);
+globe.position.y = -0.7; globe.scale.y = GLOBE_SY; globe.rotation.y = Math.PI - 0.55; globe.receiveShadow = true; world.add(globe);
+const atmoMat = new THREE.ShaderMaterial({
+transparent:true, depthWrite:false, blending:THREE.AdditiveBlending,
+uniforms:{ uColor:{ value:new THREE.Color(0x7cc8ff) } },
+vertexShader:`varying vec3 vN; varying vec3 vV; void main(){ vN = normalize(normalMatrix * normal); vec4 mv = modelViewMatrix * vec4(position,1.0); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }`,
+fragmentShader:`uniform vec3 uColor; varying vec3 vN; varying vec3 vV; void main(){ float f = pow(1.0 - abs(dot(normalize(vN), normalize(vV))), 2.4); gl_FragColor = vec4(uColor, f * 0.75); }`,
+});
+const atmo = new THREE.Mesh(new THREE.SphereGeometry(R * 1.035, 96, 48, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), atmoMat);
+atmo.position.y = -0.7; atmo.scale.y = GLOBE_SY * 1.01; world.add(atmo);
 /* ═════════ 울타리 ═════════ */
 const wood = mat(0xa9744a), woodDark = mat(0x6f4a2e);
 const FR = 15.6, GATE_ANG = Math.PI / 2, N = 62, posts = [];
@@ -701,7 +741,7 @@ gl_FragColor = vec4(uColor + hl * 0.35, a);
 const dome = new THREE.Mesh(new THREE.SphereGeometry(R + 0.15, 72, 36, 0, Math.PI * 2, 0, Math.PI / 2), domeMat);
 dome.scale.y = 0.82; dome.renderOrder = 10; world.add(dome);
 const goldMat = new THREE.MeshStandardMaterial({ color:0xe1bd72, emissive:0x9a7330, emissiveIntensity:0.5, metalness:0.85, roughness:0.25 });
-{ const baseRing = new THREE.Mesh(new THREE.TorusGeometry(R + 0.15, 0.08, 8, 180), goldMat); baseRing.rotation.x = Math.PI / 2; world.add(baseRing); }
+{ const baseRing = new THREE.Mesh(new THREE.TorusGeometry(R + 0.12, 0.16, 10, 200), goldMat); baseRing.position.y = -0.55; baseRing.rotation.x = Math.PI / 2; world.add(baseRing); }
 /* ═════════ 금빛 궤도 · 반짝이 · 별자리 ═════════ */
 const sparkles = [];
 function sparkle(parent, x, y, z, s) {
