@@ -230,7 +230,7 @@ var ADMIN = /^admin\./.test(location.hostname);
 var BASE = ADMIN ? 'https://hanultari.kr' : '';
 var ICON = {
 plaza: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg>',
-learn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m10 14 10-7-2.5-3.5-10 7Z"/><path d="m7.5 10.5-3 2 2 3 3-2"/><path d="m12 13 4 8"/><path d="m12 13-3 8"/></svg>',
+learn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1.6" fill="currentColor"/><ellipse cx="12" cy="12" rx="10" ry="4"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(120 12 12)"/></svg>',
 workshop: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4l-5.6 5.6a1.6 1.6 0 0 0 2.3 2.3l5.6-5.6a4 4 0 0 0 5.4-5.4l-2.2 2.2-2.3-2.3 2.2-2.2Z"/></svg>',
 study: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2"/><path d="M4 19.5A2 2 0 0 0 6 21h13"/><path d="M9 7h6"/></svg>',
 gallery: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="m21 16-5-5-4 4-2-2-5 5"/></svg>',
@@ -245,7 +245,7 @@ items:[
 { t:'진로 나침반', tag:'진로', s:'학생과 함께 쓰는 진로 탐색 도구', href:'/Career-Compass/' },
 { t:'서산 고입 희망 현황', tag:'진로·데이터', s:'고교 입시 희망 조사 데이터 · 지역 사례', href:'/highschooladmission/' }
 ] },
-learn: { name:'별빛 천문대', short:'천문대', cat:'교과 수업', sub:'수업에 바로 띄워 쓰는 배움터', desc:'유리 돔 천문대와 망원경 아래에서 과학 시뮬레이션과 교과 수업 도구가 차곡차곡 쌓여 가요.',
+learn: { name:'빛살 물리관', short:'물리관', cat:'교과 수업', sub:'빛과 힘, 파동을 탐구하는 물리관', desc:'돔 위에서 원자 모형이 돌고, 마당에서는 진자가 흔들리고 프리즘이 빛을 무지개로 나눠요. 수업에 바로 띄워 쓰는 시뮬레이션과 교과 도구를 모았어요.',
 items:[
 { t:'마루비 과학실', tag:'과학', s:'수업에 바로 띄워 쓰는 과학 시뮬레이션 모음', href:'/science-dashboard/' },
 { t:'마루비 천체투영관', tag:'과학·천문', s:'별자리 해설과 밤하늘 관측 시뮬레이션', href:'/science-dashboard/maruvi-planetarium.html' },
@@ -585,7 +585,7 @@ return g;
 const stone = mat(0xe3dcd0, { flatShading:false, roughness:0.78 }), stoneDark = mat(0xbdb4a6, { flatShading:false }), white = mat(0xf6f3ec, { flatShading:false, roughness:0.55 });
 const iron = mat(0x2a313d, { flatShading:false, metalness:0.7, roughness:0.35 }), brass = mat(0xd7b16a, { flatShading:false, metalness:0.8, roughness:0.28 });
 function steps(g, n, x, z0, topY, width) { const h = topY / n; for (let i = 0; i < n; i++) add(new THREE.BoxGeometry(width, h * (n - i), 0.45), stone, x, h * (n - i) / 2, z0 + i * 0.45, g); }
-const swayers = [], spinners = [];
+const swayers = [], spinners = [], animFns = [];
 /* 한울 마당 */
 let crystal, core, crystalLight, crystalHalo, floorGlow;
 {
@@ -637,7 +637,7 @@ halo(g, x, 2.4, z, 1.5);
 }
 /* 별빛 천문대 */
 {
-const g = makeZone('learn', -7.4, -7.2, 5.4);
+const g = makeZone('learn', -7.4, -7.2, 6.3);
 add(new THREE.CylinderGeometry(4.0, 4.2, 0.6, 40), stoneDark, 0, 0.3, 0, g);
 add(new THREE.CylinderGeometry(3.5, 3.6, 0.5, 40), stone, 0, 0.85, 0, g);
 add(new THREE.TorusGeometry(3.5, 0.06, 8, 60), stoneDark, 0, 1.1, 0, g, false).rotation.x = Math.PI / 2;
@@ -648,18 +648,49 @@ const domeGeo = new THREE.IcosahedronGeometry(2.6, 2);
 add(domeGeo, warmGlassMat, 0, 2.1, 0, g, false);
 const edges = new THREE.LineSegments(new THREE.EdgesGeometry(domeGeo, 1), new THREE.LineBasicMaterial({ color:0xe8eefc, transparent:true, opacity:0.85 }));
 edges.position.set(0, 2.1, 0); g.add(edges);
-const tel = new THREE.Group(); tel.position.set(0.9, 4.2, -0.2); tel.rotation.set(0.3, 0, -0.85); g.add(tel);
-add(new THREE.CylinderGeometry(0.34, 0.42, 3.0, 24), mat(0x8f9bb0, { flatShading:false, metalness:0.7, roughness:0.3 }), 0, 0, 0, tel);
-add(new THREE.CylinderGeometry(0.44, 0.44, 0.24, 24), brass, 0, 0.95, 0, tel);
-add(new THREE.CylinderGeometry(0.43, 0.41, 0.4, 24), iron, 0, 1.5, 0, tel);
-add(new THREE.CircleGeometry(0.38, 24), new THREE.MeshStandardMaterial({ color:0x38bdf8, emissive:0x0ea5e9, emissiveIntensity:0.8, roughness:0.05 }), 0, 1.71, 0, tel, false).rotation.x = -Math.PI / 2;
-add(new THREE.CylinderGeometry(0.07, 0.08, 0.9, 12), brass, 0.48, 0.3, 0, tel);
+// 원자 모형 (보어 모형): 핵 + 세 궤도 + 전자
+const atom = new THREE.Group(); atom.position.set(0, 5.6, 0); g.add(atom);
+const nucA = mat(0xef4444, { flatShading:false, roughness:0.35, emissive:0x7f1d1d, emissiveIntensity:0.4 }), nucB = mat(0x3b82f6, { flatShading:false, roughness:0.35, emissive:0x1e3a8a, emissiveIntensity:0.4 });
+[[0, 0, 0], [0.22, 0.08, 0.05], [-0.18, 0.12, -0.1], [0.05, -0.2, 0.15], [-0.1, -0.1, -0.2], [0.12, 0.2, -0.16], [-0.2, -0.05, 0.18]].forEach(([x, y, z], i) => add(new THREE.SphereGeometry(0.17, 16, 12), i % 2 ? nucB : nucA, x, y, z, atom, false));
+halo(atom, 0, 0, 0, 1.8, coolHalo, 0xbfe3ff);
+const orbitMat = new THREE.MeshBasicMaterial({ color:0x9fe2ff, transparent:true, opacity:0.75 });
+const eMat = new THREE.MeshBasicMaterial({ color:0xe0f7ff });
+const electrons = [];
+[[1.35, 0, 0], [1.35, Math.PI / 3, 0.35], [1.35, -Math.PI / 3, -0.35]].forEach(([r, rz, rx], i) => {
+const orb = new THREE.Group(); orb.rotation.set(Math.PI / 2 + rx, 0, rz); atom.add(orb);
+orb.add(new THREE.Mesh(new THREE.TorusGeometry(r, 0.025, 6, 96), orbitMat));
+const e = new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 10), eMat); orb.add(e);
+halo(orb, 0, 0, 0, 0.01, coolHalo, 0xbfe3ff);
+electrons.push({ e, r, ph: i * 2.1, sp: 1.6 + i * 0.35 });
+});
+add(new THREE.CylinderGeometry(0.05, 0.07, 1.1, 10), brass, 0, 4.85, 0, g, false);
+animFns.push((t, dt, m) => {
+atom.rotation.y += dt * 0.35 * m;
+atom.position.y = 5.6 + Math.sin(t * 1.4) * 0.08 * m;
+for (const o of electrons) { const a = o.ph + t * o.sp * (m || 0.0001); o.e.position.set(Math.cos(a) * o.r, Math.sin(a) * o.r, 0); }
+});
 add(new THREE.BoxGeometry(1.1, 1.15, 0.3), stone, 0, 1.68, 2.74, g);
 add(new THREE.BoxGeometry(0.75, 0.95, 0.32), lampMat, 0, 1.6, 2.76, g, false);
-const sp = new THREE.Group(); sp.position.set(2.4, 1.1, 1.8); sp.rotation.y = -0.6; g.add(sp);
-add(new THREE.CylinderGeometry(0.05, 0.08, 0.6, 8), iron, 0, 0.3, 0, sp);
-add(new THREE.BoxGeometry(1.4, 0.06, 0.95), stone, 0, 0.62, 0, sp).rotation.x = -0.5;
-const cells = add(new THREE.PlaneGeometry(1.32, 0.88), solarMat, 0, 0.66, 0.02, sp, false); cells.rotation.x = -Math.PI / 2 - 0.5;
+// 진자
+const pf = new THREE.Group(); pf.position.set(2.55, 1.1, 1.7); pf.rotation.y = -0.6; g.add(pf);
+for (const x of [-0.65, 0.65]) for (const z of [-0.28, 0.28]) add(new THREE.CylinderGeometry(0.04, 0.05, 1.8, 8), woodDark, x, 0.88, z * (1 - 0) , pf).rotation.x = z > 0 ? -0.15 : 0.15;
+add(new THREE.CylinderGeometry(0.045, 0.045, 1.45, 8), brass, 0, 1.72, 0, pf).rotation.z = Math.PI / 2;
+const swing = new THREE.Group(); swing.position.set(0, 1.72, 0); pf.add(swing);
+add(new THREE.CylinderGeometry(0.012, 0.012, 1.25, 6), iron, 0, -0.62, 0, swing, false);
+add(new THREE.SphereGeometry(0.15, 18, 14), brass, 0, -1.3, 0, swing);
+animFns.push((t, dt, m) => { swing.rotation.z = Math.sin(t * 2.2) * 0.5 * m; });
+// 프리즘과 무지개
+const pr = new THREE.Group(); pr.position.set(-2.4, 1.1, 1.9); pr.rotation.y = -2.2; g.add(pr);
+add(new THREE.CylinderGeometry(0.22, 0.28, 0.5, 10), stone, 0, 0.25, 0, pr);
+const prism = add(new THREE.CylinderGeometry(0.32, 0.32, 0.38, 3), new THREE.MeshPhysicalMaterial({ color:0xeef6ff, roughness:0.05, transmission:0.6, transparent:true, opacity:0.55, thickness:0.4 }), 0, 0.7, 0, pr, false);
+prism.rotation.y = Math.PI / 6;
+const beam = add(new THREE.BoxGeometry(1.1, 0.05, 0.05), new THREE.MeshBasicMaterial({ color:0xfffbe8 }), -0.75, 0.7, 0, pr, false);
+const rainbow = [0xff4d4d, 0xff9f40, 0xffe14d, 0x4dff88, 0x4db8ff, 0x6a5cff, 0xc04dff];
+rainbow.forEach((c, i) => {
+const r = add(new THREE.BoxGeometry(1.4, 0.045, 0.045), new THREE.MeshBasicMaterial({ color:c, transparent:true, opacity:0.95 }), 0, 0.7, 0, pr, false);
+const ang = -0.3 + i * 0.1; r.geometry.translate(0.7, 0, 0); r.position.set(0.18, 0.7, 0); r.rotation.y = 0; r.rotation.z = ang;
+});
+halo(pr, 0.2, 0.7, 0, 0.9, warmHalo, 0xffffff);
 }
 /* 유리 아틀리에 */
 {
@@ -1028,6 +1059,7 @@ z.lift += (goal - z.lift) * (1 - Math.exp(-dt * 10)); z.group.position.y = z.lif
 }
 for (const s of swayers) s.o.rotation.z = Math.sin(t * 1.3 + s.ph) * s.amp * motion;
 for (const s of spinners) s.rotation.y += dt * 0.6 * motion;
+for (const f of animFns) f(t, dt, motion);
 crystal.rotation.y += dt * 0.7 * motion; core.rotation.y -= dt * 1.1 * motion;
 const cy = 2.0 + Math.sin(t * 1.8) * 0.1 * motion;
 crystal.position.y = cy; core.position.y = cy - 0.05; crystalHalo.position.y = cy;
