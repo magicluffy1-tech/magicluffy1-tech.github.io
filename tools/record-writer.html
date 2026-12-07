@@ -533,6 +533,14 @@ li.err .fc-lv{color:var(--bad)} li.warn .fc-lv{color:var(--warn)} li.info .fc-lv
     <div class="fc-ranges" id="fc-ranges"></div>
     <div class="fc-addrange"><input type="text" id="fc-newrange" placeholder="예외 기간 직접 추가 예) 2026.05.01.-2026.08.19."><button type="button" id="fc-addrange" style="flex:none">추가</button></div>
   </div>
+  <div class="fc-step" id="fc-isbn" hidden>
+    <h2><span class="n">+</span>독서활동 ISBN 확인</h2>
+    <p class="note" style="margin:0 0 10px">독서활동의 ‘도서명(저자)’를 카카오 책 검색으로 찾아 ISBN 도서인지, 제목·저자 표기가 맞는지 확인합니다. 카카오 REST API 키는 <a href="https://developers.kakao.com" target="_blank" rel="noopener">developers.kakao.com</a>에서 애플리케이션을 만들면 무료로 받을 수 있습니다. 키는 이 브라우저에만 쓰이고 서버로 보내지 않습니다. 보내는 내용은 책 제목뿐입니다.</p>
+    <div class="fc-term"><input type="password" id="fc-kkey" placeholder="카카오 REST API 키" autocomplete="off" style="width:280px!important;text-align:left">
+      <label class="note" style="display:inline-flex;align-items:center;gap:4px"><input type="checkbox" id="fc-ksave">이 브라우저에 저장</label>
+      <button type="button" class="primary" id="fc-krun">ISBN 확인</button></div>
+    <div class="note" id="fc-kstat"></div>
+  </div>
   <div class="fc-step">
     <h2><span class="n">3</span>학생별 점검</h2>
     <div class="fc-toolbar">
@@ -2372,6 +2380,15 @@ var FC=(function(){
           if(!b)continue;
           if(!/^[^()]+(\([^()]*\))?[^()]*\([^()]+\)$/.test(b))at('err','rd-fmt','도서명(저자) 형식',`‘${b}’ → ‘도서명(저자)’ 형식`,s,s+raw.length);
           if(/월간|계간|격월|주간지|매거진|잡지|신문|\d+\s*호\b|vol\.?\s*\d/i.test(b))at('warn','rd-issn','정기간행물 의심','ISSN 정기간행물(잡지·신문)은 입력 불가, ISBN 도서만',s,s+raw.length);
+          const sb=splitBook(b),R=sb&&F.isbn.get(bookKey(sb));
+          if(R&&R.st){
+            const d=R.doc,au=d?[...(d.authors||[])].join(', '):'',isbn=d?(str(d.isbn).split(' ').find(x=>x.length===13)||str(d.isbn)):'';
+            if(R.st==='ok')at('info','rd-isbn-ok','ISBN 확인',`ISBN ${isbn}${d.publisher?' · '+d.publisher:''}`,s,s+raw.length);
+            else if(R.st==='noisbn')at('warn','rd-isbn-noisbn','ISBN 없음',`검색된 ‘${d.title}’에 ISBN 정보가 없음. ISBN 도서인지 확인`,s,s+raw.length).sug='ISBN 도서인지 확인(아니면 삭제)';
+            else if(R.st==='author')at('warn','rd-isbn-author','저자 표기 다름',`같은 제목 도서의 저자: ${au||'(없음)'}`,s,s+raw.length).sug=`${sb.title}(${au})`;
+            else if(R.st==='title')at('warn','rd-isbn-title','제목 표기 확인',`같은 저자의 ‘${d.title}’이(가) 검색됨`,s,s+raw.length).sug=`${d.title}(${sb.author})`;
+            else if(R.st==='none')at('warn','rd-isbn-none','책 검색 안 됨','카카오 책 검색에 없음. 제목·저자 오타나 ISBN 도서 여부 확인',s,s+raw.length).sug='제목·저자 확인(ISBN 도서가 아니면 삭제)';
+          }
           const k=b.replace(/\s/g,'');if(seen.has(k))at('info','rd-dup','같은 책 중복',`${seen.get(k)}에도 같은 책이 있음(다른 증빙이 있으면 허용)`,s,s+raw.length);else seen.set(k,`${r.hak}학년 ${r.sem}학기`);
         }
       }
@@ -2613,6 +2630,8 @@ var FC=(function(){
       'rd-text':['독서활동 상황',r=>r.books,()=>'도서명(저자)만 남기기'],
       'rd-fmt':['독서활동 상황',(r,i)=>i.frag,()=>'도서명(저자) 형식'],
       'rd-issn':['독서활동 상황',(r,i)=>i.frag,()=>'삭제(ISSN 정기간행물)'],
+      'rd-isbn-noisbn':['독서활동 상황',(r,i)=>i.frag,(r,i)=>i.sug],'rd-isbn-author':['독서활동 상황 (저자)',(r,i)=>i.frag,(r,i)=>i.sug],
+      'rd-isbn-title':['독서활동 상황 (도서명)',(r,i)=>i.frag,(r,i)=>i.sug],'rd-isbn-none':['독서활동 상황',(r,i)=>i.frag,(r,i)=>i.sug],
     };
     const lab={award:r=>`${r.hak}학년 ${r.sem}학기 · ${r.award} · ${r.date}`,volunteer:r=>`${r.hak}학년 · ${r.date} · ${r.act}`,reading:r=>`${r.hak}학년 ${r.sem}학기 · ${r.subj}`};
     const owner={award:()=>'수상 담당 부서',volunteer:()=>'담임',reading:r=>r.subj&&r.subj!=='공통'?r.subj+' 교과':'담임'};
@@ -2663,7 +2682,53 @@ var FC=(function(){
     XLSX.writeFile(wb,`생기부_최종점검_결과_${F.mode==='app'?'앱작성':g.length===1&&g[0]!=='-'?g[0].replace('-','학년_')+'반':'여러반'}_${ymd}.xlsx`);
   }
 
+  /* ---- 독서활동 ISBN 확인 (카카오 책 검색) ---- */
+  F.isbn=new Map();
+  const KKEY='saenggibu-kakao-key';
+  const normT=x=>str(x).toLowerCase().replace(/[\s\p{P}\p{S}]/gu,'');
+  const normA=x=>str(x).replace(/\s|지음|그림|옮김|엮음|편저|외\s*\d*\s*명?|[()]/g,'').replace(/(글|저)$/,'');
+  function splitBook(b){const m=str(b).match(/^(.*)\(([^()]+)\)\s*$/);return m&&m[1].trim()?{title:m[1].trim(),author:m[2].trim()}:null}
+  const bookKey=sb=>normT(sb.title)+'|'+normA(sb.author);
+  function judge(sb,docs){
+    const nt=normT(sb.title),na=sb.author.split(/[,·]/).map(normA).filter(Boolean);
+    const tM=d=>{const dt=normT(d.title);return dt===nt||(dt.startsWith(nt)&&nt.length>=2)||(nt.startsWith(dt)&&dt.length>=4)};
+    const aM=d=>{const names=[...(d.authors||[]),...(d.translators||[])].map(normA).filter(Boolean);return na.some(x=>names.some(y=>y.includes(x)||x.includes(y)))};
+    const both=docs.find(d=>tM(d)&&aM(d));if(both)return {st:str(both.isbn).trim()?'ok':'noisbn',doc:both};
+    const t=docs.find(tM);if(t)return {st:'author',doc:t};
+    const a=docs.find(aM);if(a)return {st:'title',doc:a};
+    return {st:'none'};
+  }
+  async function runIsbn(){
+    const key=q('#fc-kkey').value.trim(),stat=q('#fc-kstat');
+    if(!key){stat.textContent='카카오 REST API 키를 넣어 주세요.';q('#fc-kkey').focus();return}
+    try{q('#fc-ksave').checked?localStorage.setItem(KKEY,key):localStorage.removeItem(KKEY)}catch(_){}
+    const books=new Map();
+    for(const e of ents())if(e.kind==='reading')for(const r of e.recs)for(const raw of str(r.books).split(/(?<=\))\s*,\s*/)){const sb=splitBook(raw.trim());if(sb)books.set(bookKey(sb),sb)}
+    const todo=[...books].filter(([k])=>!F.isbn.has(k)||F.isbn.get(k).st==='err');
+    if(!todo.length){stat.textContent=summary();recheck();renderList();renderDetail();renderCounts();return}
+    const btn=q('#fc-krun');btn.disabled=true;let done=0,fail='';
+    const one=async([k,sb])=>{
+      try{
+        const res=await fetch('https://dapi.kakao.com/v3/search/book?target=title&size=10&query='+encodeURIComponent(sb.title),{headers:{Authorization:'KakaoAK '+key}});
+        if(res.status===401||res.status===403){fail='키가 맞지 않거나 이 키로 책 검색을 쓸 수 없습니다(카카오 개발자 콘솔에서 확인).';return}
+        if(res.status===429){fail='카카오 호출 한도를 넘었습니다. 잠시 후 다시 눌러 주세요.';F.isbn.set(k,{st:'err'});return}
+        if(!res.ok){F.isbn.set(k,{st:'err'});return}
+        const j=await res.json();F.isbn.set(k,judge(sb,j.documents||[]));
+      }catch(err){fail='카카오에 연결하지 못했습니다(인터넷 연결이나 학교 망 차단 확인).';F.isbn.set(k,{st:'err'})}
+      finally{done++;stat.textContent=`확인 중… ${done}/${todo.length}권`}
+    };
+    for(let i=0;i<todo.length&&!fail.startsWith('키');i+=4)await Promise.all(todo.slice(i,i+4).map(one));
+    btn.disabled=false;
+    stat.textContent=(fail?fail+' ':'')+summary();
+    recheck();renderList();renderDetail();renderCounts();renderExports();
+  }
+  function summary(){
+    const c={ok:0,noisbn:0,author:0,title:0,none:0,err:0};for(const v of F.isbn.values())c[v.st]=(c[v.st]||0)+1;
+    return `책 ${F.isbn.size}권: ISBN 확인 ${c.ok} · 저자 표기 다름 ${c.author} · 제목 확인 ${c.title} · 검색 안 됨 ${c.none}${c.noisbn?` · ISBN 없음 ${c.noisbn}`:''}${c.err?` · 오류 ${c.err}`:''}. 결과는 학생별 점검의 독서활동과 ‘독서 고칠 칸’ 시트에 들어갑니다.`;
+  }
+
   function refreshAll(){
+    q('#fc-isbn').hidden=!ents().some(e=>e.kind==='reading');
     if(F.mode==='app')buildApp();
     collectPeriods();buildStd();recheck();
     renderSource();renderRanges();renderFilters();renderList();renderDetail();renderExports();
@@ -2676,6 +2741,8 @@ var FC=(function(){
   ['s1','e1','s2','e2','gr'].forEach(k=>{q('#fc-'+k).value=F.term[k]||''});
   q('#fc-mode-app').onclick=()=>setMode('app');q('#fc-mode-file').onclick=()=>setMode('file');
   q('#fc-reload').onclick=refreshAll;
+  try{const kk=localStorage.getItem(KKEY);if(kk){q('#fc-kkey').value=kk;q('#fc-ksave').checked=true}}catch(_){}
+  q('#fc-krun').onclick=runIsbn;
   q('#fc-pick').onclick=()=>q('#fc-file').click();
   q('#fc-file').onchange=e=>{const fl=[...e.target.files];e.target.value='';handleFiles(fl)};
   const dz=q('#fc-drop');
