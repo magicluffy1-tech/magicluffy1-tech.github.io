@@ -1923,6 +1923,13 @@ var FC=(function(){
   const RANGE_RE=/\((\d{4})\.\s?(\d{1,2})\.\s?(\d{1,2})\.?\s*[-~∼–]\s*(\d{4})\.\s?(\d{1,2})\.\s?(\d{1,2})\.?\)/g;
   const EN_OK=new Set('AI SNS CEO PD VR AR XR MR IT ICT SW HW UCC DNA RNA CCTV PPT PC CPU GPS LED UN UNESCO UNICEF ESG STEAM NGO TV CD DVD USB IOT SF MBTI QR OX MC UX UI GMO PET OTT'.split(' '));
   const RULES=[
+    {re:/한국사\s?능력\s?검정|워드\s?프로세서|컴퓨터\s?활용\s?능력|ITQ|GTQ|바리스타\s?(자격|[0-9]\s?급)|정보처리\s?(기능사|기사|산업기사)|기능사|산업기사|(?<![가-힣])급수\s?(시험|취득)/g,lv:'err',t:'자격증·인증시험 명칭',m:'자격증 명칭·취득 사실, 인증시험 참여·성적 기재 불가'},
+    {re:/투고|등재|학술\s?대회/g,lv:'warn',t:'논문 투고·등재',m:'논문·학회지 투고·등재·발표 사실 기재 불가. 해당 여부 확인'},
+    {re:/[가-힣]{1,6}장상(?=[을를이가과와은는\s.,)]|$)|장관상|도지사상|교육감상|국회의원상|대통령상|총리상/g,lv:'err',t:'상 이름 언급',m:'수상 사실은 수상경력 외 항목에 기재 불가(교외상은 수상경력에도 불가)'},
+    {re:/카카오|네이버|구글|삼성|엘지|현대자동차|유니세프|UNICEF|월드비전|굿네이버스|세이브더칠드런|유튜브|YouTube|인스타그램|넷플릭스|틱톡|스타벅스|맥도날드/gi,lv:'warn',t:'상호·단체명',m:'구체적인 상호명·단체명 기재 불가(교육관련기관 제외). 일반 명사로 바꿀 수 있는지 확인'},
+    {re:/(?<![가-힣])[가-힣]{3}\s(교수|작가|박사)(?=[의이가을를과와님은는\s,.])/g,lv:'warn',t:'강사 실명 의심',m:'특강 강사·교수·작가 등 특정 인물 이름 기재 불가'},
+    {re:/지필\s?(평가|고사|시험)/g,lv:'warn',t:'정기시험 용어',m:'2026학년도부터 ‘정기시험’으로 통일',fix:'정기시험'},
+    {re:/성취도\s?[A-E](?![A-Za-z])|(?<![A-Za-z])[A-E]\s?등급|성취\s?수준\s?[A-E](?![A-Za-z])|(?<![A-Za-z])[A-E]\s?(를|을)\s?(받|획득)/g,lv:'err',t:'성취도 직접 표기',m:'세특 등 서술형에 성취도(A~E) 등급을 직접 쓰지 않음'},
     {re:/대회/g,lv:'err',t:'‘대회’ 명칭 사용',m:'‘대회’라는 용어는 수상경력 외 항목에 쓸 수 없음'},
     {re:/수상(하|함|했|한|을|자|작|실적|경력)|입상|표창|상장|감사장|공로상|최우수상|우수상|장려상|금상|은상|(?<![가-힣])상을 받|상을 수상/g,lv:'err',t:'수상 관련 내용',m:'수상 사실은 수상경력 외 어떤 항목에도 기재 불가'},
     {re:/TOEIC|TOEFL|TEPS|HSK|JLPT|JPT|DELF|DALF|토익|토플|텝스|한자\s?능력|한자\s?급수/gi,lv:'err',t:'공인어학시험·한자급수',m:'공인어학시험 성적·참여 사실 기재 불가'},
@@ -1952,6 +1959,10 @@ var FC=(function(){
     const add=(lv,code,title,msg,start,end,fixes)=>{const frag=start!=null?t.slice(start,end):'';const o={lv,code,title,msg,start,end,frag,fixes:fixes||[],key:code+'|'+frag};I.push(o);return o};
     const isClub=e.area.includes('동아리'),isAuto=/자율|자치/.test(e.area),isCareer=e.area.includes('진로'),isBeh=e.area.includes('행동');
     if(e.kind==='award'||e.kind==='volunteer'||e.kind==='reading'){checkRecords(e,add);return fin(I)}
+    if(e.area.startsWith('세특')&&ctx.firstSe[stuKey(e)+'|'+e.hak]===e.id){
+      const g=`${e.grade}|${e.cls}|${e.hak}`,n=(ctx.hakStu[g]||new Set()).size,mine=ctx.stuSub[stuKey(e)+'|'+e.hak]||new Set();
+      for(const [sj,c] of ctx.fsub[g]||[])if(c>=2&&c>=n/2&&!mine.has(sj))add('err','free-miss-'+sj,'자유학기 세특 누락',`${e.hak}학년 자유학기 과목 ‘${sj}’ 세특이 없음(다른 학생 ${c}명은 있음). 자유학기는 모든 학생 입력, 불참이면 사유 입력`);
+    }
     if(e.noSubj)add('warn','nosubj','과목명 확인','‘과목명: 내용’ 형식의 과목명을 찾지 못함');
     if(e.kind==='free'&&e.hours===0&&!t.trim())add('err','free-0','이수시간 0 사유 없음','이수시간이 0이면 ‘순회교육으로 활동 내용이 없음.’ 등 사유 입력');
     if(!t.trim()&&e.src==='file'&&e.hak!=null&&e.hak!==''&&e.hak===e.grade){add('warn','empty-now','올해 내용 미입력',`${e.hak}학년 내용이 아직 비어 있음`);return fin(I)}
@@ -1960,7 +1971,7 @@ var FC=(function(){
       if(isClub){
         if(e.type==='동아리활동')add('err','empty','특기사항 미입력','정규 동아리활동 특기사항이 비어 있음');
         else if(e.type.includes('스포츠')&&!e.type.includes('방과후'))add('warn','empty','특기사항 미입력','정규 교육과정 내 학교스포츠클럽이면 특기사항 입력 필요(정규 외 클럽이면 정상)');
-      }else add(isBeh||e.src!=='app'?'err':'warn','empty',e.src==='app'?'결과 미작성':'특기사항 미입력',e.src==='app'?'이 영역의 결과가 아직 비어 있음':'특기사항이 비어 있음');
+      }else add(isBeh||e.src!=='app'?'err':'warn','empty',e.src==='app'?'결과 미작성':'특기사항 미입력',e.src==='app'?'이 영역의 결과가 아직 비어 있음':'특기사항이 비어 있음. 불참 학생이면 ‘장기결석으로 활동 내용이 없음.’ 등 사유 입력');
     }
     if(isClub){
       if(e.type.includes('청소년단체')&&t.trim())add('err','club-youth','청소년단체 특기사항','청소년단체는 단체명만 입력하고 특기사항은 입력 불가',0,t.length);
@@ -1974,7 +1985,7 @@ var FC=(function(){
     }
     if(!t.trim())return fin(I);
 
-    for(const r of RULES){r.re.lastIndex=0;let m;while((m=r.re.exec(t)))add(r.lv,'ban-'+r.t,r.t,r.m,m.index,m.index+m[0].length)}
+    for(const r of RULES){r.re.lastIndex=0;let m;while((m=r.re.exec(t))){const w=m[0];add(r.lv,'ban-'+r.t,r.t,r.m,m.index,m.index+w.length,r.fix?[{label:`‘${r.fix}’로`,apply:x=>x.split(w).join(r.fix)}]:null)}}
     for(const [w,r] of NOUN_FIX){let i=-1;while((i=t.indexOf(w,i+1))>=0)add('err','noun-'+w,'명사형 표기 오류',`‘${w}’ → ‘${r}’`,i,i+w.length,[{label:`‘${r}’로 고치기`,apply:x=>x.split(w).join(r)}])}
 
     const mk=mask(t);
@@ -2061,7 +2072,10 @@ var FC=(function(){
   function fin(I){const u=new Map();for(const x of I){const k=x.key+'@'+x.start;if(!u.has(k))u.set(k,x)}return [...u.values()].sort((a,b)=>ORD[a.lv]-ORD[b.lv]||(a.start??-1)-(b.start??-1))}
 
   function buildCtx(list){
-    const ctx={classNames:{},autoClub:{},events:{},sent:{},plan:{},year:planYear()};
+    const ctx={classNames:{},autoClub:{},events:{},sent:{},plan:{},year:planYear(),fsub:{},stuSub:{},firstSe:{},hakStu:{}};
+    for(const e of list){if(!e.area.startsWith('세특')||e.hak==null||e.hak==='')continue;const g=`${e.grade}|${e.cls}|${e.hak}`,sk=stuKey(e)+'|'+e.hak,sj=e.area.slice(3,-1);
+      (ctx.hakStu[g]??=new Set()).add(sk);if(!(sk in ctx.firstSe))ctx.firstSe[sk]=e.id;(ctx.stuSub[sk]??=new Set()).add(sj);
+      if(/자유학기/.test(e.dept)){(ctx.fsub[g]??=new Map());ctx.fsub[g].set(sj,(ctx.fsub[g].get(sj)||0)+1)}}
     for(const it of plan.items||[]){if(isContest(it))continue;const d=itemDate(it);if(!/^\d{4}\.\d{2}\.\d{2}\.$/.test(d))continue;const k=String(it.name||'').replace(/\s/g,'');if(!k)continue;(ctx.plan[k]??=[]);if(!ctx.plan[k].includes(d))ctx.plan[k].push(d)}
     for(const e of list){
       (ctx.classNames[`${e.grade}-${e.cls}`]??=new Set()).add(e.name);
@@ -2186,13 +2200,14 @@ var FC=(function(){
     const title=printTitle(rows);if(!title)return null;
     const {cg,cls}=printClass(rows);
     const mkE=(o)=>Object.assign({type:'',dept:'',grade:cg,cls,hope:null,editable:false,kind:'prose',joined:false},o);
-    const out=[];
+    const out=[],noOf={};
+    const who=(nm,no)=>{if(no!=='')noOf[nm]=no;return {no:no!==''?no:(noOf[nm]??''),name:nm}};
     if(/행동\s*특성/.test(title)){
       const H=headerMap(rows,['번호','성명','학년']);if(!H)return null;
       const cT=H.col('행동특성및종합의견');let cur=null,last=null;
       for(let i=H.h+1;i<rows.length;i++){const r=rows[i];if(isNoise(r,H.labels))continue;
         const nm=str(r[H.col('성명')]).trim(),no=num(r[H.col('번호')]),hak=num(r[H.col('학년')]),t=str(r[cT]);
-        if(nm)cur={no,name:nm};if(!cur)continue;
+        if(nm)cur=who(nm,no);if(!cur)continue;
         if(hak!==''){last=mkE({area:'행동특성 및 종합의견',dept:hak+'학년',hak,year:yearOf(cg,hak),no:cur.no,name:cur.name,text:t});out.push(last)}
         else if(t&&last&&last.name===cur.name){last.text+=t;last.joined=true}
       }
@@ -2203,7 +2218,7 @@ var FC=(function(){
       const cT=H.col('세부능력및특기사항'),blocks=[];let cur=null,blk=null;
       for(let i=H.h+1;i<rows.length;i++){const r=rows[i];if(isNoise(r,H.labels))continue;
         const nm=str(r[H.col('성명')]).trim(),no=num(r[H.col('번호')]),hak=num(r[H.col('학년')]),t=str(r[cT]);
-        if(nm)cur={no,name:nm};if(!cur)continue;
+        if(nm)cur=who(nm,no);if(!cur)continue;
         if(hak!==''&&(!blk||blk.name!==cur.name||blk.hak!==hak)){blk={no:cur.no,name:cur.name,hak,text:'',parts:0};blocks.push(blk)}
         if(blk&&t){blk.text+=t;blk.parts++}
       }
@@ -2225,7 +2240,7 @@ var FC=(function(){
       const cA=H.col('영역'),cH=H.col('시간'),cT=H.col('특기사항');let cur=null,last=null,hak='',sem='';
       for(let i=H.h+1;i<rows.length;i++){const r=rows[i];if(isNoise(r,H.labels))continue;
         const nm=str(r[H.col('성명')]).trim(),no=num(r[H.col('번호')]),a=str(r[cA]).trim(),t=str(r[cT]);
-        if(nm){if(!cur||cur.name!==nm)last=null;cur={no,name:nm}}if(!cur)continue;
+        if(nm){if(!cur||cur.name!==nm)last=null;cur=who(nm,no)}if(!cur)continue;
         if(num(r[H.col('학년')])!=='')hak=num(r[H.col('학년')]);if(num(r[H.col('학기')])!=='')sem=num(r[H.col('학기')]);
         if(a){last=mkE({area:'자유학기('+a+')',dept:`${hak}학년 ${sem}학기`,hak,year:yearOf(cg,hak),no:cur.no,name:cur.name,text:t,hours:num(r[cH]),kind:'free'});out.push(last)}
         else if(t&&last&&last.name===cur.name){last.text+=t;last.joined=true}
@@ -2237,7 +2252,7 @@ var FC=(function(){
       const cS=H.col('과목또는영역'),cY=H.col('학년도'),cB=H.col('독서활동상황');const by=new Map();let cur=null,hak='',yr='';
       for(let i=H.h+1;i<rows.length;i++){const r=rows[i];if(isNoise(r,H.labels))continue;
         const nm=str(r[H.col('성명')]).trim(),no=num(r[H.col('번호')]);
-        if(nm){cur={no,name:nm};hak='';yr=''}if(!cur)continue;
+        if(nm){cur=who(nm,no);hak='';yr=''}if(!cur)continue;
         if(num(r[H.col('학년')])!=='')hak=num(r[H.col('학년')]);if(num(r[cY])!=='')yr=num(r[cY]);
         const k=cur.no+'|'+cur.name;if(!by.has(k))by.set(k,{cur,items:[]});
         by.get(k).items.push({subj:str(r[cS]).trim(),hak,sem:num(r[H.col('학기')]),year:yr||yearOf(cg,hak),books:str(r[cB]).trim()});
@@ -2255,7 +2270,7 @@ var FC=(function(){
       const by=new Map();let cur=null,hak='',sem='';
       for(let i=H.h+1;i<rows.length;i++){const r=rows[i];if(isNoise(r,H.labels))continue;
         const nm=str(r[H.col('성명')]).trim(),no=num(r[H.col('번호')]),aw=str(r[H.col('수상명')]).trim();
-        if(nm)cur={no,name:nm};if(!cur||!aw)continue;
+        if(nm)cur=who(nm,no);if(!cur||!aw)continue;
         if(num(r[cH])!=='')hak=num(r[cH]);if(num(r[cH+1])!=='')sem=num(r[cH+1]);
         const k=cur.no+'|'+cur.name;if(!by.has(k))by.set(k,{cur,items:[]});
         by.get(k).items.push({hak,sem,award:aw,rank:str(r[cG]).trim(),date:str(r[cD]).trim(),org:str(r[cO]).trim(),target:str(r[cP]).trim()});
@@ -2273,7 +2288,7 @@ var FC=(function(){
       const by=new Map();let cur=null,hak='';
       for(let i=H.h+1;i<rows.length;i++){const r=rows[i];if(isNoise(r,H.labels))continue;
         const nm=str(r[H.col('성명')]).trim(),no=num(r[H.col('번호')]),d=str(r[cD]).trim();
-        if(nm){if(!cur||cur.name!==nm)hak='';cur={no,name:nm}}if(!cur||!d)continue;
+        if(nm){if(!cur||cur.name!==nm)hak='';cur=who(nm,no)}if(!cur||!d)continue;
         if(num(r[H.col('학년')])!=='')hak=num(r[H.col('학년')]);
         const k=cur.no+'|'+cur.name;if(!by.has(k))by.set(k,{cur,items:[]});
         const f=v=>{const x=parseFloat(str(v));return isNaN(x)?null:x};
