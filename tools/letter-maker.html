@@ -139,6 +139,20 @@
   .fill-row { display: flex; gap: 6px; }
   .fill-row input { flex: 1; min-width: 0; }
   .actions #btnRhwp { grid-column: 1 / -1; }
+  .rwmode .no-rw { display: none !important; }
+  .rwmode #btnRhwp, .rwmode #btnCopy { display: none; }
+  .rw-stage { max-height: none; overflow: visible; }
+  .rw-paper { background: #fff; padding: 18mm 16mm; width: 210mm; max-width: 100%; box-sizing: border-box; font-size: 11pt; line-height: 1.5; }
+  .tpl-box { border: 1px dashed #c9cfda; padding: 2px 6px; margin: 2px 0; }
+  .seg2 { display: flex; flex-direction: column; gap: 6px; margin: 8px 0; font-size: 12.5px; }
+  .seg2 label { display: block; padding: 7px 9px; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; }
+  .seg2 label:has(input:checked) { border-color: var(--accent); background: var(--accent-weak); }
+  .rwgrp { border: 1px solid var(--line); border-radius: 8px; padding: 4px 8px; margin: 6px 0; }
+  .rwgrp summary { cursor: pointer; font-weight: 600; font-size: 13px; padding: 4px 0; }
+  .rwseg { padding: 5px 0; border-top: 1px solid #eef0f4; }
+  .rwseg textarea { width: 100%; font-size: 13px; }
+  .rwseg.changed textarea { border-color: var(--accent); background: #f2f6ff; }
+  .rwwhere { font-size: 11px; color: var(--muted); margin-bottom: 2px; }
   .modal.rv { max-width: 920px; }
   .rv-pages { display: flex; flex-direction: column; gap: 12px; background: #cfd5df; padding: 10px; border-radius: 8px; max-height: 70vh; overflow: auto; margin-bottom: 12px; }
   .rv-page svg { width: 100%; height: auto; display: block; background: #fff; box-shadow: 0 4px 16px rgba(20, 30, 60, .2); }
@@ -321,12 +335,16 @@
           <input type="file" id="tplFile" accept=".hwpx,.hwp">
         </label>
         <p class="hint" id="tplStatus" role="status"></p>
+        <div id="tplModeBox" class="seg2" hidden>
+          <label><input type="radio" name="tplMode" value="rw"> <b>지난 문서 고쳐 쓰기</b> — 구성·표·회신서·뒷면 그대로, 바뀐 내용만 고침 (작년 문서를 올렸을 때)</label>
+          <label><input type="radio" name="tplMode" value="frame"> <b>양식 틀만 쓰기</b> — 머리만 남기고 본문·회신서를 새로 작성 (빈 양식을 올렸을 때)</label>
+        </div>
         <div id="tplPick" class="ai-report" hidden></div>
         <button type="button" class="small" id="btnTplClear" hidden>양식 지우기 (기본 머리로 돌아가기)</button>
       </div>
     </details>
 
-    <div class="group">
+    <div class="group no-rw">
       <h2>문서 유형</h2>
       <div class="seg seg3" role="radiogroup" aria-label="문서 유형">
         <label><input type="radio" name="docType" value="info"> 안내용</label>
@@ -382,13 +400,23 @@
       </label>
     </div>
 
-    <div class="group" id="fillGroup" hidden>
+    <div class="group" id="rwGroup" hidden>
+      <h2>문장별 고치기<span id="rwCount"></span></h2>
+      <div class="btnrow">
+        <button type="button" class="small" id="btnRwYear">학년도·연도 한 해 올리기</button>
+        <button type="button" class="small" id="btnRwReset">모두 원래대로</button>
+      </div>
+      <div id="rwList"></div>
+      <p class="hint">칸을 고치면 오른쪽 실제 모습에 바로 반영됩니다. 고친 칸은 파랗게 표시되고, 글자 모양(굵게·밑줄·크기)은 원본을 따릅니다.</p>
+    </div>
+
+    <div class="group no-rw" id="fillGroup" hidden>
       <h2>확인할 것<span id="fillCount"></span></h2>
       <div id="fillList" class="ai-report"></div>
       <p class="hint">용지의 노란 [확인 필요] 자리입니다. 칸에 적고 “넣기”(또는 Enter)를 누르면 그 자리에 들어갑니다.</p>
     </div>
 
-    <div class="group" id="pcGroup">
+    <div class="group no-rw" id="pcGroup">
       <h2>개인정보 점검</h2>
       <div id="pcList" class="ai-report" aria-live="polite"></div>
       <p class="hint">길잡이 Ⅳ장의 준비사항을 기준으로 제목·본문의 단어를 살펴 보조로 알려 주는 점검입니다. 점검에 걸리지 않았다고 적법하다는 뜻은 아니며, 위탁·제공 여부와 처음 쓰는 유형은 개인정보 보호책임자와 확인하세요.</p>
@@ -425,7 +453,7 @@
       <div id="aiReport" class="ai-report" hidden></div>
     </div>
 
-    <details id="detail" open>
+    <details id="detail" class="no-rw" open>
       <summary>세부 내용 (인사말 · 본문 · 회신문)</summary>
       <div class="inner">
         <div class="group">
@@ -636,6 +664,8 @@
       </span>
     </div>
     <div class="stage" id="stage">
+      <p class="hint" id="rwNote" hidden></p>
+      <div id="rwStage" class="rv-pages rw-stage" hidden></div>
       <div class="paper-box" id="paperBox">
         <div class="sheet" id="sheet" contenteditable="true" spellcheck="false"></div>
       </div>
@@ -1629,7 +1659,10 @@
     let title = own.findIndex((t) => /^(제목|제목입력|제목을입력하세요|제목을입력하십시오)$/.test(norm(t)));
     const body = own.findIndex((t) => /^(내용|본문|본문내용|내용입력|내용을입력하세요|본문을입력하세요|내용을입력하십시오)$/.test(norm(t)));
     let headK = kidText.findIndex((t) => t.replace(/\s/g, '').includes('가정통신문'));
-    if (headK < 0) headK = domKids.findIndex((k) => k.getElementsByTagNameNS('*', 'tbl').length > 0);
+    if (headK < 0) {                          // ‘가정통신문’ 글자가 없으면: 첫 문단에 그림·글상자·표가 있으면 그것이 머리
+      const k0 = domKids[0], has = (k, nm) => k && k.getElementsByTagNameNS('*', nm).length > 0;
+      headK = ['pic', 'rect', 'container', 'drawText', 'tbl'].some((nm) => has(k0, nm)) ? 0 : domKids.findIndex((k) => has(k, 'tbl'));
+    }
     let titleK = title >= 0 ? topOf[title] : -1;
     if (title < 0) {                          // 표시가 없으면 머리 다음의 첫 글줄(짧은 줄)을 제목으로
       for (let k = headK + 1; k < domKids.length; k++) {
@@ -1639,6 +1672,20 @@
         if (kidText[k].length <= 60 && !/안녕하십니까|기원합니다|드립니다|바랍니다/.test(kidText[k])) { title = p; titleK = k; }
         break;
       }
+    }
+    if (title < 0 && headK >= 0) {            // 머리(글상자·표) 안에서 가장 큰 글씨의 짧은 줄을 제목으로
+      const chH = {};
+      xmlAll(headDoc, 'charPr').forEach((e) => { chH[e.getAttribute('id')] = +e.getAttribute('height') || 1000; });
+      let best = -1, bh = 0;
+      own.forEach((t, i) => {
+        if (topOf[i] !== headK) return;
+        const n = norm(t);
+        if (n.length < 5 || n.length > 50 || /가정통신문|^「|」$|\d{2,4}-\d{3,4}|부$/.test(n) || isDate(t) || isSchool(t)) return;
+        const r0 = xmlKids(domPs[i], 'run').find((r) => xmlKids(r, 't').length);
+        const hgt = r0 ? (chH[r0.getAttribute('charPrIDRef')] || 1000) : 1000;
+        if (hgt > bh || (hgt === bh && n.length > norm(own[best] || '').length)) { best = i; bh = hgt; }
+      });
+      if (best >= 0) { title = best; titleK = headK; }
     }
     const startK = Math.max(headK, titleK, body >= 0 ? topOf[body] : -1);
     const date = own.findIndex((t, i) => topOf[i] > startK && isDate(t));
@@ -1651,7 +1698,13 @@
     let slipFrom = -1;
     if (tailFrom > 0) for (let k = tailFrom; k < domKids.length; k++) if (/회\s*신|절\s*취|✂|자르는|-{6,}|(- ){5,}|─{4,}/.test(kidText[k])) { slipFrom = k; break; }
     const drop = new Set();
-    if (slipFrom >= 0) for (let k = slipFrom; k < domKids.length; k++) drop.add(k);
+    let guiK = -1;                            // 회신서 끝(‘귀중’ 줄). 그 뒤(뒷면 자료)는 남긴다
+    if (slipFrom >= 0) for (let k = slipFrom; k < domKids.length; k++) if (/귀\s*중/.test(kidText[k])) { guiK = k; break; }
+    if (slipFrom >= 0) for (let k = slipFrom; k <= (guiK >= 0 ? guiK : domKids.length - 1); k++) drop.add(k);
+    /* 추천 방식: 본문에 내용(글·표)이 많으면 ‘지난 문서 고쳐 쓰기’, ‘제목/내용’ 표시나 빈 양식이면 ‘양식 틀만 쓰기’ */
+    let bodyChars = 0, bodyTbl = false;
+    for (let k = Math.max(headK, titleK) + 1; k < endK; k++) { bodyChars += kidText[k].length; if (domKids[k].getElementsByTagNameNS('*', 'tbl').length) bodyTbl = true; }
+    const rwRec = body < 0 && (bodyChars > 150 || bodyTbl || slipFrom >= 0);
     let from = -1, to = -1, insertK = -1;
     if (body >= 0) {                          // ‘내용’ 표시: 그 문단만 바꾸고 뒤의 빈 줄은 2줄만 남긴다
       let blanks = 0;
@@ -1713,6 +1766,7 @@
     Object.assign(TPL, {
       on: true, name, u8, files, hpfName, secName, headName, sec, head, hpf, rootTag: secDoc.documentElement.tagName,
       kids: sc.kids, ps: sc.ps, domKids, domPs, own, topOf, drop, slots: { title, body, date, school, from, to, insertK, slipFrom }, schoolName, bodyFont,
+      headK, endK, guiK, rwRec, rw: rwRec,
       chars, paraAl, bfs, bin, textW, fontCnt, fontNext,
       chMax: maxId('charPr'), paMax: maxId('paraPr'), bfMax: Math.max(0, maxId('borderFill')),
       counts: { borderFills: xmlAll(headDoc, 'borderFill').length, charProperties: xmlAll(headDoc, 'charPr').length, paraProperties: xmlAll(headDoc, 'paraPr').length }
@@ -1785,7 +1839,15 @@
         box.append(s);
       } else if (n === 'tbl') box.append(tplTable(c));
       else if (n === 'pic') box.append(tplPic(c));
-      else Array.from(c.getElementsByTagNameNS('*', 'pic')).forEach((pc) => box.append(tplPic(pc)));
+      else {
+        Array.from(c.getElementsByTagNameNS('*', 'pic')).forEach((pc) => box.append(tplPic(pc)));
+        Array.from(c.getElementsByTagNameNS('*', 'drawText')).forEach((dt) => {
+          const tb = h('div', { class: 'tpl-box' });
+          const sl = xmlKid(dt, 'subList');
+          if (sl) xmlKids(sl, 'p').forEach((p) => tb.append(tplPara(p)));
+          if (tb.textContent.trim()) box.append(tb);
+        });
+      }
     });
   }
   function tplPara(p) {
@@ -1829,7 +1891,10 @@
       sheet.append(part);
     });
     if (anchor === TPL.domKids.length) sheet.append(main);
-    tail.forEach((n) => sheet.append(n));
+    if (S.slipFrom >= 0 && TPL.guiK >= 0 && TPL.guiK < TPL.domKids.length - 1) {   // 회신서는 원래 회신서 자리(뒷면 자료 앞)에
+      const after = Array.from(sheet.querySelectorAll(':scope > .tpl-part')).slice(-1 * (TPL.domKids.length - 1 - TPL.guiK));
+      tail.forEach((n) => (after[0] ? sheet.insertBefore(n, after[0]) : sheet.append(n)));
+    } else tail.forEach((n) => sheet.append(n));
     TPL_OV = null;
   }
 
@@ -1838,7 +1903,7 @@
   function b64ToU8(t) { const b = atob(t), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
   function tplSave() {
     if (!TPL.on) { LS.del('gtm.tpl'); return true; }
-    try { localStorage.setItem('gtm.tpl', JSON.stringify({ name: TPL.name, data: u8ToB64(TPL.u8) })); return true; }
+    try { localStorage.setItem('gtm.tpl', JSON.stringify({ name: TPL.name, data: u8ToB64(TPL.u8), rw: !!TPL.rw })); return true; }
     catch (e) { return false; }
   }
   function tplRebuild() { dirty = false; $('notice').hidden = true; build(); }
@@ -1857,20 +1922,29 @@
       ok(S.date >= 0) + '날짜' + (S.date >= 0 ? ' — 발행일로 바꿉니다.' : ' — 못 찾아서 날짜·학교장 줄을 본문 아래에 따로 넣습니다.')
     ];
     if (TPL.schoolName) li.push('✓ 학교장 — “' + TPL.schoolName + '장” 줄은 양식 그대로 둡니다.');
+    if (TPL.guiK >= 0 && TPL.guiK < TPL.domKids.length - 1) li.push('✓ 회신서 뒤의 자료(뒷면 등)는 그대로 둡니다.');
     if (S.slipFrom >= 0) li.push('✓ 양식의 회신서 부분은 메이커 회신서(개인정보 동의 포함)로 바꿉니다.');
     else if (isReply()) li.push('회신서는 양식 맨 아래에 이어 붙입니다.');
     if (TPL.bodyFont && TPL.bodyFont.face) li.push('✓ 본문 글꼴을 양식과 같게(' + TPL.bodyFont.face + ') 맞춥니다.');
+    if (TPL.rw) {
+      box.replaceChildren(h('h3', null, '지난 문서 고쳐 쓰기'), h('ul', null,
+        h('li', null, '머리·본문·표·회신서' + (TPL.guiK >= 0 && TPL.guiK < TPL.domKids.length - 1 ? '·뒷면 자료' : '') + '를 원본 그대로 두고, 바뀐 문장만 고칩니다.'),
+        h('li', null, '아래 “AI로 이번 내용에 맞게 고쳐 쓰기”를 누르거나, 왼쪽 “문장별 고치기”에서 직접 고칩니다.'),
+        h('li', null, '오른쪽에는 저장될 한글 파일의 실제 모습이 나옵니다.')));
+      return;
+    }
     box.replaceChildren(h('h3', null, '양식 분석 결과'), h('ul', null, ...li.map((t) => h('li', null, t))),
       h('p', { class: 'hint' }, '화면의 양식 부분은 비슷하게 그린 것입니다. 실제 모습은 아래 “한글 모습 미리보기”로 확인하세요.'));
     if (S.title < 0 && S.body < 0 && S.from < 0) box.append(h('p', { class: 'hint' }, '양식에 제목 자리는 “제목”, 본문 자리는 “내용”이라고 적어 두고 올리면 정확히 그 자리에 들어갑니다.'));
   }
   async function tplApply(u8, name, fresh) {
     await loadTemplate(u8, name);
+    RW.segs = null; RW.edits.clear();
     if (TPL.schoolName && $('school').value.replace(/\s/g, '') !== TPL.schoolName) {
       $('school').value = TPL.schoolName;
       if (fresh) toast('양식에서 학교명을 “' + TPL.schoolName + '”(으)로 읽어 학교 정보에 넣었습니다.');
     }
-    tplUi(); tplRebuild();
+    tplUi(); tplRebuild(); rwModeUi();
   }
   $('tplFile').addEventListener('change', async () => {
     const f = $('tplFile').files[0], st = $('tplStatus');
@@ -1901,7 +1975,7 @@
       st.className = 'hint err'; st.textContent = '양식을 읽지 못했습니다: ' + (e.message || e);
     }
   });
-  $('btnTplClear').addEventListener('click', () => { TPL.on = false; tplSave(); tplUi(); tplRebuild(); toast('기본 양식으로 돌아갔습니다.'); });
+  $('btnTplClear').addEventListener('click', () => { TPL.on = false; RW.segs = null; tplSave(); tplUi(); tplRebuild(); rwModeUi(); toast('기본 양식으로 돌아갔습니다.'); });
 
   /* ---- 문서 만들기 ---- */
   function build() {
@@ -2108,6 +2182,7 @@
   /* 화면의 용지(sheet)를 그대로 읽어 .hwpx(한글 개방형 문서)로 만든다. 화면에서 직접 고친 내용도 반영된다. */
   const NUMBERINGS_XML = '<hh:numberings itemCnt="1"><hh:numbering id="1" start="0"><hh:paraHead start="1" level="1" align="LEFT" useInstWidth="1" autoIndent="1" widthAdjust="0" textOffsetType="PERCENT" textOffset="50" numFormat="DIGIT" charPrIDRef="4294967295" checkable="0">^1.</hh:paraHead><hh:paraHead start="1" level="2" align="LEFT" useInstWidth="1" autoIndent="1" widthAdjust="0" textOffsetType="PERCENT" textOffset="50" numFormat="HANGUL_SYLLABLE" charPrIDRef="4294967295" checkable="0">^2.</hh:paraHead><hh:paraHead start="1" level="3" align="LEFT" useInstWidth="1" autoIndent="1" widthAdjust="0" textOffsetType="PERCENT" textOffset="50" numFormat="DIGIT" charPrIDRef="4294967295" checkable="0">^3)</hh:paraHead><hh:paraHead start="1" level="4" align="LEFT" useInstWidth="1" autoIndent="1" widthAdjust="0" textOffsetType="PERCENT" textOffset="50" numFormat="HANGUL_SYLLABLE" charPrIDRef="4294967295" checkable="0">^4)</hh:paraHead><hh:paraHead start="1" level="5" align="LEFT" useInstWidth="1" autoIndent="1" widthAdjust="0" textOffsetType="PERCENT" textOffset="50" numFormat="DIGIT" charPrIDRef="4294967295" checkable="0">(^5)</hh:paraHead><hh:paraHead start="1" level="6" align="LEFT" useInstWidth="1" autoIndent="1" widthAdjust="0" textOffsetType="PERCENT" textOffset="50" numFormat="HANGUL_SYLLABLE" charPrIDRef="4294967295" checkable="0">(^6)</hh:paraHead><hh:paraHead start="1" level="7" align="LEFT" useInstWidth="1" autoIndent="1" widthAdjust="0" textOffsetType="PERCENT" textOffset="50" numFormat="CIRCLED_DIGIT" charPrIDRef="4294967295" checkable="1">^7</hh:paraHead><hh:paraHead start="1" level="8" align="LEFT" useInstWidth="1" autoIndent="1" widthAdjust="0" textOffsetType="PERCENT" textOffset="50" numFormat="CIRCLED_HANGUL_SYLLABLE" charPrIDRef="4294967295" checkable="1">^8</hh:paraHead><hh:paraHead start="1" level="9" align="LEFT" useInstWidth="1" autoIndent="1" widthAdjust="0" textOffsetType="PERCENT" textOffset="50" numFormat="HANGUL_JAMO" charPrIDRef="4294967295" checkable="0"/><hh:paraHead start="1" level="10" align="LEFT" useInstWidth="1" autoIndent="1" widthAdjust="0" textOffsetType="PERCENT" textOffset="50" numFormat="ROMAN_SMALL" charPrIDRef="4294967295" checkable="1"/></hh:numbering></hh:numberings>';
   function exportHwpx() {
+    if (TPL.on && TPL.rw && RW.segs) return exportRewrite();
     const MMU = 7200 / 25.4;               // 1mm = 283.46 HWPUNIT
     const PXU = 75;                         // 1px(96dpi) = 75 HWPUNIT
     const mmu = (v) => Math.round(v * MMU);
@@ -2535,10 +2610,18 @@
       if (S.body >= 0) edits.push({ s: T.ps[S.body].s, e: T.ps[S.body].e, t: tplMain });
       else if (S.from >= 0) edits.push({ s: T.kids[S.from].s, e: T.kids[S.to].e, t: tplMain });
       else { const at = S.insertK >= 0 ? T.kids[S.insertK].s : S.date >= 0 ? T.kids[T.topOf[S.date]].s : endAt; edits.push({ s: at, e: at, t: tplMain }); }
-      edits.push({ s: endAt, e: endAt, t: tplSlip + tplAnnex });
+      const slipAt = S.slipFrom >= 0 && T.guiK >= 0 && T.guiK < T.kids.length - 1 ? T.kids[T.guiK + 1].s : endAt;
+      edits.push({ s: slipAt, e: slipAt, t: tplSlip });
+      edits.push({ s: endAt, e: endAt, t: tplAnnex });
+      /* 원문 기준으로 앞에서부터 한 번에 이어 붙인다 (같은 자리면 ‘끼워 넣기’가 ‘바꾸기’보다 먼저, 겹치는 편집은 건너뜀) */
       edits.forEach((x, i) => { x.o = i; });
-      edits.sort((x, y) => y.s - x.s || y.o - x.o);
-      sectionXml = edits.reduce((acc, x) => acc.slice(0, x.s) + x.t + acc.slice(x.e), src);
+      edits.sort((x, y) => x.s - y.s || (x.e - x.s) - (y.e - y.s) || x.o - y.o);
+      let pos = 0, out = '';
+      edits.forEach((x) => {
+        if (x.s < pos) { console.warn('겹치는 편집을 건너뜀', x); return; }
+        out += src.slice(pos, x.s) + x.t; pos = x.e;
+      });
+      sectionXml = out + src.slice(pos);
     } else {
       const first = body.shift();
       const merged = first.replace(/(<hp:p [^>]*>)/, '$1' + secPr);
@@ -3409,6 +3492,357 @@
       .replace(/(^|[^\d,])(\d{4,})원/g, (m0, pre, n) => pre + Number(n).toLocaleString('ko-KR') + '원');
   }
 
+  /* ======== 지난 문서 고쳐 쓰기: 구성·표·회신서·서식은 그대로, 바뀐 문장만 고친다 ========
+     올린 문서를 문단(표 칸·글상자 포함)별로 나누고, AI(또는 직접 수정)가 바꾼 문장만
+     글자 단위 비교로 원래 글자 모양(굵게·밑줄·크기)을 지키며 바꿔 넣는다. */
+  const RW = { edits: new Map(), timer: 0, segs: null };
+  const unescX = (s) => s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&');
+  const escX = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  function rwHoles(i) {                       // 이 문단 안에 들어 있는 다른 문단(표 칸·글상자) 구간
+    const P = TPL.ps[i], holes = [];
+    TPL.ps.forEach((q, j) => { if (j !== i && q.s > P.s && q.e <= P.e) holes.push(q); });
+    holes.sort((a, b) => a.s - b.s);
+    const top = [];
+    holes.forEach((q) => { if (!top.length || q.s >= top[top.length - 1].e) top.push(q); });
+    return top;
+  }
+  function ownTs(i) {                         // 이 문단 자신의 글자 칸(<hp:t>)들
+    const P = TPL.ps[i], src = TPL.sec, out = [];
+    const re = /<hp:t\b([^>]*?)\/>|<hp:t\b([^>]*)>([\s\S]*?)<\/hp:t>/g;
+    const scan = (a, b) => {
+      const seg = src.slice(a, b);
+      let m; re.lastIndex = 0;
+      while ((m = re.exec(seg))) out.push({ s: a + m.index, e: a + m.index + m[0].length, attrs: m[2] !== undefined ? m[2] : (m[1] || ''), inner: m[3] || '' });
+    };
+    let pos = P.s;
+    rwHoles(i).forEach((hq) => { scan(pos, hq.s); pos = hq.e; });
+    scan(pos, P.e);
+    return out;
+  }
+  function rwTokens(inner) {
+    const out = [], re = /<[^>]+>|[^<]+/g;
+    let m;
+    while ((m = re.exec(inner))) {
+      const x = m[0];
+      if (x[0] === '<') {
+        if (/^<hp:tab\b/.test(x)) out.push({ ch: '\t', raw: x });
+        else if (/^<hp:lineBreak\b/.test(x)) out.push({ ch: '\n', raw: x });
+        else if (/^<hp:(nbSpace|fwSpace)\b/.test(x)) out.push({ ch: ' ', raw: x });
+        else out.push({ tag: x });
+      } else for (const ch of unescX(x)) out.push({ ch });
+    }
+    return out;
+  }
+  const segText = (i) => ownTs(i).map((t) => rwTokens(t.inner).filter((x) => x.ch !== undefined).map((x) => x.ch).join('')).join('');
+  function rwDiff(a, b) {                     // 글자 단위 최소 편집 (앞뒤 공통 부분을 먼저 떼고 LCS)
+    const n = a.length, m = b.length;
+    let p = 0; while (p < n && p < m && a[p] === b[p]) p++;
+    let q = 0; while (q < n - p && q < m - p && a[n - 1 - q] === b[m - 1 - q]) q++;
+    const A = a.slice(p, n - q), B = b.slice(p, m - q), N = A.length, M = B.length, mid = [];
+    if (N * M > 360000) { A.forEach((_, i) => mid.push({ t: 'd', i: p + i })); B.forEach((_, j) => mid.push({ t: 'i', j: p + j })); }
+    else {
+      const L = Array.from({ length: N + 1 }, () => new Uint16Array(M + 1));
+      for (let i = N - 1; i >= 0; i--) for (let j = M - 1; j >= 0; j--) L[i][j] = A[i] === B[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+      let i = 0, j = 0;
+      while (i < N && j < M) {
+        if (A[i] === B[j]) { mid.push({ t: 'k', i: p + i }); i++; j++; }
+        else if (L[i + 1][j] >= L[i][j + 1]) { mid.push({ t: 'd', i: p + i }); i++; }
+        else { mid.push({ t: 'i', j: p + j }); j++; }
+      }
+      while (i < N) mid.push({ t: 'd', i: p + i++ });
+      while (j < M) mid.push({ t: 'i', j: p + j++ });
+    }
+    const pre = Array.from({ length: p }, (_, k) => ({ t: 'k', i: k })), post = Array.from({ length: q }, (_, k) => ({ t: 'k', i: n - q + k }));
+    return pre.concat(mid, post);
+  }
+  function rwParaEdits(i, newText) {          // 한 문단을 새 글로: 바뀐 글자만 고치고 나머지 글자 모양은 그대로
+    const ts = ownTs(i), src = TPL.sec, P = TPL.ps[i];
+    const b = Array.from(newText);
+    const emit = (arr) => arr.map((ch) => (ch === '\n' ? '<hp:lineBreak/>' : escX(ch === '\t' ? ' ' : ch))).join('');
+    const edits = [];
+    if (!ts.length) {                         // 글자 칸이 없는 빈 문단: 첫 글자 묶음(run)에 넣는다
+      if (!b.length) return [];
+      const holes = rwHoles(i);
+      let at = -1, pos = P.s;
+      const find = (a, z) => { const k = src.indexOf('</hp:run>', a); return k >= 0 && k < z ? k : -1; };
+      for (const hq of holes) { at = find(pos, hq.s); if (at >= 0) break; pos = hq.e; }
+      if (at < 0) at = find(pos, P.e);
+      if (at < 0) return [];
+      edits.push({ s: at, e: at, t: '<hp:t>' + emit(b) + '</hp:t>' });
+    } else {
+      const toks = ts.map((t) => rwTokens(t.inner)), chars = [];
+      toks.forEach((tk, ti) => tk.forEach((x, xi) => { if (x.ch !== undefined) chars.push({ ti, xi }); }));
+      const a = chars.map((c) => toks[c.ti][c.xi].ch);
+      const ops = rwDiff(a, b), kept = new Array(a.length).fill(false), ins = Array.from({ length: a.length + 1 }, () => []);
+      let cur = 0;
+      ops.forEach((op) => { if (op.t === 'k') { kept[op.i] = true; cur = op.i + 1; } else if (op.t === 'd') cur = op.i + 1; else ins[cur].push(b[op.j]); });
+      const idx = new Map(); chars.forEach((c, k) => idx.set(c.ti + ':' + c.xi, k));
+      const firstT = chars.length ? chars[0].ti : 0;
+      ts.forEach((t, ti) => {
+        let o = ti === firstT ? emit(ins[0]) : '';
+        toks[ti].forEach((x, xi) => {
+          if (x.tag) { o += x.tag; return; }
+          const k = idx.get(ti + ':' + xi);
+          if (kept[k]) o += x.raw || escX(x.ch);
+          o += emit(ins[k + 1]);         // 끼워 넣는 글자는 바로 앞 글자의 모양을 따른다
+        });
+        edits.push({ s: t.s, e: t.e, t: '<hp:t' + t.attrs + '>' + o + '</hp:t>' });
+      });
+    }
+    /* 이 문단의 줄 배치 기록(linesegarray)은 지워서 한글이 다시 배치하게 한다 */
+    const holes = rwHoles(i);
+    let ls = src.lastIndexOf('<hp:linesegarray>', P.e);
+    if (ls > P.s && !holes.some((hq) => ls > hq.s && ls < hq.e)) {
+      const le = src.indexOf('</hp:linesegarray>', ls);
+      if (le > 0 && le < P.e) edits.push({ s: ls, e: le + '</hp:linesegarray>'.length, t: '' });
+    }
+    return edits;
+  }
+  function rwSectionXml() {
+    const src = TPL.sec, edits = [];
+    RW.edits.forEach((txt, i) => rwParaEdits(i, txt).forEach((x) => edits.push(x)));
+    edits.forEach((x, k) => { x.o = k; });
+    edits.sort((x, y) => x.s - y.s || (x.e - x.s) - (y.e - y.s) || x.o - y.o);
+    let pos = 0, out = '';
+    edits.forEach((x) => { if (x.s < pos) return; out += src.slice(pos, x.s) + x.t; pos = x.e; });
+    return out + src.slice(pos);
+  }
+  function exportRewrite() {
+    const T = TPL, enc = new TextEncoder();
+    const title = $('title').value.trim() || (RW.segs && RW.segs.titleText) || '가정통신문';
+    const hpf = T.hpf.replace(/<opf:title>[\s\S]*?<\/opf:title>|<opf:title\s*\/>/, '<opf:title>' + escX(title) + '</opf:title>');
+    const repl = new Map([[T.secName, rwSectionXml()], [T.hpfName, hpf]]);
+    const out = [{ name: 'mimetype', data: T.files.get('mimetype') || enc.encode('application/hwp+zip') }];
+    T.files.forEach((data, name) => { if (name !== 'mimetype') out.push({ name, data: repl.has(name) ? enc.encode(repl.get(name)) : data }); });
+    return { blob: zipStore(out), title };
+  }
+  function rwPart(k) {                        // 최상위 묶음이 문서의 어느 부분인지
+    const S = TPL.slots;
+    if (k <= TPL.headK) return '머리';
+    if (S.slipFrom >= 0 && k >= S.slipFrom && (TPL.guiK < 0 || k <= TPL.guiK)) return '회신서';
+    if (TPL.guiK >= 0 && k > TPL.guiK) return '뒷면 자료';
+    if (k >= TPL.endK) return '날짜·학교장';
+    return '본문';
+  }
+  function rwWhere(i) {                       // AI에게 알려 줄 위치: 부분 + 표 칸/글상자
+    let n = TPL.domPs[i].parentElement, w = '';
+    while (n && n !== TPL.domPs[i].ownerDocument.documentElement) {
+      if (n.localName === 'tc') { const a = xmlKid(n, 'cellAddr'); if (a) w = '표 ' + (+a.getAttribute('rowAddr') + 1) + '행 ' + (+a.getAttribute('colAddr') + 1) + '열'; break; }
+      if (n.localName === 'drawText') { w = '글상자'; break; }
+      n = n.parentElement;
+    }
+    return rwPart(TPL.topOf[i]) + (w ? ' · ' + w : '');
+  }
+  function rwInit() {                         // 문단 목록을 만든다 (글자가 있는 것만)
+    const list = [];
+    TPL.domPs.forEach((p, i) => { const t = segText(i); if (t.trim()) list.push({ i, k: TPL.topOf[i], where: rwWhere(i), text: t }); });
+    RW.segs = { list, byId: new Map(list.map((s) => [s.i, s])), titleText: TPL.slots.title >= 0 ? segText(TPL.slots.title).trim() : '' };
+    RW.edits.clear();
+    RW.autoDate = true;
+    rwDateSync();
+  }
+  function rwDateSync() {                     // 발행일 줄은 따로 고치지 않는 한 ‘발행일’을 따라간다
+    const d = TPL.slots.date;
+    if (!RW.autoDate || d < 0 || !RW.segs.byId.has(d)) return;
+    rwSet(d, tplDateText(RW.segs.byId.get(d).text));
+  }
+  $('issueDate').addEventListener('input', () => { if (TPL.on && TPL.rw && RW.segs && RW.autoDate) { rwDateSync(); rwListUi(); rwSchedule(); } });
+  const rwCur = (i) => (RW.edits.has(i) ? RW.edits.get(i) : RW.segs.byId.get(i).text);
+  function rwSet(i, v) {
+    if (v === RW.segs.byId.get(i).text) RW.edits.delete(i); else RW.edits.set(i, v);
+  }
+  function rwListUi() {
+    const box = $('rwList');
+    if (!RW.segs) { box.replaceChildren(); return; }
+    const groups = new Map();
+    RW.segs.list.forEach((sg) => { const part = rwPart(sg.k); if (!groups.has(part)) groups.set(part, []); groups.get(part).push(sg); });
+    const nodes = [];
+    groups.forEach((segs, part) => {
+      const ch = segs.filter((sg) => RW.edits.has(sg.i)).length;
+      const det = h('details', { class: 'rwgrp' }, h('summary', null, part + ' (' + segs.length + '칸' + (ch ? ' · 고친 ' + ch : '') + ')'));
+      if (part === '머리' || part === '본문' || ch) det.open = true;
+      segs.forEach((sg) => {
+        const ta = h('textarea', { rows: String(Math.min(6, Math.max(1, Math.ceil(rwCur(sg.i).length / 34)))) });
+        ta.value = rwCur(sg.i);
+        const row = h('div', { class: 'rwseg' + (RW.edits.has(sg.i) ? ' changed' : '') }, h('div', { class: 'rwwhere' }, sg.where), ta);
+        ta.addEventListener('input', () => { if (sg.i === TPL.slots.date) RW.autoDate = false; rwSet(sg.i, ta.value); row.classList.toggle('changed', RW.edits.has(sg.i)); rwSchedule(); });
+        det.append(row);
+      });
+      nodes.push(det);
+    });
+    box.replaceChildren(...nodes);
+    $('rwCount').textContent = RW.edits.size ? ' — 고친 칸 ' + RW.edits.size + '개' : '';
+  }
+  /* 미리보기: 저장될 한글 파일을 rhwp로 그린다 (막히면 비슷하게 그리기) */
+  async function rwRender() {
+    const stage = $('rwStage'), note = $('rwNote');
+    if (!TPL.on || !TPL.rw) return;
+    $('rwCount').textContent = RW.edits.size ? ' — 고친 칸 ' + RW.edits.size + '개' : '';
+    try {
+      const m = await rhwp(note);
+      const r = exportRewrite();
+      const doc = new m.HwpDocument(new Uint8Array(await r.blob.arrayBuffer()));
+      const n = doc.pageCount(), pages = [];
+      for (let k = 0; k < n; k++) { const d = h('div', { class: 'rv-page' }); d.innerHTML = doc.renderPageSvg(k); pages.push(d); }
+      try { if (doc.free) doc.free(); } catch (e) { /* 무시 */ }
+      stage.replaceChildren(...pages);
+      note.className = 'hint';
+      note.textContent = '저장될 한글 파일의 실제 모습입니다 · ' + n + '쪽' + (RW.edits.size ? ' · 고친 칸 ' + RW.edits.size + '개' : ' · 아직 고친 곳이 없습니다') + ' (이 기기의 글꼴로 그려 글자 폭이 조금 다를 수 있습니다)';
+    } catch (e) {
+      TPL_OV = new Map();
+      RW.edits.forEach((t, i) => TPL_OV.set(TPL.domPs[i], { text: t }));
+      const paper = h('div', { class: 'rw-paper' });
+      TPL.domKids.forEach((k) => paper.append(tplPara(k)));
+      TPL_OV = null;
+      stage.replaceChildren(paper);
+      note.className = 'hint err';
+      note.textContent = (e.message || e) + ' 그래서 비슷하게 그린 화면을 보여 드립니다. 저장한 한글 파일은 원본 그대로입니다.';
+    }
+  }
+  function rwSchedule() { clearTimeout(RW.timer); RW.timer = setTimeout(rwRender, 600); }
+  function rwModeUi() {
+    const on = !!(TPL.on && TPL.rw);
+    document.body.classList.toggle('rwmode', on);
+    $('rwGroup').hidden = !on;
+    $('rwStage').hidden = !on; $('rwNote').hidden = !on;
+    $('paperBox').hidden = on;
+    if (on) { $('paperBox2').hidden = true; if (!RW.segs) rwInit(); rwListUi(); rwSchedule(); }
+    else { $('paperBox').hidden = false; build(); }
+    document.querySelectorAll('input[name=tplMode]').forEach((r) => { r.checked = r.value === (TPL.rw ? 'rw' : 'frame'); });
+    $('tplModeBox').hidden = !TPL.on;
+    $('btnAi').textContent = on ? 'AI로 이번 내용에 맞게 고쳐 쓰기' : 'AI로 작성';
+  }
+  document.querySelectorAll('input[name=tplMode]').forEach((r) => r.addEventListener('change', () => {
+    TPL.rw = r.value === 'rw'; tplSave(); tplUi(); rwModeUi();
+  }));
+  /* 학년도·날짜를 한 해씩 올리기 (AI 없이) */
+  $('btnRwYear').addEventListener('click', () => {
+    let n = 0;
+    RW.segs.list.forEach((sg) => {
+      const v = rwCur(sg.i);
+      const nv = v.replace(/(20\d\d)(\s*학년도)/g, (m0, y, rest) => (n++, (+y + 1) + rest))
+        .replace(/(20\d\d)(\s*\.\s*\d{1,2}\s*\.\s*\d{1,2}\s*\.?)/g, (m0, y, rest) => (n++, (+y + 1) + rest))
+        .replace(/(20\d\d)(\s*년)/g, (m0, y, rest) => (n++, (+y + 1) + rest));
+      if (nv !== v) rwSet(sg.i, rwFixWd(nv).text);
+    });
+    rwListUi(); rwSchedule();
+    toast(n ? '학년도·연도 ' + n + '곳을 한 해 올리고 요일을 다시 맞췄습니다. 날짜(월·일)는 직접 확인해 주세요.' : '올릴 연도를 찾지 못했습니다.');
+  });
+  $('btnRwReset').addEventListener('click', () => { RW.edits.clear(); rwListUi(); rwSchedule(); toast('고친 내용을 모두 원래대로 돌렸습니다.'); });
+  /* 날짜 옆 요일이 틀리면 달력으로 고친다 */
+  function rwFixWd(text) {
+    let fixed = 0;
+    const base = dateScan('').base;
+    const t = String(text).replace(/(?:(\d{4})\s*[년.]\s*)?(\d{1,2})\s*[월.]\s*(\d{1,2})\s*일?\s*\.?\s*\(\s*([월화수목금토일])\s*\)/g, (all, ys, mos, ds, wd) => {
+      const mo = +mos, d = +ds;
+      let y = ys ? +ys : base.getFullYear(), dt = new Date(y, mo - 1, d);
+      if (dt.getMonth() !== mo - 1) return all;
+      if (!ys && dt < base - 90 * 864e5) dt = new Date(y + 1, mo - 1, d);
+      const right = WDN[dt.getDay()];
+      if (right === wd) return all;
+      fixed++;
+      return all.replace(new RegExp('\\(\\s*' + wd + '\\s*\\)$'), '(' + right + ')');
+    });
+    return { text: t, fixed };
+  }
+  /* AI: 지난 문서 + 이번 정보 → 바꿀 문단만 (한 번 호출) */
+  const RW_SCHEMA = {
+    type: 'OBJECT',
+    properties: {
+      title: { type: 'STRING' },
+      edits: { type: 'ARRAY', items: { type: 'OBJECT', properties: { id: { type: 'INTEGER' }, text: { type: 'STRING' } }, required: ['id', 'text'] } },
+      checks: { type: 'ARRAY', items: { type: 'STRING' } },
+      notes: { type: 'ARRAY', items: { type: 'STRING' } },
+      gianPurpose: { type: 'STRING' }, gianMain: { type: 'STRING' }, gianDeadline: { type: 'STRING' }
+    },
+    required: ['title', 'edits', 'checks', 'notes']
+  };
+  function rwPrompt() {
+    const segs = RW.segs.list.map((sg) => '#' + sg.i + ' [' + sg.where + '] ' + JSON.stringify(sg.text)).join('\n');
+    return [
+      '너는 ' + ($('school').value.trim() || '중학교') + ' 교사의 가정통신문 작업을 돕는다. 아래 [지난 문서]는 학교가 실제로 보냈던 한글 문서를 문단(표 칸·글상자 포함)별로 나눈 것이다.',
+      '[이번 정보]에 맞게 이 문서를 이번 문서로 고쳐 쓴다. 문서의 구성·순서·표·회신서·뒷면 자료와 서식은 그대로 두고, 바꿔야 할 문단만 고친다.',
+      '',
+      '[규칙]',
+      '- edits에는 바뀌는 문단만 넣는다(id는 [지난 문서]의 # 번호, text는 그 문단의 새 글 전체). 바뀌지 않는 문단은 넣지 않는다.',
+      '- 원래 문장의 틀, 띄어쓰기, 기호(□, ※, 가., <>, 「」 등), 표 칸의 짧은 표현을 최대한 살리고 바뀐 사실만 고친다.',
+      '- 학년도·연도·날짜·기한·요일을 [이번 정보]와 발행일에 맞게 고친다. 요일은 달력 기준으로 정확히 쓴다.',
+      '- [이번 정보]에 없고 해마다 바뀌는 값(날짜·기간·금액·장소·인원·학교 목록 등)은 지어내지 말고, 그 값만 [확인 필요]로 바꾼다. 해마다 같은 안내 문구는 그대로 둔다.',
+      '- 학교명·학교장·로고 문구·부서·전화번호는 [이번 정보]에 다르다고 나오지 않으면 그대로 둔다.',
+      '- 문단을 비워야 하면 text를 ""로 한다. 문단 안 줄바꿈은 \\n.',
+      '- 꼭 지킬 것: ' + ($('musts').value.trim().split('\n').filter(Boolean).join(' / ') || '없음'),
+      '- title: 이번 문서의 제목(제목 문단을 고친 것과 같게).',
+      '- checks: 교사가 직접 확인할 것(특히 [확인 필요]로 둔 값과 그 이유). notes: 고친 점 요약(#번호 포함).',
+      '- gianPurpose·gianMain·gianDeadline: 기안문 요약(“~을 위하여 다음과 같이 가정통신문을 발송하고자 합니다.” 한 문장 / 핵심 안내 명사구 / 회신 기한, 없으면 빈 문자열).',
+      '- 학생 이름·연락처 등 개인정보는 쓰지 않는다.',
+      '',
+      '[이번 정보]',
+      '- 발행일: ' + koDate($('issueDate').value),
+      '- 메모: ' + ($('memo').value.trim() || '(없음 — 연도·학년도·날짜를 이번 학년에 맞게 바꾸고, 알 수 없는 값은 [확인 필요]로 둔다)'),
+      '- 첨부 이미지: ' + (memoImgs.length ? memoImgs.length + '장 (메모와 함께 근거로 읽는다)' : '없음'),
+      '',
+      '[지난 문서]',
+      segs,
+      '',
+      '[출력] JSON만: {"title":"","edits":[{"id":0,"text":""}],"checks":[""],"notes":[""],"gianPurpose":"","gianMain":"","gianDeadline":""}'
+    ].join('\n');
+  }
+  async function aiRewrite() {
+    const st = $('aiStatus'), btn = $('btnAi'), box = $('aiReport');
+    if (RW.edits.size) {
+      const v = await ask('고친 내용이 있습니다', ['AI로 고쳐 쓰면 지금까지 문장별로 고친 내용이 AI 결과로 바뀝니다.'], [{ label: '취소', value: false }, { label: 'AI로 고쳐 쓰기', value: true, primary: true }]);
+      if (!v) return;
+    }
+    if (!(await piiCheck())) return;
+    btn.disabled = true; st.className = 'hint'; st.textContent = 'AI가 지난 문서를 이번 내용에 맞게 고쳐 쓰는 중입니다… (호출 1회)';
+    try {
+      const out = await callAi(rwPrompt(), RW_SCHEMA, memoImgs);
+      const txt = out.text, s0 = txt.indexOf('{'), e0 = txt.lastIndexOf('}');
+      const obj = JSON.parse(txt.slice(s0, e0 + 1));
+      RW.edits.clear();
+      let wdFix = 0, n = 0;
+      (Array.isArray(obj.edits) ? obj.edits : []).forEach((ed) => {
+        const id = Number(ed && ed.id);
+        if (!RW.segs.byId.has(id) || typeof ed.text !== 'string') return;
+        const r = rwFixWd(ed.text); wdFix += r.fixed;
+        rwSet(id, r.text); n++;
+      });
+      if (!(Array.isArray(obj.edits) && obj.edits.some((ed) => Number(ed && ed.id) === TPL.slots.date))) { RW.autoDate = true; rwDateSync(); }
+      if (obj.title) $('title').value = String(obj.title).trim();
+      if (obj.gianPurpose || obj.gianMain) { gianAiRes = { purpose: String(obj.gianPurpose || ''), main: String(obj.gianMain || ''), deadline: String(obj.gianDeadline || '') }; gianAiKey = gianKey(); gianEdited = false; }
+      const arr = (v) => (Array.isArray(v) ? v : []).map(String).filter(Boolean);
+      box.replaceChildren(h('div', null, h('h3', null, 'AI 고쳐 쓰기 결과'), h('ul', null,
+        h('li', null, '고친 문단: ' + RW.edits.size + '개 (구성·표·서식은 원본 그대로)'),
+        wdFix ? h('li', null, '틀린 요일 ' + wdFix + '곳을 달력으로 바로잡았습니다.') : null,
+        h('li', null, '사용한 모델: ' + out.model + ' · AI 호출 1회'))));
+      if (arr(obj.checks).length) box.append(h('div', { class: 'chk' }, h('h3', null, '직접 확인할 항목'), h('ul', null, ...arr(obj.checks).map((c) => h('li', null, ...mark(c))))));
+      if (arr(obj.notes).length) box.append(h('div', null, h('h3', null, '고친 점'), h('ul', null, ...arr(obj.notes).map((c) => h('li', null, c)))));
+      box.hidden = false;
+      rwListUi(); rwSchedule(); refresh();
+      st.textContent = n ? '고쳐 썼습니다. 오른쪽에서 실제 모습을 확인하고, 왼쪽 “문장별 고치기”에서 다듬으세요.' : 'AI가 고칠 문단을 찾지 못했습니다. 메모에 이번 일정·바뀐 점을 적어 주세요.';
+    } catch (e) {
+      console.error(e); st.className = 'hint err'; st.textContent = e.message || String(e);
+    } finally { btn.disabled = false; }
+  }
+  /* 저장 전 점검 (고쳐 쓰기용) */
+  async function preflightRw(action) {
+    const issues = [], all = RW.segs.list.map((sg) => rwCur(sg.i)), txt = all.join('\n');
+    const need = (txt.match(/\[확인 필요\]/g) || []).length;
+    if (need) issues.push('[확인 필요]가 ' + need + '곳 남아 있습니다. 왼쪽 “문장별 고치기”에서 채워 주세요.');
+    const base = dateScan('').base, yr = base.getFullYear();
+    all.forEach((line) => dateScan(line).out.forEach((x) => {
+      if (x.bad) issues.push('없는 날짜입니다: “' + x.raw + '”');
+      else if (x.wd && WDN[x.dt.getDay()] !== x.wd) issues.push('요일이 틀렸습니다: “' + x.raw + '” → ' + WDN[x.dt.getDay()] + '요일');
+    }));
+    const old = all.filter((t) => (t.match(/(20\d\d)\s*\.\s*\d{1,2}\s*\.\s*\d{1,2}/g) || []).some((x) => parseInt(x, 10) < yr));
+    if (old.length) issues.push('발행 연도보다 앞선 날짜가 남아 있습니다: “' + old[0].trim().slice(0, 40) + '” (작년 날짜인지 확인하세요)');
+    if (!RW.edits.size) issues.push('아직 고친 문단이 없습니다. 지난 문서 그대로 저장됩니다.');
+    mustIssues().forEach((t) => issues.push(t));
+    if (!issues.length) return true;
+    const v = await ask(action + ' 전 점검 — ' + issues.length + '건', [...new Set(issues)], [{ label: '그래도 ' + action, value: true }, { label: '고치러 가기', value: false, primary: true }]);
+    return !!v;
+  }
+
   /* ======== 확인 창 ======== */
   function ask(title, lines, buttons) {
     return new Promise((resolve) => {
@@ -3443,6 +3877,7 @@
     return { out, base };
   }
   async function preflight(action) {
+    if (TPL.on && TPL.rw && RW.segs) return preflightRw(action);
     const issues = [], WDN = '일월화수목금토';
     const txt = sheet.textContent;
     const need = (txt.match(/\[확인 필요\]/g) || []).length;
@@ -3649,12 +4084,7 @@
   ];
   const NAME_RE = /([가-힣]{2,4})\s*(학생|군|양|어머님|아버님|어머니|아버지|보호자|학부모님|학부모)(?=[\s,.)의은는이가을를에께]|$)/g;
   const NAME_STOP = /^(학년|전체|모든|해당|참가|신청|우리|재학|대상|전교|일반|희망|여러|전학|담임|신입|졸업|중학|고등|초등|본교|타교|관련|참여|불참|일부|선발|인솔|특수|다문화|부모|각반|남녀|모두|학급|반별|미제출|제출|미신청|우수|대표|봉사|지원|수상|입상|결석|지각|해당자|대상자)$/;
-  async function aiPreCheck() {
-    if ($('body').value.trim() && (aiSnap !== null ? editSnap() !== aiSnap : bodyEdited)) {
-      const v = await ask('직접 고친 내용이 있습니다', ['AI로 다시 쓰면 세부 내용(인사말·본문·붙임)에서 직접 고친 부분이 새 글로 바뀝니다.'],
-        [{ label: '취소', value: false }, { label: '새로 쓰기', value: true, primary: true }]);
-      if (!v) return false;
-    }
+  async function piiCheck() {
     let memo = $('memo').value;
     const found = [];
     PII.forEach((p) => { const m = memo.match(p.re); if (m) found.push(p.label + ' ' + m.length + '건 (' + m.slice(0, 2).join(', ') + (m.length > 2 ? ' …' : '') + ')'); });
@@ -3672,6 +4102,16 @@
         $('memo').value = memo;
       }
     }
+    return true;
+  }
+  async function aiPreCheck() {
+    if ($('body').value.trim() && (aiSnap !== null ? editSnap() !== aiSnap : bodyEdited)) {
+      const v = await ask('직접 고친 내용이 있습니다', ['AI로 다시 쓰면 세부 내용(인사말·본문·붙임)에서 직접 고친 부분이 새 글로 바뀝니다.'],
+        [{ label: '취소', value: false }, { label: '새로 쓰기', value: true, primary: true }]);
+      if (!v) return false;
+    }
+    if (!(await piiCheck())) return false;
+    const memo = $('memo').value;
     if (!memoImgs.length) {
       const miss = [];
       if (!/\d{1,2}\s*[월/.]\s*\d{1,2}|\d{1,2}\s*일/.test(memo)) miss.push('날짜(일시)');
@@ -3692,6 +4132,7 @@
     const st = $('aiStatus'), btn = $('btnAi');
     const fail = (m) => { st.textContent = m; st.className = 'hint err'; };
     if (!aiReady()) { $('aiSet').open = true; fail('위의 API 설정에서 API 키를 입력해 주세요.'); return; }
+    if (TPL.on && TPL.rw && RW.segs) { await aiRewrite(); return; }
     if (!$('memo').value.trim() && !memoImgs.length) { fail('핵심 문구를 입력하거나 이미지를 넣어 주세요.'); return; }
     if (!(await aiPreCheck())) return;
     const picked = docType();
@@ -3734,7 +4175,7 @@
   (async () => {                       // 지난번에 올린 양식을 다시 불러온다
     try {
       const o = JSON.parse(LS.get('gtm.tpl') || 'null');
-      if (o && o.data) await tplApply(b64ToU8(o.data), o.name, false);
+      if (o && o.data) { await tplApply(b64ToU8(o.data), o.name, false); if (typeof o.rw === 'boolean') { TPL.rw = o.rw; rwModeUi(); } }
     } catch (e) { console.error(e); LS.del('gtm.tpl'); }
   })();
 </script>
