@@ -1929,7 +1929,7 @@ var FC=(function(){
 
   function checkEntry(e,ctx){
     const t=e.text,I=[];
-    const add=(lv,code,title,msg,start,end,fixes)=>{const frag=start!=null?t.slice(start,end):'';I.push({lv,code,title,msg,start,end,frag,fixes:fixes||[],key:code+'|'+frag})};
+    const add=(lv,code,title,msg,start,end,fixes)=>{const frag=start!=null?t.slice(start,end):'';const o={lv,code,title,msg,start,end,frag,fixes:fixes||[],key:code+'|'+frag};I.push(o);return o};
     const isClub=e.area.includes('동아리'),isAuto=/자율|자치/.test(e.area),isCareer=e.area.includes('진로'),isBeh=e.area.includes('행동');
     if(e.kind==='award'||e.kind==='volunteer'||e.kind==='reading'){checkRecords(e,add);return fin(I)}
     if(e.noSubj)add('warn','nosubj','과목명 확인','‘과목명: 내용’ 형식의 과목명을 찾지 못함');
@@ -2281,7 +2281,7 @@ var FC=(function(){
     if(e.kind==='award'){
       const seen=new Map();
       for(const r of e.recs){
-        const at=(lv,c,t,m,fx)=>add(lv,c,t,m,r.start,r.end,fx);
+        const at=(lv,c,t,m,fx)=>{const o=add(lv,c,t,m,r.start,r.end,fx);o.rec=r;return o};
         if(!/학교장$/.test(r.org))at('err','aw-org','교외상 의심',`수여기관이 ‘${r.org||'(없음)'}’임. 교내상만 입력하며 수여기관은 ‘○○중학교장’`);
         if(/교육감|교육장|시장|군수|구청장|도지사|국회|장관|협회|재단|이사장|운영위원장|동문회|학부모회|교외/.test(r.award+r.org))at('err','aw-ext','입력 불가 상',`교외상·운영위원장상·재단이사장상·동문회장상·학부모회장상 등은 입력 불가`);
         const dt=parseOne(r.date);
@@ -2301,7 +2301,7 @@ var FC=(function(){
     if(e.kind==='volunteer'){
       const day=new Map(),sumY={},sumT={v:0};
       for(const r of e.recs){
-        const at=(lv,c,t,m)=>add(lv,c,t,m,r.start,r.end);
+        const at=(lv,c,t,m)=>{const o=add(lv,c,t,m,r.start,r.end);o.rec=r;return o};
         const rg=r.date.replace(/\s/g,'').match(/^(\d{4}\.\d{2}\.\d{2}\.)(?:-(\d{4}\.\d{2}\.\d{2}\.))?$/);
         const d1=rg&&parseOne(rg[1]),d2=rg&&rg[2]?parseOne(rg[2]):null;
         if(!rg||!d1||(rg[2]&&!d2))at('err','vo-date','일자 형식',`‘${r.date}’ → ‘2025.03.04.’ 또는 ‘2025.08.19. - 2025.12.19.’`);
@@ -2322,12 +2322,12 @@ var FC=(function(){
           if(r.cumT!=null&&Math.abs(sumT.v-r.cumT)>0.01){at('err','vo-cumt','전체 누계 불일치',`앞 기록을 더하면 ${sumT.v}시간인데 누계가 ${r.cumT}시간`);sumT.v=r.cumT}
         }
       }
-      for(const [d,h] of day)if(h>8){const r=e.recs.find(x=>x.date.replace(/\s/g,'')===d);add('err','vo-day8','1일 8시간 초과',`${d} 하루 합계 ${h}시간`,r.start,r.end)}
+      for(const [d,h] of day)if(h>8){const r=e.recs.find(x=>x.date.replace(/\s/g,'')===d);add('err','vo-day8','1일 8시간 초과',`${d} 하루 합계 ${h}시간`,r.start,r.end).rec=r}
     }
     if(e.kind==='reading'){
       const seen=new Map();
       for(const r of e.recs){
-        const at=(lv,c,t,m,s,en)=>add(lv,c,t,m,s??r.start,en??r.end);
+        const at=(lv,c,t,m,s,en)=>{const o=add(lv,c,t,m,s??r.start,en??r.end);o.rec=r;return o};
         if(!r.books){at('err','rd-empty','독서활동 비어 있음','도서명(저자)이 없음');continue}
         if(!r.sem)at('warn','rd-sem','학기 없음','학기 단위로 입력');
         if(/[가-힣](함|음|임|다)\.\s*$|읽고|느꼈|감명|인상 깊|생각하게/.test(r.books))at('err','rd-text','감상·서술 기재','독서활동은 ‘도서명(저자)’만 입력. 독서 성향·감상 기재 불가');
@@ -2509,13 +2509,13 @@ var FC=(function(){
     const tbl=F.mode==='file'?F.files.filter(f=>f.kind==='table'):[];
     const pasteN=ents().filter(e=>!isRec(e)).length;
     q('#fc-exports').innerHTML=`<button type="button" class="primary" id="fc-exreport">점검 결과표 받기</button>`+
-      (pasteN?`<button type="button" class="primary" id="fc-expaste">항목별 붙여넣기용 엑셀 (${ents().filter(e=>!isRec(e)&&isEdited(e)).length}건 수정)</button>`:'')+
+      (ents().length?`<button type="button" class="primary" id="fc-expaste">항목별 수정 파일 (담당자 배부용)</button>`:'')+
       tbl.map(f=>`<button type="button" data-ex="${f.id}">${esc(f.area)} ${f.grade}-${f.cls} 업로드용 수정본 (${F.fileEntries.filter(e=>e.fileId===f.id&&isEdited(e)).length}명 수정)</button>`).join('')+
       (tbl.length>1?'<button type="button" id="fc-exall">수정본 모두 받기</button>':'');
     q('#fc-exnote').innerHTML=(F.mode==='app'
       ?'여기서 고친 문구는 각 영역 탭의 결과에 바로 저장됩니다(교사 확인 표시는 다시 해야 합니다).'
       :'<b>업로드용 수정본</b>: 원본과 같은 양식에 특기사항·희망분야만 바뀐 파일이라 나이스에 그대로 다시 올립니다.')
-      +' <b>붙여넣기용 엑셀</b>: 항목마다 시트가 나뉘고 학생별 최종 문구가 한 칸씩 들어 있어, 나이스 입력 화면에 복사해 붙여 넣습니다. 고친 학생만 보려면 ‘수정 여부’ 열로 거르세요. 수상·봉사·독서는 표 형식이라 나이스에서 직접 고칩니다.';
+      +' <b>항목별 수정 파일</b>: 항목마다 시트가 나뉩니다. 서술형(행동특성·자율·동아리·진로·세특·자유학기)은 학생별 최종 문구와 남은 문제가 한 줄씩 들어 있어 나이스에 복사해 붙여 넣고, 수상·봉사·독서는 ‘고칠 칸’ 시트에 기록·틀린 칸·현재 값·고칠 값이 한 줄씩 정리되어 나이스 화면에서 그 칸만 고칩니다. ‘입력 담당(추정)’ 열로 걸러 담당 선생님께 나눠 주세요.';
     q('#fc-exreport').onclick=exportReport;
     const ep=q('#fc-expaste');if(ep)ep.onclick=exportPaste;
     q('#fc-exports').querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>exportUpload(F.files.find(f=>f.id===+b.dataset.ex)));
@@ -2531,19 +2531,69 @@ var FC=(function(){
     for(const k of keys){
       const list=groups.get(k).sort((a,b)=>(n(a.grade)-n(b.grade))||(n(a.cls)-n(b.cls))||(n(a.no)-n(b.no))||str(a.dept).localeCompare(str(b.dept))||a.area.localeCompare(b.area));
       const sub=k==='교과세특'?'과목':k==='자유학기활동'?'영역':k==='동아리활동'?'부서':'구분';
-      const rows=[['반','번호','성명',sub,'학년·학기','최종 문구','수정 여부','남은 오류','남은 확인'].concat(k==='진로활동'?['희망분야']:[])];
+      const who=e=>k==='교과세특'?((e.area.match(/\(([^)]*)\)$/)||[])[1]||'')+' 교과':k==='동아리활동'?'동아리 담당':k==='자유학기활동'?'자유학기 담당':'담임';
+      const rows=[['반','번호','성명',sub,'학년·학기','입력 담당(추정)','최종 문구','수정 여부','남은 오류','남은 확인','남은 문제','처리 확인'].concat(k==='진로활동'?['희망분야']:[])];
       for(const e of list){
         const c=counts([e]),inner=(e.area.match(/\(([^)]*)\)$/)||[])[1]||'';
         const subv=k==='교과세특'||k==='자유학기활동'?inner:k==='동아리활동'?`${e.type?e.type+' · ':''}${e.dept}`:'';
         const term=k==='동아리활동'?'':str(e.dept);
-        rows.push([e.cls,e.no,e.name,subv,term,e.text,isEdited(e)?'수정함':'',c.err||'',c.warn||''].concat(k==='진로활동'?[str(e.hope)]:[]));
+        const left=e.issues.filter(x=>x.lv!=='info'&&!e.ignored.has(x.key)).map(x=>`[${LV[x.lv]}] ${x.title}${x.frag&&x.frag.length<30?` ‘${x.frag}’`:''}`).join('\n');
+        rows.push([e.cls,e.no,e.name,subv,term,who(e),e.text,isEdited(e)?'수정함':'',c.err||'',c.warn||'',left,''].concat(k==='진로활동'?[str(e.hope)]:[]));
       }
-      const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=[4,5,8,16,14,100,8,8,8,16].map(w=>({wch:w}));ws['!autofilter']={ref:ws['!ref']};
+      const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=[4,5,8,16,14,12,90,8,8,8,40,10,16].map(w=>({wch:w}));ws['!autofilter']={ref:ws['!ref']};
       XLSX.utils.book_append_sheet(wb,ws,k.replace(/[:\\/?*\[\]]/g,'').slice(0,31));
     }
-    if(!keys.length){alert('붙여넣을 서술형 항목이 없습니다.');return}
+    // 수상·봉사·독서: 고칠 칸 목록
+    const recs=ents().filter(isRec),orgs={};
+    for(const e of recs)if(e.kind==='award')for(const r of e.recs)if(/학교장$/.test(r.org))orgs[r.org]=(orgs[r.org]||0)+1;
+    const school=Object.entries(orgs).sort((a,b)=>b[1]-a[1])[0];
+    const same=(r,i)=>'앞 기록들의 시간 확인 — 누계는 나이스가 다시 계산';
+    const FX={
+      'aw-org':['수여기관',r=>r.org,()=>school?school[0]:'○○중학교장'],
+      'aw-ext':['수상명',r=>`${r.award} / ${r.org}`,()=>'입력 삭제(교외상·입력 불가 상)'],
+      'aw-date':['수상연월일',r=>r.date,()=>'연.월.일. 형식(예: 2025.06.10.)'],
+      'aw-year':['학년(학기) 또는 수상연월일',r=>`${r.hak}학년 / ${r.date}`,()=>'수상 학년과 수상일의 학년도 맞추기'],
+      'aw-sem':['학년(학기)',r=>`${r.sem}학기`,(r,i)=>{const m=i.msg.match(/(\d)학기로 보임/);return m?m[1]+'학기':'학기 확인'}],
+      'aw-subjtarget':['참가대상(참가인원)',r=>r.target,()=>'수강자'],
+      'aw-target':['참가대상(참가인원)',r=>r.target,()=>'○○(00명) 형식'],
+      'aw-rankp':['등급(위)',r=>r.rank,()=>'(비움)'],
+      'aw-rank':['등급(위)',r=>r.rank,()=>'금상(1위) 형식'],
+      'aw-group':['수상명',r=>r.award,()=>'입력 삭제'],
+      'aw-dup':['수상명',r=>r.award,()=>'중복된 1건 삭제'],
+      'vo-date':['일자 또는 기간',r=>r.date,()=>'2025.03.04. 또는 2025.08.19. - 2025.12.19.'],
+      'vo-rev':['일자 또는 기간',r=>r.date,()=>'시작일·종료일 순서 바로잡기'],
+      'vo-year':['학년 또는 일자',r=>`${r.hak}학년 / ${r.date}`,()=>'학년과 날짜의 학년도 맞추기'],
+      'vo-place':['장소 또는 주관기관명',r=>r.place,r=>`(학교)${r.place} 또는 (개인)${r.place}`],
+      'vo-act':['활동 내용',()=>'(비어 있음)',()=>'활동 내용 입력'],
+      'vo-after':['활동 내용',r=>r.act,()=>'입력 삭제(방과후학교)'],
+      'vo-h0':['시간',r=>r.h??'(없음)',()=>'시간 입력'],
+      'vo-8':['시간',r=>r.h,()=>'8 이하'],
+      'vo-blood':['시간',r=>r.h,()=>'4'],
+      'vo-cumy':['시간(이 줄 또는 앞 기록)',r=>r.h,same],'vo-cumt':['시간(이 줄 또는 앞 기록)',r=>r.h,same],
+      'vo-day8':['시간(같은 날 기록들)',r=>r.date,()=>'그날 합계 8시간 이하로'],
+      'rd-empty':['독서활동 상황',()=>'(비어 있음)',()=>'도서명(저자) 입력 또는 줄 삭제'],
+      'rd-sem':['학기',()=>'(없음)',()=>'학기 입력'],
+      'rd-text':['독서활동 상황',r=>r.books,()=>'도서명(저자)만 남기기'],
+      'rd-fmt':['독서활동 상황',(r,i)=>i.frag,()=>'도서명(저자) 형식'],
+      'rd-issn':['독서활동 상황',(r,i)=>i.frag,()=>'삭제(ISSN 정기간행물)'],
+    };
+    const lab={award:r=>`${r.hak}학년 ${r.sem}학기 · ${r.award} · ${r.date}`,volunteer:r=>`${r.hak}학년 · ${r.date} · ${r.act}`,reading:r=>`${r.hak}학년 ${r.sem}학기 · ${r.subj}`};
+    const owner={award:()=>'수상 담당 부서',volunteer:()=>'담임',reading:r=>r.subj&&r.subj!=='공통'?r.subj+' 교과':'담임'};
+    for(const [kind,name] of [['award','수상 고칠 칸'],['volunteer','봉사 고칠 칸'],['reading','독서 고칠 칸']]){
+      const list=recs.filter(e=>e.kind===kind);if(!list.length)continue;
+      const rows=[['반','번호','성명','기록','입력 담당(추정)','등급','틀린 칸','현재 값','문제','고칠 값(제안)','처리 확인']];
+      for(const e of list.sort((a,b)=>(n(a.cls)-n(b.cls))||(n(a.no)-n(b.no))))for(const x of e.issues){
+        if(x.lv==='info'||e.ignored.has(x.key))continue;
+        const f=FX[x.code]||['',()=>'',()=>''],r=x.rec||{};
+        rows.push([e.cls,e.no,e.name,x.rec?lab[kind](r):'',x.rec?owner[kind](r):'',LV[x.lv],f[0],str(f[1](r,x)),`${x.title}: ${x.msg}`,str(f[2](r,x)),'']);
+      }
+      if(rows.length===1)rows.push(['','','','점검에서 고칠 칸을 찾지 못했습니다.','','','','','','','']);
+      const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=[4,5,8,42,14,6,20,30,50,30,10].map(w=>({wch:w}));ws['!autofilter']={ref:ws['!ref']};
+      XLSX.utils.book_append_sheet(wb,ws,name);keys.push(name);
+    }
+    if(!keys.length){alert('점검할 항목이 없습니다.');return}
     const d=new Date(),ymd=`${d.getFullYear()}${two(d.getMonth()+1)}${two(d.getDate())}`,g=[...new Set(ents().map(e=>`${e.grade}-${e.cls}`))];
-    XLSX.writeFile(wb,`생기부_붙여넣기용_${g.length===1&&g[0]!=='-'?g[0].replace('-','학년_')+'반':(F.mode==='app'?'앱작성':'여러반')}_${ymd}.xlsx`);
+    XLSX.writeFile(wb,`생기부_항목별_수정파일_${g.length===1&&g[0]!=='-'?g[0].replace('-','학년_')+'반':(F.mode==='app'?'앱작성':'여러반')}_${ymd}.xlsx`);
   }
   function exportUpload(f){
     const wb=XLSX.read(f.buf,{type:'array'}),ws=wb.Sheets[f.sheetName];
