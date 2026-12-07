@@ -153,6 +153,10 @@
   .panel > .sticky-actions > button { grid-column: auto !important; width: auto !important; min-height: 40px; padding: 6px 4px; font-size: 13.5px; white-space: nowrap; }
   .rwmode #btnRhwp, .rwmode #btnCopy { display: none; }
   .rw-stage { max-height: none; overflow: visible; }
+  .shotbox { background: #f4f6fa; border-radius: 8px; padding: 8px 10px; }
+  .shotbox .hint { margin: 4px 0 0; }
+  .shotflash { animation: shotflash 1.2s ease-out; }
+  @keyframes shotflash { from { box-shadow: 0 0 0 4px #ffd54a; } to { box-shadow: 0 0 0 0 transparent; } }
   .viewsw { display: flex; gap: 6px; margin: 0 auto 10px; width: fit-content; background: #fff; padding: 4px; border-radius: 10px; border: 1px solid var(--line); }
   .viewsw button { border: 0; background: transparent; padding: 7px 14px; border-radius: 7px; font-weight: 600; cursor: pointer; color: var(--ink); }
   .viewsw button.on { background: var(--accent); color: #fff; }
@@ -468,6 +472,10 @@
         <label class="btnlike" for="memoImgFile">🖼 이미지·캡처 넣기</label>
         <input type="file" id="memoImgFile" accept="image/*" multiple hidden>
         <span class="hint">한글·엑셀의 표를 복사해 붙여넣으면 표로 바꿔 넣습니다. 표가 깨지면 캡처 이미지를 붙여넣거나(Ctrl+V) 끌어다 놓으세요.</span>
+      </div>
+      <div class="shotbox">
+        <label class="check"><input type="checkbox" id="autoShot"> 스크린샷 바로 넣기 — <b>Win+Shift+S</b>로 캡처하고 이 창으로 돌아오면 자동으로 들어갑니다</label>
+        <p class="hint" id="autoShotNote">켜 두지 않아도, 캡처한 뒤 이 화면 아무 곳에서나 <b>Ctrl+V</b>를 누르면 이미지로 들어갑니다.</p>
       </div>
       <div class="thumbs" id="memoImgs"></div>
       <label class="f" for="musts">꼭 지킬 것 (선택 · 한 줄에 하나 · AI가 지키고 저장 전에 점검합니다)
@@ -4411,6 +4419,63 @@
   $('cat').addEventListener('change', () => { aiMeta.cat = ''; });
   smartPaste($('memo'), true);
   smartPaste($('body'), false);
+  /* 캡처 이미지: 화면 어디서든 Ctrl+V → 메모 이미지로 */
+  document.addEventListener('paste', (e) => {
+    if (e.defaultPrevented) return;
+    const cd = e.clipboardData; if (!cd) return;
+    const files = Array.from(cd.files || []).filter((f) => /^image\//.test(f.type));
+    if (!files.length || (cd.getData('text/plain') || '').trim()) return;
+    const t = e.target;
+    if (t && t.closest && t.closest('input[type=text], input:not([type]), #musts, #greeting, #body, #attach, #opts')) return;
+    e.preventDefault();
+    shotIn(files);
+  });
+  async function shotIn(files) {
+    if (typeof showTab === 'function') showTab('write');
+    await addImgs(files);
+    const box = $('memoImgs');
+    box.classList.remove('shotflash'); void box.offsetWidth; box.classList.add('shotflash');
+    box.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
+  /* 스크린샷 바로 넣기: 이 창으로 돌아올 때 클립보드에 새 그림이 있으면 넣는다 (브라우저가 한 번 허용을 묻습니다) */
+  const SHOT = { last: LS.get('gtm.shotLast') || '', busy: false };
+  async function blobKey(b) {
+    try { const d = await crypto.subtle.digest('SHA-256', await b.arrayBuffer()); return Array.from(new Uint8Array(d)).slice(0, 12).map((x) => x.toString(16).padStart(2, '0')).join(''); }
+    catch (e) { return b.size + '_' + b.type; }
+  }
+  async function clipImage() {
+    const items = await navigator.clipboard.read();
+    for (const it of items) { const ty = it.types.find((x) => /^image\//.test(x)); if (ty) return it.getType(ty); }
+    return null;
+  }
+  async function shotCheck(baseline) {
+    if (!$('autoShot').checked || SHOT.busy) return;
+    if (!navigator.clipboard || !navigator.clipboard.read) { shotOff('이 브라우저는 클립보드 자동 읽기를 지원하지 않습니다. 캡처 뒤 Ctrl+V를 눌러 주세요.'); return; }
+    SHOT.busy = true;
+    try {
+      const blob = await clipImage();
+      if (!blob) return;
+      const key = await blobKey(blob);
+      if (key === SHOT.last) return;
+      SHOT.last = key; LS.set('gtm.shotLast', key);
+      if (baseline) return;                   // 켤 때 이미 있던 그림은 넣지 않는다
+      await shotIn([new File([blob], '스크린샷.' + (blob.type.split('/')[1] || 'png'), { type: blob.type })]);
+    } catch (e) {
+      if (e && e.name === 'NotAllowedError' && document.hasFocus()) shotOff('브라우저가 클립보드 읽기를 막았습니다. 주소창 왼쪽 자물쇠 → 사이트 설정에서 “클립보드”를 허용하거나, 캡처 뒤 Ctrl+V를 눌러 주세요.');
+    } finally { SHOT.busy = false; }
+  }
+  function shotOff(msg) { $('autoShot').checked = false; LS.set('gtm.autoShot', '0'); $('autoShotNote').className = 'hint err'; $('autoShotNote').textContent = msg; }
+  $('autoShot').checked = LS.get('gtm.autoShot') === '1';
+  $('autoShot').addEventListener('change', () => {
+    LS.set('gtm.autoShot', $('autoShot').checked ? '1' : '0');
+    $('autoShotNote').className = 'hint';
+    if ($('autoShot').checked) {
+      $('autoShotNote').textContent = '켜졌습니다. 처음 한 번 브라우저가 “클립보드 보기 허용”을 물으면 허용을 누르세요. 이제 Win+Shift+S로 캡처하고 이 창을 누르면 바로 들어갑니다.';
+      shotCheck(true);
+    } else $('autoShotNote').textContent = '꺼졌습니다. 캡처한 뒤 이 화면에서 Ctrl+V를 누르면 이미지로 들어갑니다.';
+  });
+  window.addEventListener('focus', () => setTimeout(() => shotCheck(false), 150));
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(() => shotCheck(false), 150); });
   $('memoImgFile').addEventListener('change', () => { addImgs(Array.from($('memoImgFile').files)); $('memoImgFile').value = ''; });
   $('memo').addEventListener('dragover', (e) => { if (Array.from(e.dataTransfer.items || []).some((i) => i.kind === 'file')) { e.preventDefault(); $('memo').classList.add('dragover'); } });
   $('memo').addEventListener('dragleave', () => $('memo').classList.remove('dragover'));
