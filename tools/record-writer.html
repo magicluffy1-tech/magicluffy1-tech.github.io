@@ -459,6 +459,7 @@ li.err .fc-lv{color:var(--bad)} li.warn .fc-lv{color:var(--warn)} li.info .fc-lv
 
 <section id="pane-speller" class="spell" role="tabpanel" hidden>
   <div class="spell-side">
+    <div id="sp-ext" class="fc-banner" hidden></div>
     <div class="field">
       <label for="sp-sec">영역</label>
       <select id="sp-sec">
@@ -496,6 +497,7 @@ li.err .fc-lv{color:var(--bad)} li.warn .fc-lv{color:var(--warn)} li.info .fc-lv
     <button id="sp-save" type="button">② 이 학생 결과로 저장</button>
     <div id="sp-msg" class="note" role="status"></div>
     <button id="sp-go" type="button" hidden>해당 영역 탭에서 확인</button>
+    <button id="sp-back" type="button" class="primary" hidden>최종 점검으로 돌아가기</button>
     <a class="btnlink" href="https://nara-speller.co.kr/speller/" target="_blank" rel="noopener">검사기를 새 창으로 열기</a>
     <div class="note">오른쪽 화면이 비어 있으면 사이트가 앱 안 표시를 막은 것이니 새 창으로 여세요. 앱이 검사기에 자동으로 붙여 넣거나 결과를 읽어 오는 것은 브라우저 보안상 불가능해서, 붙여 넣기는 직접 합니다.</div>
   </div>
@@ -1797,7 +1799,17 @@ function spPick(){
   spCount();spFinalCount();
   spMsg(spNeedSubj()?'교과세특 탭 위쪽에 과목명을 먼저 입력해 주세요.':'',spNeedSubj());
 }
+var spExt=null,spBack=false,spFromFinal=false;   // 최종 점검에서 보낸 문구(나이스 엑셀 등)와 돌아가기 표시
+function spExtOff(){spExt=null;$('#sp-ext').hidden=true;$('#sp-sec').disabled=false;$('#sp-student').disabled=false}
+function spOpenExt(o){
+  spExt=o;spBack=true;$('#sp-back').hidden=false;
+  $('#sp-ext').hidden=false;$('#sp-ext').textContent='최종 점검에서 보낸 문구: '+o.label+' · 저장하면 최종 점검의 문구가 바뀝니다.';
+  $('#sp-sec').disabled=true;$('#sp-student').disabled=true;
+  $('#sp-student').innerHTML='';var op=document.createElement('option');op.textContent=o.label;$('#sp-student').appendChild(op);
+  $('#sp-text').value=o.text;$('#sp-final').value='';spCount();spFinalCount();spMsg('');
+}
 function spellerShow(){
+  spExtOff();if(!spFromFinal)spBack=false;spFromFinal=false;$('#sp-back').hidden=!spBack;
   if(!spLoaded){$('#sp-frame').src='https://nara-speller.co.kr/speller/';spLoaded=true}
   spSec=lastRoster;$('#sp-sec').value=spSec;
   spId=selMem[scopeKey(spSec)]||spId;
@@ -1844,6 +1856,13 @@ $('#sp-ai').addEventListener('click',async function(){
   b.disabled=false;
 });
 $('#sp-save').addEventListener('click',function(){
+  if(spExt){
+    var fx=$('#sp-final').value.trim();
+    if(!fx){spMsg('② 칸이 비어 있습니다. 검사기에서 고친 문구를 ② 칸에 붙여 넣은 뒤 저장해 주세요.',true);return}
+    spExt.save(fx);spExt.text=fx;$('#sp-text').value=fx;spCount();spFinalCount();
+    spMsg('최종 점검의 '+spExt.label+' 문구에 저장했습니다. ‘최종 점검으로 돌아가기’를 누르면 다시 점검됩니다.');$('#sp-go').hidden=true;
+    var bx=$('#sp-save');bx.textContent='저장됨';setTimeout(function(){bx.textContent='② 이 학생 결과로 저장'},1800);return;
+  }
   var s=students.find(function(x){return x.id===spId});
   if(!s){spMsg('저장할 학생이 없습니다.',true);return}
   if(spNeedSubj()){spMsg('교과세특 탭 위쪽에 과목명을 먼저 입력해 주세요.',true);return}
@@ -1859,6 +1878,7 @@ $('#sp-save').addEventListener('click',function(){
   spMsg((same?'원문과 같은 내용을 저장했습니다. ':'')+spSecName()+' · '+spName(s)+' 결과로 저장했습니다 ('+n+'자 · '+fmt(nb)+'Byte).'+(nb>mx?' 단, 나이스 기준 '+fmt(mx)+'Byte를 '+fmt(nb-mx)+'Byte 넘어 입력할 수 없습니다.':''),nb>mx,true);
   var b=$('#sp-save');b.textContent='저장됨';setTimeout(function(){b.textContent='② 이 학생 결과로 저장'},1800);
 });
+$('#sp-back').addEventListener('click',function(){spExtOff();showSection('final')});
 $('#sp-go').addEventListener('click',function(){var id=spId,sc=spSec;showSection(sc);if(id)select(id)});
 
 /* ---------- 최종 점검 ----------
@@ -2456,7 +2476,7 @@ var FC=(function(){
     es.map(e=>{const iss=e.issues.filter(x=>on[x.lv]),ai=F.ai[e.id];
       return `<div class="fc-area" data-e="${e.id}"><div class="fc-ahead"><b>${esc(e.area)}</b>${e.dept?`<span class="fc-dept">${esc(e.type?e.type+' · ':'')}${esc(e.dept)}</span>`:''}
         ${isEdited(e)?'<span class="fc-edited">● 수정함</span>':''}${!e.editable?`<span class="note">${isRec(e)?'출력물 · 나이스에서 직접 수정':'출력물 · 고친 문구는 붙여넣기용 엑셀로'+(e.area.includes('동아리')||e.area.includes('세특')||e.area.includes('자유학기')?' (담당교사 입력 항목)':'')}</span>`:''}<span style="flex:1"></span>
-        ${e.src==='app'?`<button type="button" class="fc-sm" data-open="${e.id}">영역 탭에서 열기</button><button type="button" class="fc-sm" data-sp="${e.id}">맞춤법 검사 탭</button>`:''}
+        ${e.src==='app'?`<button type="button" class="fc-sm" data-open="${e.id}">영역 탭에서 열기</button>`:''}${e.text.trim()&&!isRec(e)?`<button type="button" class="fc-sm" data-sp="${e.id}">맞춤법 검사기</button>`:''}
         ${e.text.trim()&&!isRec(e)?`<button type="button" class="fc-sm" data-ai="${e.id}">Gemini 맞춤법 교정</button>`:''}
         ${isEdited(e)?`<button type="button" class="fc-sm" data-reset="${e.id}">원래대로</button>`:''}${isRec(e)?'':`<button type="button" class="fc-sm" data-edit="${e.id}">직접 고치기</button>`}</div>
         <div class="fc-preview">${hl(e,on)}</div>
@@ -2477,7 +2497,9 @@ var FC=(function(){
     on2('[data-reset]',b=>{const e=byId(b.dataset.reset);e.text=e.orig;e.hope=e.hopeOrig;changed(e)});
     on2('[data-edit]',b=>{const ta=q('#fc-ta'+b.dataset.edit);ta.classList.toggle('show');if(ta.classList.contains('show')){ta.style.height=Math.max(96,ta.scrollHeight+4)+'px';ta.focus()}});
     on2('[data-open]',b=>{const e=byId(b.dataset.open);if(e.sec==='subject')$('#f-subject').value=e.sub;showSection(e.sec);select(e.sid)});
-    on2('[data-sp]',b=>{const e=byId(b.dataset.sp);if(e.sec==='subject')$('#f-subject').value=e.sub;showSection('speller');spSec=e.sec;$('#sp-sec').value=e.sec;spId=e.sid;spFill()});
+    on2('[data-sp]',b=>{const e=byId(b.dataset.sp);spFromFinal=true;spBack=true;
+      if(e.src==='app'){if(e.sec==='subject')$('#f-subject').value=e.sub;showSection('speller');spSec=e.sec;$('#sp-sec').value=e.sec;spId=e.sid;spFill()}
+      else{showSection('speller');spOpenExt({label:`${e.no!==''?e.no+'번 ':''}${e.name} · ${e.area}${e.dept?' · '+e.dept:''}`,text:e.text,save:t=>{e.text=t}})}});
     on2('[data-ai]',b=>aiSpell(byId(b.dataset.ai)));
     on2('[data-aiok]',b=>{const e=byId(b.dataset.aiok);e.text=F.ai[e.id].text;delete F.ai[e.id];changed(e)});
     on2('[data-aino]',b=>{delete F.ai[+b.dataset.aino];renderDetail()});
