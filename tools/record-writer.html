@@ -211,6 +211,93 @@ button.ghost{border-color:transparent;color:var(--muted)}
 .pltable .contest{color:var(--bad)}
 .plbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .plbar .note{flex:1 1 200px}
+
+/* ---------- 최종 점검 탭 ---------- */
+.fc{flex:1;min-height:0;overflow:auto}
+.fc-wrap{max-width:1240px;margin:0 auto;padding:18px 20px 60px}
+.fc-step{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:14px}
+.fc-step h2{margin:0 0 10px;font-size:15px;display:flex;align-items:center;gap:8px}
+.fc-step h2 .n{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-size:12px}
+.fc-seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-bottom:12px}
+.fc-seg button{border:0;border-radius:0;padding:8px 16px;background:var(--panel);color:var(--muted)}
+.fc-seg button.on{background:var(--accent);color:var(--accent-ink);font-weight:500}
+.fc-areas{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.fc-chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:8px;padding:6px 10px;cursor:pointer}
+.fc-chip.on{border-color:var(--accent);background:var(--accent-soft)}
+#fc-drop{border:2px dashed var(--line);border-radius:10px;padding:22px;text-align:center;color:var(--muted)}
+#fc-drop.over{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.fc-files{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.fc-fchip{display:flex;flex-wrap:wrap;gap:10px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+.fc-tag{font-size:11px;padding:1px 8px;border-radius:20px;background:var(--accent-soft);color:var(--accent)}
+.fc-tag.ro{background:var(--bg);color:var(--muted)}
+.fc-x{padding:0 6px;font-size:16px;line-height:1}
+.fc-term{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:10px}
+.fc-term b{font-size:13px}
+.fc-term input{width:120px!important;text-align:center}
+.fc-term input.bad{border-color:var(--bad)}
+.fc-stdlist{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.fc-std{background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok);border-radius:8px;padding:4px 10px;font-size:13px;font-weight:500}
+.fc-banner{background:color-mix(in srgb,var(--warn) 14%,transparent);color:var(--warn);border-radius:8px;padding:7px 12px;font-size:13px}
+.fc-subh{font-size:13px;font-weight:700;color:var(--muted);margin:4px 0 6px}
+.fc-ranges{display:flex;flex-direction:column;gap:6px}
+.fc-range{display:flex;align-items:center;gap:10px;padding:7px 10px;border:1px solid var(--line);border-radius:8px}
+.fc-range.on{border-color:color-mix(in srgb,var(--ok) 50%,transparent);background:color-mix(in srgb,var(--ok) 8%,transparent)}
+.fc-range.bad{border-color:color-mix(in srgb,var(--bad) 45%,transparent);background:color-mix(in srgb,var(--bad) 6%,transparent)}
+.fc-range code{font-family:inherit;font-weight:700;white-space:nowrap}
+.fc-who{flex:1;color:var(--muted);font-size:12px}
+.fc-st{white-space:nowrap;font-size:12px;font-weight:700}.fc-st.ok{color:var(--ok)}.fc-st.bad{color:var(--bad)}
+.fc-exc{white-space:nowrap;font-size:12px;color:var(--muted);display:flex;align-items:center;gap:3px}
+.fc-addrange{display:flex;gap:6px;margin-top:8px;max-width:520px}
+.fc-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-bottom:12px}
+.fc-toolbar label{font-size:13px;color:var(--muted);display:inline-flex;align-items:center;gap:4px}
+.fc-toolbar select{width:auto}
+.fc-toolbar input[type=search]{width:140px;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 9px}
+.fc-pill{border-radius:20px;padding:2px 10px;font-size:12px;font-weight:700;white-space:nowrap;flex:none}
+.fc-pill.err{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad)}
+.fc-pill.warn{background:color-mix(in srgb,var(--warn) 16%,transparent);color:var(--warn)}
+.fc-pill.info{background:var(--accent-soft);color:var(--accent)}
+.fc-pill.ok{background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}
+.fc-counts{display:flex;gap:6px}
+.fc-work{display:grid;grid-template-columns:230px minmax(0,1fr);gap:14px;align-items:start}
+.fc-list{border:1px solid var(--line);border-radius:10px;max-height:72vh;overflow:auto;position:sticky;top:0}
+.fc-item{display:flex;width:100%;justify-content:space-between;align-items:center;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:8px 12px;background:var(--panel);text-align:left}
+.fc-item:hover{background:var(--sel)}.fc-item.sel{background:var(--sel);box-shadow:inset 3px 0 0 var(--accent)}
+.fc-meta{color:var(--muted);font-size:11px;margin-right:6px}
+.fc-dots{display:flex;gap:3px}
+.fc-dots i{font-style:normal;min-width:20px;height:18px;border-radius:9px;font-size:11px;display:grid;place-items:center;padding:0 5px;font-weight:700}
+.fc-dots i.err{background:var(--bad);color:#fff}.fc-dots i.warn{background:var(--warn);color:#fff}.fc-dots i.done{background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}
+.fc-shead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.fc-shead h3{margin:0;font-size:17px}
+.fc-area{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:12px}
+.fc-ahead{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:8px}
+.fc-dept{font-size:12px;color:var(--muted);background:var(--bg);border-radius:6px;padding:1px 8px}
+.fc-edited{font-size:11px;color:var(--ok);font-weight:700}
+.fc-sm{padding:3px 9px;font-size:12px}
+.fc-preview{white-space:pre-wrap;word-break:keep-all;background:var(--bg);border-radius:8px;padding:10px 12px;line-height:1.8}
+.fc-preview mark{color:inherit;border-radius:3px;padding:0 1px;cursor:pointer}
+.fc-preview mark.err{background:color-mix(in srgb,var(--bad) 22%,transparent);box-shadow:inset 0 -2px 0 var(--bad)}
+.fc-preview mark.warn{background:color-mix(in srgb,var(--warn) 22%,transparent);box-shadow:inset 0 -2px 0 var(--warn)}
+.fc-preview mark.info{background:var(--accent-soft)}
+.fc-ta{display:none;margin-top:6px;min-height:96px}
+.fc-ta.show{display:block}
+.fc-ai{margin-top:8px;padding:8px 10px;border:1px dashed var(--line);border-radius:8px;font-size:13px}
+.fc-ai .err{color:var(--bad)}
+.fc-diff{line-height:1.8;margin-top:4px}
+.fc-diff del{color:var(--bad)}.fc-diff ins{text-decoration:none;font-weight:700;color:var(--ok)}
+.fc-hope{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:13px}
+.fc-hope input{max-width:260px}
+.fc-issues{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.fc-issues li{display:flex;gap:10px;align-items:flex-start;padding:7px 10px;border-radius:8px;font-size:13px}
+.fc-issues li.err{background:color-mix(in srgb,var(--bad) 9%,transparent)}
+.fc-issues li.warn{background:color-mix(in srgb,var(--warn) 11%,transparent)}
+.fc-issues li.info{background:var(--accent-soft)}
+.fc-issues li.ign{opacity:.5}
+.fc-lv{font-weight:700;font-size:12px;white-space:nowrap;padding-top:1px}
+li.err .fc-lv{color:var(--bad)} li.warn .fc-lv{color:var(--warn)} li.info .fc-lv{color:var(--accent)}
+.fc-body{flex:1}.fc-t{font-weight:500}.fc-t span{font-weight:400}
+.fc-acts{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end;max-width:48%}
+.fc-exports{display:flex;flex-wrap:wrap;gap:8px}
+@media (max-width:860px){.fc-work{grid-template-columns:1fr}.fc-list{position:static;max-height:240px}.fc-acts{max-width:none}}
 </style>
 </head>
 <body>
@@ -276,6 +363,7 @@ button.ghost{border-color:transparent;color:var(--muted)}
         <li>네 칸에 직접 관찰한 사실을 적고 ‘AI 초안 생성’을 누릅니다. 자율·진로는 활동 계획표를 불러와 참여 활동을 고를 수 있습니다.</li>
         <li>초안을 관찰 사실과 대조해 직접 고친 뒤 ‘교사 확인 완료로 표시’를 누릅니다. (기재요령: AI 문구를 그대로 입력 금지)</li>
         <li>맞춤법 검사 탭에서 확인하고 ‘결과 내보내기’로 엑셀을 받습니다. 틈틈이 ‘작업 저장 (파일)’로 백업하세요.</li>
+        <li>마지막으로 ‘최종 점검’ 탭에서 기재 금지어·재임기간·날짜·문체를 학생별로 점검합니다. 나이스에서 내려받은 엑셀도 올려 점검하고 고친 파일을 다시 받을 수 있습니다.</li>
       </ol>
     </details>
     <div class="maintop">
@@ -414,6 +502,53 @@ button.ghost{border-color:transparent;color:var(--muted)}
   <div class="spell-frame">
     <iframe id="sp-frame" title="나라 맞춤법 검사기" referrerpolicy="no-referrer" allow="clipboard-write; clipboard-read"></iframe>
   </div>
+</section>
+
+<section id="pane-final" class="fc" role="tabpanel" hidden>
+ <div class="fc-wrap">
+  <div class="fc-step">
+    <h2><span class="n">1</span>점검 대상</h2>
+    <div class="fc-seg"><button type="button" id="fc-mode-app">이 앱에서 작성한 결과</button><button type="button" id="fc-mode-file">나이스에서 받은 엑셀</button></div>
+    <div id="fc-src-app">
+      <div class="fc-areas" id="fc-areas"></div>
+      <p class="note" style="margin:8px 0 0"><span id="fc-planinfo"></span> 다른 탭에서 결과를 고쳤다면 <button type="button" class="fc-sm" id="fc-reload">다시 불러오기</button></p>
+    </div>
+    <div id="fc-src-file" hidden>
+      <p class="note" style="margin:0 0 8px">자율·자치활동, 진로활동 특기사항(나이스 업로드 양식)과 동아리활동 학생부 자료(출력물)를 함께 올릴 수 있습니다. 여러 반 파일도 한꺼번에 됩니다. 파일은 이 브라우저 안에서만 처리됩니다.</p>
+      <div id="fc-drop"><b>엑셀 파일을 여기로 끌어다 놓거나</b> <button type="button" id="fc-pick">파일 선택</button><input type="file" id="fc-file" accept=".xlsx,.xls,.csv" multiple hidden></div>
+      <div class="fc-files" id="fc-files"></div>
+    </div>
+  </div>
+  <div class="fc-step">
+    <h2><span class="n">2</span>임원 재임기간</h2>
+    <p class="note" style="margin:0 0 10px">학교 학사일정의 학기 시작일·종료일을 넣으면 1학기·2학기·연간 재임기간을 만들어 본문 속 기간과 맞춰 봅니다. 입력한 날짜는 이 브라우저에 저장됩니다.</p>
+    <div class="fc-term"><b>1학기</b><input type="text" id="fc-s1" placeholder="2026.03.01."><span>~</span><input type="text" id="fc-e1" placeholder="2026.08.19.">
+      <b style="margin-left:12px">2학기</b><input type="text" id="fc-s2" placeholder="2026.08.20."><span>~</span><input type="text" id="fc-e2" placeholder="2027.02.28.">
+      <button type="button" class="primary" id="fc-apply">적용</button></div>
+    <div class="fc-stdlist" id="fc-std"></div>
+    <div class="fc-subh">본문에서 찾은 재임기간</div>
+    <div class="fc-ranges" id="fc-ranges"></div>
+    <div class="fc-addrange"><input type="text" id="fc-newrange" placeholder="예외 기간 직접 추가 예) 2026.05.01.-2026.08.19."><button type="button" id="fc-addrange" style="flex:none">추가</button></div>
+  </div>
+  <div class="fc-step">
+    <h2><span class="n">3</span>학생별 점검</h2>
+    <div class="fc-toolbar">
+      <div class="fc-counts" id="fc-counts"></div>
+      <label>영역 <select id="fc-area"><option value="">전체</option></select></label>
+      <label><input type="checkbox" id="fc-err" checked>오류</label>
+      <label><input type="checkbox" id="fc-warn" checked>확인</label>
+      <label><input type="checkbox" id="fc-info">참고</label>
+      <label><input type="checkbox" id="fc-only" checked>문제 있는 학생만</label>
+      <input type="search" id="fc-name" placeholder="이름 검색">
+    </div>
+    <div class="fc-work"><div class="fc-list" id="fc-list"></div><div id="fc-detail"></div></div>
+  </div>
+  <div class="fc-step">
+    <h2><span class="n">4</span>결과 내려받기</h2>
+    <div class="fc-exports" id="fc-exports"></div>
+    <p class="note" id="fc-exnote" style="margin:8px 0 0"></p>
+  </div>
+ </div>
 </section>
 
 <dialog id="pldlg" aria-labelledby="pltitle">
@@ -1725,13 +1860,492 @@ $('#sp-save').addEventListener('click',function(){
 });
 $('#sp-go').addEventListener('click',function(){var id=spId,sc=spSec;showSection(sc);if(id)select(id)});
 
+/* ---------- 최종 점검 ----------
+   앱에서 쓴 결과(행동특성·자율·진로·교과세특) 또는 나이스에서 받은 엑셀을 2026 기재요령 기준으로 학생별 점검한다.
+   앱 결과를 고치면 해당 영역 탭의 결과에 바로 저장되고, 나이스 업로드 양식은 고친 내용을 반영한 파일로 다시 받는다. */
+var FC=(function(){
+  const F={mode:'app',files:[],fileEntries:[],appEntries:[],areasOn:null,exceptions:new Set(),custom:new Set(),periods:new Set(),std:{},term:{},found:new Map(),sel:null,nextId:1,ai:{}};
+  const TERM_KEY='saenggibu-final-term-v1', MODE_KEY='saenggibu-final-mode-v1';
+  const LV={err:'오류',warn:'확인',info:'참고'}, ORD={err:0,warn:1,info:2};
+  const str=v=>v==null?'':String(v);
+  const num=v=>{const n=parseInt(str(v).trim(),10);return isNaN(n)?'':n};
+  const fd=(y,m,d)=>`${y}.${String(m).padStart(2,'0')}.${String(d).padStart(2,'0')}.`;
+  const validD=(y,m,d)=>{const t=new Date(y,m-1,d);return t.getFullYear()==y&&t.getMonth()==m-1&&t.getDate()==d};
+  const jong=ch=>{const c=ch.charCodeAt(0)-0xAC00;return (c>=0&&c<11172)?c%28:-1};
+  const stuKey=e=>`${e.grade}-${e.cls}-${e.no}-${e.name}`;
+  const areaShort=a=>a.replace(' 및 종합의견','').replace(/활동$/,'');
+  const ents=()=>F.mode==='app'?F.appEntries.filter(e=>F.areasOn&&F.areasOn[e.area]):F.fileEntries;
+  const isEdited=e=>e.text!==e.orig||str(e.hope)!==str(e.hopeOrig);
+  const q=s=>document.querySelector('#pane-final '+s);
+
+  /* ---- 텍스트 도우미 ---- */
+  const DATE_RE=/\d{4}\.\s?\d{1,2}\.\s?\d{1,2}\.?/g;
+  const mask=t=>t.replace(DATE_RE,m=>m.replace(/\./g,'§')).replace(/(\d)\.(\d)/g,'$1§$2');
+  function sentences(t){
+    const m=mask(t),out=[];let s=0;
+    for(let i=0;i<m.length;i++){
+      if(m[i]==='.'&&(i===m.length-1||/\s/.test(m[i+1]))){out.push({start:s,end:i+1,text:t.slice(s,i+1)});s=i+1;while(s<m.length&&/\s/.test(m[s]))s++;i=s-1}
+    }
+    if(s<t.length&&t.slice(s).trim())out.push({start:s,end:t.length,text:t.slice(s)});
+    return out;
+  }
+  function wordStart(t,i){while(i>0&&!/\s/.test(t[i-1]))i--;return i}
+  function extractEvents(t){
+    const out=[],re=/(?:^|\.\s+|\)\s+)([^.]{2,60}?)\((\d{4}\.\d{2}\.\d{2}\.)\)/g;let m;
+    while((m=re.exec(t))){const ds=m.index+m[0].length-1-m[2].length;out.push({name:m[1].replace(/\s+/g,' ').trim(),date:m[2],ds,de:ds+m[2].length});re.lastIndex=m.index+m[0].length-1}
+    return out;
+  }
+
+  /* ---- 규칙 ---- */
+  const ROLE_RE=/(회장|부회장|반장|부반장|차장|부장|국장|위원장|부위원장|대의원|임원|총무|서기|기장|팀장|조장|모둠장)$/;
+  const RANGE_RE=/\((\d{4})\.\s?(\d{1,2})\.\s?(\d{1,2})\.?\s*[-~∼–]\s*(\d{4})\.\s?(\d{1,2})\.\s?(\d{1,2})\.?\)/g;
+  const EN_OK=new Set('AI SNS CEO PD VR AR XR MR IT ICT SW HW UCC DNA RNA CCTV PPT PC CPU GPS LED UN UNESCO UNICEF ESG STEAM NGO TV CD DVD USB IOT SF MBTI QR OX MC UX UI GMO PET OTT'.split(' '));
+  const RULES=[
+    {re:/대회/g,lv:'err',t:'‘대회’ 명칭 사용',m:'‘대회’라는 용어는 수상경력 외 항목에 쓸 수 없음'},
+    {re:/수상(하|함|했|한|을|자|작|실적|경력)|입상|표창|상장|감사장|공로상|최우수상|우수상|장려상|금상|은상|상을 받|상을 수상/g,lv:'err',t:'수상 관련 내용',m:'수상 사실은 수상경력 외 어떤 항목에도 기재 불가'},
+    {re:/TOEIC|TOEFL|TEPS|HSK|JLPT|JPT|DELF|DALF|토익|토플|텝스|한자\s?능력|한자\s?급수/gi,lv:'err',t:'공인어학시험·한자급수',m:'공인어학시험 성적·참여 사실 기재 불가'},
+    {re:/자격증|자격\s?취득|인증\s?시험|급\s?취득|급\s?합격/g,lv:'err',t:'자격증·인증시험',m:'자격증 명칭·취득 사실, 인증시험 참여·성적 기재 불가'},
+    {re:/소논문|논문|학회|학술지|연구\s?보고서/g,lv:'err',t:'논문·소논문',m:'논문 등재·발표, 소논문(연구보고서) 작성 사실 기재 불가'},
+    {re:/출간|출판|저서/g,lv:'warn',t:'도서 출간 여부',m:'도서 출간 사실은 기재 불가. 진로 관심 등 다른 뜻인지 확인'},
+    {re:/특허|실용신안|출원|상표\s?등록|디자인\s?등록/g,lv:'err',t:'지식재산권',m:'특허·실용신안 등 출원·등록 사실 기재 불가'},
+    {re:/해외|어학\s?연수|국외|유학/g,lv:'warn',t:'해외 활동 여부',m:'어학연수·해외봉사 등 해외 활동은 기재 불가. 단순 주제 언급인지 확인'},
+    {re:/아버지|어머니|부모님|부모의|학부모|아빠|엄마|삼촌|이모|고모|친척/g,lv:'warn',t:'부모·친인척 언급',m:'부모·친인척의 직업·직장·직위 등 사회경제적 지위 암시 여부 확인'},
+    {re:/장학/g,lv:'err',t:'장학금',m:'장학생·장학금 관련 내용 기재 불가'},
+    {re:/방과\s?후/g,lv:'err',t:'방과후학교',m:'방과후학교 활동은 어떤 항목에도 기재 불가'},
+    {re:/K-?MOOC|MOOC|KOCW/gi,lv:'err',t:'MOOC·KOCW',m:'K-MOOC·MOOC·KOCW 수강 내용 기재 불가'},
+    {re:/교외|공모전|올림피아드/g,lv:'warn',t:'교외 활동·공모전',m:'교외 대회·공모전 참여 사실은 기재 불가. 학교장 승인 교외 체험인지 확인'},
+    {re:/[가-힣A-Za-z]+대학교|카이스트|KAIST|포스텍|POSTECH|서울대|연세대|고려대|[가-힣]{2,}대\s?(병원|부설)/g,lv:'err',t:'대학명',m:'구체적인 대학명 기재 불가'},
+    {re:/학원|과외|\(주\)|㈜|주식회사|강사/g,lv:'warn',t:'기관명·상호·강사명',m:'사설 기관명·상호명·강사명 기재 불가(교육관련기관 제외). 해당 여부 확인'},
+  ];
+  const NOUN_FIX=[['만듬','만듦'],['만들음','만듦'],['이끌음','이끎'],['이끔','이끎'],['힘듬','힘듦'],['베품','베풂']];
+  function simil(p,k){const [a,b]=p.split('-'),[c,d]=k.split('-');return (a===c?2:0)+(b===d?2:0)+(S2(p)?1:0)}
+  function S2(p){return !!F.std[p]}
+
+  function checkEntry(e,ctx){
+    const t=e.text,I=[];
+    const add=(lv,code,title,msg,start,end,fixes)=>{const frag=start!=null?t.slice(start,end):'';I.push({lv,code,title,msg,start,end,frag,fixes:fixes||[],key:code+'|'+frag})};
+    const isClub=e.area.includes('동아리'),isAuto=/자율|자치/.test(e.area),isCareer=e.area.includes('진로'),isBeh=e.area.includes('행동');
+
+    if(!t.trim()){
+      if(isClub){
+        if(e.type==='동아리활동')add('err','empty','특기사항 미입력','정규 동아리활동 특기사항이 비어 있음');
+        else if(e.type.includes('스포츠')&&!e.type.includes('방과후'))add('warn','empty','특기사항 미입력','정규 교육과정 내 학교스포츠클럽이면 특기사항 입력 필요(정규 외 클럽이면 정상)');
+      }else add(isBeh||e.src!=='app'?'err':'warn','empty',e.src==='app'?'결과 미작성':'특기사항 미입력',e.src==='app'?'이 영역의 결과가 아직 비어 있음':'특기사항이 비어 있음');
+    }
+    if(isClub){
+      if(e.type.includes('청소년단체')&&t.trim())add('err','club-youth','청소년단체 특기사항','청소년단체는 단체명만 입력하고 특기사항은 입력 불가',0,t.length);
+      if(e.type.includes('방과후')&&t.trim())add('err','club-after','정규 외 스포츠클럽 특기사항','교육과정 외 학교스포츠클럽은 클럽명만 입력, 특기사항 불가',0,t.length);
+      if(e.type==='자율동아리'){
+        const n=ctx.autoClub[stuKey(e)]||0;
+        if(n>1)add('err','club-auto-n','자율동아리 2개 이상',`이 학생에게 자율동아리가 ${n}개 입력됨. 학년당 1개만 입력 가능`);
+        if(t.trim().length>30)add('warn','club-auto-len','자율동아리 소개 30자 초과','자율동아리는 30자 이내 소개만 입력',0,t.length);
+      }
+      if(e.joined)add('info','joined','출력물에서 나뉜 문장 이어 붙임','쪽 넘김으로 두 줄에 나뉘어 있던 문장을 하나로 합쳐 점검함');
+    }
+    if(!t.trim())return fin(I);
+
+    for(const r of RULES){r.re.lastIndex=0;let m;while((m=r.re.exec(t)))add(r.lv,'ban-'+r.t,r.t,r.m,m.index,m.index+m[0].length)}
+    for(const [w,r] of NOUN_FIX){let i=-1;while((i=t.indexOf(w,i+1))>=0)add('err','noun-'+w,'명사형 표기 오류',`‘${w}’ → ‘${r}’`,i,i+w.length,[{label:`‘${r}’로 고치기`,apply:x=>x.split(w).join(r)}])}
+
+    const mk=mask(t);
+    for(let i=0;i<mk.length;i++){
+      if(mk[i]!=='.')continue;
+      let j=i-1;while(j>=0&&/[\s'"’”)\]]/.test(mk[j]))j--;
+      if(j<0)continue;const jg=jong(t[j]);
+      if(jg>=0&&jg!==16&&jg!==10)add('warn','end','명사형 종결 아님','문장은 ‘~함.’, ‘~임.’ 같은 명사형 어미로 끝내야 함',wordStart(t,j),i+1);
+    }
+    if(!/\.\s*$/.test(mk)){const s=t.trimEnd();add('warn','noperiod','마지막 마침표 없음','문장 끝에 마침표가 없음',Math.max(0,s.length-6),s.length,[{label:'마침표 붙이기',apply:x=>x.trimEnd()+'.'}])}
+    {const re=/ {2,}/g;let m;while((m=re.exec(t)))add('warn','space2','이중 공백','공백이 두 칸 이상',m.index,m.index+m[0].length,[{label:'한 칸으로',apply:x=>x.replace(/ {2,}/g,' ')}])}
+    if(/^\s|\s$/.test(t.replace(/\n/g,'x')))add('info','trim','앞뒤 공백','문장 앞이나 끝에 공백이 있음',null,null,[{label:'정리',apply:x=>x.trim()}]);
+    {const re=/\s+\.|\.{2,}/g;let m;while((m=re.exec(t)))add('warn','dot','마침표 표기','마침표 앞 공백 또는 마침표 중복',m.index,m.index+m[0].length,[{label:'고치기',apply:x=>x.replace(/\s+\./g,'.').replace(/\.{2,}/g,'.')}])}
+    {const re=/[•▶►▷◆◇■□●○★☆※→←↑↓⇒♡♥♠♣◎①-⑳!?~…]|[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu;let m;while((m=re.exec(t)))add('warn','sym','특수문자','특수문자 사용 지양',m.index,m.index+m[0].length)}
+    {const re=/(^|\n)\s*(\d{1,2}[.)]|[가-하][.)]|\(\d{1,2}\)|-)\s/g;let m;while((m=re.exec(t)))add('warn','numbering','문단 번호·불릿','문단 번호나 불릿 사용 지양',m.index+m[1].length,m.index+m[0].length)}
+    {const re=/[A-Za-z]+/g;let m;while((m=re.exec(t))){const w=m[0];if(EN_OK.has(w.toUpperCase()))continue;if(w.length===1&&/\d/.test(t[m.index-1]||''))continue;add('warn','en-'+w,'영문 사용','한글 사용 원칙. 외국인 성명·일반화된 명사·고유명사인지 확인',m.index,m.index+w.length)}}
+
+    const op=(t.match(/\(/g)||[]).length,cl=(t.match(/\)/g)||[]).length;
+    if(op!==cl)add('err','paren','괄호 짝 불일치',`여는 괄호 ${op}개, 닫는 괄호 ${cl}개`);
+    {const re=/\(\(|\)\)|\(\s*\)/g;let m;while((m=re.exec(t)))add('err','paren2','괄호 중복·빈 괄호','괄호가 두 번 겹치거나 비어 있음',m.index,m.index+m[0].length,[{label:'고치기',apply:x=>x.replace(/\(\(/g,'(').replace(/\)\)/g,')').replace(/\(\s*\)/g,'')}])}
+
+    const yr=+e.year||ctx.year,sy=new Date(yr,2,1),ey=new Date(yr+1,2,0);
+    {const re=/(\d{4})\s*[.\-\/]\s*(\d{1,2})\s*[.\-\/]\s*(\d{1,2})(\.?)/g;let m;
+      while((m=re.exec(t))){
+        const [all,y,mo,d]=m,s=m.index,en=s+all.length;
+        if(!validD(+y,+mo,+d)){add('err','date-bad','잘못된 날짜',`${all}은(는) 존재하지 않는 날짜`,s,en);continue}
+        const std=fd(y,mo,d);
+        if(all!==std)add('warn','date-fmt','날짜 형식',`‘${std}’ 형식으로 통일(연.월.일. 두 자리)`,s,en,[{label:`${std}로`,apply:x=>x.slice(0,s)+std+x.slice(en)}]);
+        const dt=new Date(+y,+mo-1,+d);if(yr&&(dt<sy||dt>ey))add('warn','date-year','학년도 밖 날짜',`${yr}학년도(${yr}.03.01.~${yr+1}.02.말) 범위를 벗어남`,s,en);
+      }}
+    {const re=/\d{4}\.\d{2}\.\d{2}\.?\s*~\s*\d{4}/g;let m;while((m=re.exec(t)))add('warn','tilde','기간 표기','기간은 ‘-’로 연결(예: 2026.03.01.-2026.08.19.)',m.index,m.index+m[0].length,[{label:'‘-’로',apply:x=>x.replace(/(\d{4}\.\d{2}\.\d{2}\.?)\s*~\s*(\d{4})/g,'$1-$2')}])}
+
+    {RANGE_RE.lastIndex=0;let m;
+      while((m=RANGE_RE.exec(t))){
+        const before=t.slice(Math.max(0,m.index-20),m.index).trim();if(!ROLE_RE.test(before))continue;
+        const a=new Date(+m[1],+m[2]-1,+m[3]),b=new Date(+m[4],+m[5]-1,+m[6]);
+        const key=`${fd(m[1],m[2],m[3])}-${fd(m[4],m[5],m[6])}`,s=m.index,en=s+m[0].length;
+        if(a>b)add('err','range-rev','재임기간 순서 오류','시작일이 종료일보다 늦음',s,en);
+        if(F.periods.size&&!F.periods.has(key)){
+          const opts=[...F.periods].sort((p,k)=>simil(k,key)-simil(p,key)).slice(0,3);
+          add('err','range-off','재임기간 불일치',`학사일정(또는 인정한 예외)과 다른 기간: ${key}`,s,en,opts.map(p=>({label:`${F.std[p]?F.std[p]+' ':''}(${p})로`,apply:x=>x.slice(0,s)+`(${p})`+x.slice(en)})));
+        }
+        if(isAuto&&!/(전교|학년|학급|학생자치회|자치회)/.test(t.slice(Math.max(0,s-35),s)))add('warn','role-scope','임원 구분 표기','자치활동 임원은 ‘전교·학년·학급’ 구분을 함께 적어야 함',Math.max(0,s-12),s);
+      }}
+    if(isAuto){const re=/(학생회장|부회장|회장|부반장|반장|차장|부장|대의원)(?!\s*(선거|후보|공약|단|님|선출))/g;let m;
+      while((m=re.exec(t))){const after=t.slice(m.index+m[0].length).trimStart();if(after.startsWith('('))continue;if(/^(으로서|로서|으로|로)/.test(after)||!after)add('warn','role-norange','재임기간 누락','임원은 재임기간을 ( ) 안에 함께 적어야 함',m.index,m.index+m[0].length)}}
+
+    for(const nm of ctx.classNames[`${e.grade}-${e.cls}`]||[]){
+      if(nm===e.name||nm.length<2)continue;let i=-1;
+      while((i=t.indexOf(nm,i+1))>=0){if(nm.length<=2&&/[가-힣]/.test(t[i-1]||''))continue;add(nm.length>=3?'err':'warn','name-'+nm,'다른 학생 이름',`같은 명단의 ‘${nm}’ 이름이 들어 있음(복사 실수 확인)`,i,i+nm.length)}
+    }
+    if(e.name&&e.name.length>=2){const i=t.indexOf(e.name);if(i>=0)add('warn','selfname','학생 이름 포함','특기사항에 학생 본인 이름을 쓰지 않음',i,i+e.name.length)}
+
+    for(const ev of extractEvents(t)){
+      const pl=ctx.plan[ev.name.replace(/\s/g,'')];
+      if(pl&&!pl.includes(ev.date)){add('err','plan-date','활동 계획표 날짜와 다름',`활동 계획표의 ‘${ev.name}’ 날짜는 ${pl.join(', ')}`,ev.ds,ev.de,pl.slice(0,2).map(d=>({label:`${d}로`,apply:x=>x.slice(0,ev.ds)+d+x.slice(ev.de)})));continue}
+      const g=ctx.events[`${e.grade}|${e.area}|${ev.name}`];if(!g)continue;
+      const [top,topN]=Object.entries(g).sort((a,b)=>b[1]-a[1])[0];
+      if(ev.date!==top&&topN>=2&&topN>(g[ev.date]||0))add('warn','ev-date','같은 행사 날짜 다름',`‘${ev.name}’을(를) 다른 학생 ${topN}명은 ${top}로 적음`,ev.ds,ev.de,[{label:`${top}로`,apply:x=>x.slice(0,ev.ds)+top+x.slice(ev.de)}]);
+    }
+
+    const seen=new Set();
+    for(const s of sentences(t)){
+      const k=s.text.replace(/\s/g,'');if(k.length<20)continue;
+      if(seen.has(k))add('warn','dup-self','같은 문장 반복','이 글 안에서 같은 문장이 두 번 나옴',s.start,s.end);
+      seen.add(k);
+      const others=(ctx.sent[k]||[]).filter(o=>o.id!==e.id);
+      const sameStu=others.filter(o=>o.sk===stuKey(e)&&o.area!==e.area);
+      if(sameStu.length)add('warn','dup-area','다른 영역과 중복',`같은 문장이 이 학생의 ${[...new Set(sameStu.map(o=>areaShort(o.area)))].join(', ')}에도 있음`,s.start,s.end);
+      const os=[...new Set(others.filter(o=>o.sk!==stuKey(e)&&o.area===e.area).map(o=>o.name))];
+      if(os.length)add('info','dup-other','다른 학생과 같은 문장',`${os.slice(0,3).join(', ')}${os.length>3?` 외 ${os.length-3}명`:''}과(와) 완전히 같은 문장`,s.start,s.end);
+    }
+
+    if(isCareer&&e.hope!=null&&!str(e.hope).trim())
+      add('warn','hope','희망분야 비어 있음','희망분야가 없으면 ‘진로탐색 중임.’ 또는 ‘현재 진로희망 없음.’ 입력',null,null,[{label:'‘진로탐색 중임.’',hope:'진로탐색 중임.'},{label:'‘현재 진로희망 없음.’',hope:'현재 진로희망 없음.'}]);
+    return fin(I);
+  }
+  function fin(I){const u=new Map();for(const x of I){const k=x.key+'@'+x.start;if(!u.has(k))u.set(k,x)}return [...u.values()].sort((a,b)=>ORD[a.lv]-ORD[b.lv]||(a.start??-1)-(b.start??-1))}
+
+  function buildCtx(list){
+    const ctx={classNames:{},autoClub:{},events:{},sent:{},plan:{},year:planYear()};
+    for(const it of plan.items||[]){if(isContest(it))continue;const d=itemDate(it);if(!/^\d{4}\.\d{2}\.\d{2}\.$/.test(d))continue;const k=String(it.name||'').replace(/\s/g,'');if(!k)continue;(ctx.plan[k]??=[]);if(!ctx.plan[k].includes(d))ctx.plan[k].push(d)}
+    for(const e of list){
+      (ctx.classNames[`${e.grade}-${e.cls}`]??=new Set()).add(e.name);
+      if(e.type==='자율동아리')ctx.autoClub[stuKey(e)]=(ctx.autoClub[stuKey(e)]||0)+1;
+      if(+e.year)ctx.year=+e.year;
+      for(const ev of extractEvents(e.text)){const g=(ctx.events[`${e.grade}|${e.area}|${ev.name}`]??={});g[ev.date]=(g[ev.date]||0)+1}
+      for(const s of sentences(e.text)){const k=s.text.replace(/\s/g,'');if(k.length<20)continue;(ctx.sent[k]??=[]).push({id:e.id,sk:stuKey(e),area:e.area,name:e.name})}
+    }
+    return ctx;
+  }
+  function recheck(){const list=ents(),ctx=buildCtx(list);for(const e of list)e.issues=checkEntry(e,ctx)}
+
+  /* ---- 앱 결과 불러오기 ---- */
+  function buildApp(){
+    const old=new Map(F.appEntries.map(e=>[e.ref,e]));
+    const g3=$('#grade').value==='3',list=[];
+    const mk=(s,sec,sub,area)=>{
+      const ref=s.id+'|'+sec+'|'+(sub||''),t=str(rec(s,sec,sub==null?undefined:sub).result),o=old.get(ref);
+      return {id:o?o.id:F.nextId++,ref,src:'app',sid:s.id,sec,sub,area,type:'',dept:'',year:'',grade:'',cls:num(s.cls),no:num(s.no),name:str(s.name).trim()||'(이름 없음)',
+        text:t,orig:o?o.orig:t,hope:null,hopeOrig:null,editable:true,ignored:o?o.ignored:new Set(),issues:[]};
+    };
+    [['behavior','행동특성 및 종합의견'],['autonomy',g3?'자율활동':'자율·자치활동'],['career','진로활동']].forEach(([sec,a])=>scopeFor(sec).forEach(s=>list.push(mk(s,sec,null,a))));
+    students.filter(x=>x.sub).forEach(s=>list.push(mk(s,'subject',s.sub,'교과세특('+s.sub+')')));
+    F.appEntries=list;
+    const areas=[...new Set(list.map(e=>e.area))];
+    if(!F.areasOn)F.areasOn={};
+    for(const a of areas)if(!(a in F.areasOn))F.areasOn[a]=list.some(e=>e.area===a&&e.text.trim());
+  }
+  function commit(e){
+    if(e.src!=='app')return;
+    const s=students.find(x=>x.id===e.sid);if(!s)return;
+    const r=recW(s,e.sec,e.sub==null?undefined:e.sub);
+    if(str(r.result)!==e.text){r.result=e.text;r.checked=false;save()}
+  }
+
+  /* ---- 나이스 엑셀 읽기 ---- */
+  async function handleFiles(list){
+    if(typeof XLSX==='undefined'){alert('엑셀 라이브러리를 불러오지 못했습니다. 인터넷 연결 후 새로고침해 주세요.');return}
+    for(const f of list){
+      try{
+        const buf=await f.arrayBuffer(),wb=XLSX.read(buf,{type:'array'}),p=parseWorkbook(wb,f.name);
+        if(!p){alert(`‘${f.name}’에서 성명·특기사항 열을 찾지 못했습니다. 나이스에서 받은 원본 파일인지 확인해 주세요.`);continue}
+        const file={id:F.nextId++,name:f.name,buf,...p.meta};
+        p.entries.forEach(e=>{e.id=F.nextId++;e.src='file';e.fileId=file.id;e.orig=e.text;e.hopeOrig=e.hope;e.ignored=new Set();e.issues=[]});
+        file.count=new Set(p.entries.map(e=>e.no+e.name)).size;
+        F.files.push(file);F.fileEntries.push(...p.entries);
+      }catch(err){console.error(err);alert(`‘${f.name}’을 읽지 못했습니다: ${err.message}`)}
+    }
+    refreshAll();
+  }
+  function parseWorkbook(wb,fname){
+    const sheetName=wb.SheetNames[0],rows=XLSX.utils.sheet_to_json(wb.Sheets[sheetName],{header:1,defval:'',raw:true,blankrows:true});
+    const textRe=/특기사항|종합의견|세부능력/;let h=-1;
+    for(let i=0;i<Math.min(rows.length,40);i++){const r=rows[i].map(c=>str(c).trim());if(r.includes('성명')&&r.some(c=>textRe.test(c))){h=i;break}}
+    if(h<0)return null;
+    const head=rows[h].map(c=>str(c).trim()),ci=n=>head.findIndex(c=>c===n),cr=re=>head.findIndex(c=>re.test(c));
+    if(head.includes('부서구분')){
+      let year='',grade='',cls='';
+      for(let i=0;i<h;i++)for(const c of rows[i]){const m=str(c).match(/(\d{4})학년도\s*(\d)학년\s*(\d+)반/);if(m){year=m[1];grade=+m[2];cls=+m[3]}}
+      const c={no:ci('번호'),name:ci('성명'),type:ci('부서구분'),dept:ci('부서명'),text:cr(textRe)},out=[];let cur=null,curType='',last=null;
+      for(let i=h+1;i<rows.length;i++){
+        const r=rows[i],nm=str(r[c.name]).trim(),no=num(r[c.no]),type=str(r[c.type]).trim(),dept=str(r[c.dept]).trim(),text=str(r[c.text]);
+        if(!nm&&!type&&!dept&&!text.trim())continue;
+        if(nm&&(!cur||cur.name!==nm||cur.no!==no)){cur={no,name:nm};curType=''}
+        if(!cur)continue;if(type)curType=type;
+        if(!dept&&text&&last&&last.name===cur.name){last.text+=text;last.joined=true;continue}
+        last={area:'동아리활동',type:curType||type,dept,year,grade,cls,no:cur.no,name:cur.name,text,hope:null,editable:false,joined:false};out.push(last);
+      }
+      return {meta:{kind:'club',area:'동아리활동',year,grade,cls,sheetName},entries:out};
+    }
+    const c={area:ci('영역 구분'),year:ci('학년도'),grade:ci('학년'),cls:ci('반'),no:ci('번호'),name:ci('성명'),text:cr(textRe),hope:ci('희망분야')};
+    const first=rows.slice(h+1).find(r=>str(r[c.name]).trim());
+    let area=c.area>=0&&first?str(first[c.area]).replace(/_?특기사항$/,'').trim():'';
+    if(!area)area=/자율|자치/.test(fname)?'자율·자치활동':/진로/.test(fname)?'진로활동':/행동|종합/.test(fname)?'행동특성 및 종합의견':head[c.text];
+    const out=[];
+    for(let i=h+1;i<rows.length;i++){
+      const r=rows[i],nm=str(r[c.name]).trim();if(!nm)continue;
+      out.push({area,type:'',dept:'',year:c.year>=0?str(r[c.year]).trim():'',grade:c.grade>=0?num(r[c.grade]):'',cls:c.cls>=0?num(r[c.cls]):'',no:num(r[c.no]),name:nm,
+        text:str(r[c.text]),hope:c.hope>=0?str(r[c.hope]):null,row:i,textCol:c.text,hopeCol:c.hope,editable:true});
+    }
+    const f0=out[0]||{};
+    return {meta:{kind:'table',area,year:f0.year,grade:f0.grade,cls:f0.cls,sheetName},entries:out};
+  }
+
+  /* ---- 재임기간 ---- */
+  function parseD(v){const t=str(v).trim();if(!t)return '';const m=t.match(/^(\d{4})\D+(\d{1,2})\D+(\d{1,2})\D*$/)||t.match(/^(\d{4})(\d{2})(\d{2})$/);if(!m||!validD(+m[1],+m[2],+m[3]))return null;return fd(m[1],m[2],m[3])}
+  function buildStd(){const {s1,e1,s2,e2}=F.term;F.std={};if(s1&&e1)F.std[`${s1}-${e1}`]='1학기';if(s2&&e2)F.std[`${s2}-${e2}`]='2학기';if(s1&&e2)F.std[`${s1}-${e2}`]='연간';F.periods=new Set([...Object.keys(F.std),...F.exceptions])}
+  function collectPeriods(){
+    const found=new Map();
+    for(const e of ents()){RANGE_RE.lastIndex=0;let m;
+      while((m=RANGE_RE.exec(e.text))){const before=e.text.slice(Math.max(0,m.index-20),m.index).trim();if(!ROLE_RE.test(before))continue;
+        const k=`${fd(m[1],m[2],m[3])}-${fd(m[4],m[5],m[6])}`,f=found.get(k)||{n:0,who:[]};f.n++;f.who.push(`${e.name}(${areaShort(e.area)}·${before.split(/\s+/).slice(-2).join(' ')})`);found.set(k,f)}}
+    for(const p of F.custom)if(!found.has(p))found.set(p,{n:0,who:['직접 추가']});
+    F.found=found;
+  }
+  function renderRanges(){
+    const sk=Object.keys(F.std);
+    q('#fc-std').innerHTML=sk.length?sk.map(k=>`<span class="fc-std">${F.std[k]} (${k})</span>`).join(''):'<div class="fc-banner">학사일정을 넣지 않으면 아래 목록에서 정상 기간을 직접 체크해야 합니다.</div>';
+    const f=F.found;
+    if(!f.size){q('#fc-ranges').innerHTML='<p class="note" style="margin:0">점검 대상에서 임원 재임기간을 찾지 못했습니다.</p>';return}
+    q('#fc-ranges').innerHTML=[...f.entries()].sort((a,b)=>a[0].localeCompare(b[0])).map(([k,v])=>{
+      const std=F.std[k],exc=F.exceptions.has(k),who=`<span class="fc-who">${esc(v.who.slice(0,4).join(', '))}${v.who.length>4?` 외 ${v.who.length-4}건`:''}</span>`,cnt=`<span class="fc-pill info">${v.n}건</span>`;
+      if(!sk.length)return `<label class="fc-range ${exc?'on':''}"><input type="checkbox" data-p="${k}" ${exc?'checked':''}><code>(${k})</code>${cnt}${who}</label>`;
+      if(std)return `<div class="fc-range on"><code>(${k})</code>${cnt}${who}<span class="fc-st ok">✓ ${std}${std==='연간'?'과':'와'} 일치</span></div>`;
+      return `<div class="fc-range ${exc?'on':'bad'}"><code>(${k})</code>${cnt}${who}<span class="fc-st ${exc?'ok':'bad'}">${exc?'예외로 인정':'학사일정과 다름 → 오류'}</span><label class="fc-exc"><input type="checkbox" data-p="${k}" ${exc?'checked':''}>예외 인정</label></div>`;
+    }).join('');
+    q('#fc-ranges').querySelectorAll('[data-p]').forEach(c=>c.onchange=()=>{c.checked?F.exceptions.add(c.dataset.p):F.exceptions.delete(c.dataset.p);buildStd();recheck();renderRanges();renderList();renderDetail();renderCounts()});
+  }
+
+  /* ---- 화면 ---- */
+  function counts(list){const c={err:0,warn:0,info:0};for(const e of list)for(const x of e.issues)if(!e.ignored.has(x.key))c[x.lv]++;return c}
+  const lvOn=()=>({err:q('#fc-err').checked,warn:q('#fc-warn').checked,info:q('#fc-info').checked});
+  function studentsList(){
+    const m=new Map(),fa=q('#fc-area').value;
+    for(const e of ents()){if(fa&&e.area!==fa)continue;const k=stuKey(e);if(!m.has(k))m.set(k,{k,grade:e.grade,cls:e.cls,no:e.no,name:e.name,entries:[]});m.get(k).entries.push(e)}
+    const n=v=>v===''?1e9:v;
+    return [...m.values()].sort((a,b)=>(n(a.grade)-n(b.grade))||(n(a.cls)-n(b.cls))||(n(a.no)-n(b.no)));
+  }
+  function visible(){
+    const on=lvOn(),nq=q('#fc-name').value.trim(),only=q('#fc-only').checked;
+    return studentsList().filter(s=>(!nq||s.name.includes(nq))&&(!only||s.entries.some(e=>e.issues.some(x=>on[x.lv]&&!e.ignored.has(x.key)))));
+  }
+  function renderSource(){
+    q('#fc-mode-app').classList.toggle('on',F.mode==='app');q('#fc-mode-file').classList.toggle('on',F.mode==='file');
+    q('#fc-src-app').hidden=F.mode!=='app';q('#fc-src-file').hidden=F.mode!=='file';
+    if(F.mode==='app'){
+      const areas=[...new Set(F.appEntries.map(e=>e.area))];
+      q('#fc-areas').innerHTML=areas.length?areas.map(a=>{const l=F.appEntries.filter(e=>e.area===a),w=l.filter(e=>e.text.trim()).length;
+        return `<label class="fc-chip ${F.areasOn[a]?'on':''}"><input type="checkbox" data-a="${esc(a)}" ${F.areasOn[a]?'checked':''}>${esc(a)} <span class="note">${w}/${l.length}명 작성</span></label>`}).join('')
+        :'<p class="note" style="margin:0">아직 학생이 없습니다. 각 영역 탭에서 학생을 추가하고 결과를 만든 뒤 점검하세요.</p>';
+      q('#fc-areas').querySelectorAll('[data-a]').forEach(c=>c.onchange=()=>{F.areasOn[c.dataset.a]=c.checked;F.sel=null;refreshAll()});
+      const pl=(plan.items||[]).length;
+      q('#fc-planinfo').textContent=pl?`활동 계획표 ${pl}개 활동과 본문 속 행사 날짜를 대조합니다.`:'자율·진로 탭에서 활동 계획표를 불러오면 본문 속 행사 날짜도 계획표와 대조합니다.';
+    }else{
+      q('#fc-files').innerHTML=F.files.map(f=>`<div class="fc-fchip"><span><b>${esc(f.area)}</b> · ${f.grade||'?'}학년 ${f.cls||'?'}반 · ${f.count}명</span><span class="fc-tag ${f.kind==='club'?'ro':''}">${f.kind==='club'?'출력물 · 점검만':'업로드 양식 · 수정본 가능'}</span><span class="note">${esc(f.name)}</span><button type="button" class="ghost fc-x" data-rm="${f.id}" title="빼기">×</button></div>`).join('');
+      q('#fc-files').querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{const id=+b.dataset.rm;F.files=F.files.filter(f=>f.id!==id);F.fileEntries=F.fileEntries.filter(e=>e.fileId!==id);F.sel=null;refreshAll()});
+    }
+  }
+  function renderCounts(){
+    const c=counts(ents()),ed=ents().filter(isEdited).length;
+    q('#fc-counts').innerHTML=`<span class="fc-pill err">오류 ${c.err}</span><span class="fc-pill warn">확인 ${c.warn}</span><span class="fc-pill info">참고 ${c.info}</span><span class="fc-pill ok">수정 ${ed}</span>`;
+  }
+  function renderFilters(){
+    const areas=[...new Set(ents().map(e=>e.area))],cur=q('#fc-area').value;
+    q('#fc-area').innerHTML='<option value="">전체</option>'+areas.map(a=>`<option ${a===cur?'selected':''}>${esc(a)}</option>`).join('');
+    renderCounts();
+  }
+  function renderList(){
+    const list=visible(),multi=new Set(ents().map(e=>e.grade+'-'+e.cls)).size>1;
+    if(F.sel&&!studentsList().some(s=>s.k===F.sel))F.sel=null;
+    if(!F.sel&&list.length)F.sel=list[0].k;
+    q('#fc-list').innerHTML=list.length?list.map(s=>{const c=counts(s.entries),ed=s.entries.some(isEdited);
+      return `<button type="button" class="fc-item ${F.sel===s.k?'sel':''}" data-k="${esc(s.k)}"><span><span class="fc-meta">${multi?`${s.grade?s.grade+'-':''}${s.cls} `:''}${s.no===''?'':s.no}</span><b>${esc(s.name)}</b></span>
+      <span class="fc-dots">${c.err?`<i class="err">${c.err}</i>`:''}${c.warn?`<i class="warn">${c.warn}</i>`:''}${!c.err&&!c.warn?`<i class="done">${ed?'수정':'✓'}</i>`:''}</span></button>`}).join('')
+      :'<div class="note" style="padding:24px 12px;text-align:center">조건에 맞는 학생이 없습니다.</div>';
+    q('#fc-list').querySelectorAll('.fc-item').forEach(d=>d.onclick=()=>{F.sel=d.dataset.k;renderList();renderDetail()});
+  }
+  function hl(e,on){
+    const t=e.text;if(!t.trim())return '<span class="note">(비어 있음)</span>';
+    const ms=e.issues.filter(x=>x.start!=null&&on[x.lv]&&!e.ignored.has(x.key)&&x.end>x.start).sort((a,b)=>a.start-b.start||ORD[a.lv]-ORD[b.lv]);
+    let out='',p=0;for(const x of ms){if(x.start<p)continue;out+=esc(t.slice(p,x.start))+`<mark class="${x.lv}" title="${esc(x.title)}">${esc(t.slice(x.start,x.end))}</mark>`;p=x.end}
+    return out+esc(t.slice(p));
+  }
+  function diffHtml(a,b){
+    a=Array.from(a);b=Array.from(b);const n=a.length,m=b.length;if(n*m>1500000)return esc(b.join(''));
+    const dp=[];for(let i=0;i<=n;i++)dp.push(new Uint16Array(m+1));
+    for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)dp[i][j]=a[i]===b[j]?dp[i+1][j+1]+1:Math.max(dp[i+1][j],dp[i][j+1]);
+    let out='',i=0,j=0;
+    while(i<n&&j<m){if(a[i]===b[j]){out+=esc(b[j]);i++;j++}else if(dp[i+1][j]>=dp[i][j+1])out+='<del>'+esc(a[i++])+'</del>';else out+='<ins>'+esc(b[j++])+'</ins>'}
+    while(i<n)out+='<del>'+esc(a[i++])+'</del>';while(j<m)out+='<ins>'+esc(b[j++])+'</ins>';
+    return out;
+  }
+  function renderDetail(){
+    const all=visible(),s=studentsList().find(x=>x.k===F.sel),box=q('#fc-detail');
+    if(!s){box.innerHTML=`<div class="empty">${ents().length?'왼쪽에서 학생을 선택하세요.':(F.mode==='app'?'점검할 영역을 위에서 골라 주세요.':'나이스 엑셀 파일을 올려 주세요.')}</div>`;return}
+    const on=lvOn(),idx=all.findIndex(x=>x.k===s.k);
+    const ao=a=>a.includes('행동')?0:/자율|자치/.test(a)?1:a.includes('동아리')?2:a.includes('진로')?3:4;
+    const es=[...s.entries].sort((a,b)=>ao(a.area)-ao(b.area));
+    box.innerHTML=`<div class="fc-shead"><h3>${s.grade?s.grade+'학년 ':''}${s.cls!==''?s.cls+'반 ':''}${s.no!==''?s.no+'번 ':''}${esc(s.name)}</h3>
+      <div><button type="button" id="fc-prev" ${idx<=0?'disabled':''}>← 이전</button> <button type="button" id="fc-next" ${idx<0||idx>=all.length-1?'disabled':''}>다음 →</button></div></div>`+
+    es.map(e=>{const iss=e.issues.filter(x=>on[x.lv]),ai=F.ai[e.id];
+      return `<div class="fc-area" data-e="${e.id}"><div class="fc-ahead"><b>${esc(e.area)}</b>${e.dept?`<span class="fc-dept">${esc(e.type?e.type+' · ':'')}${esc(e.dept)}</span>`:''}
+        ${isEdited(e)?'<span class="fc-edited">● 수정함</span>':''}${!e.editable?'<span class="note">담당교사 입력 항목 · 결과표 ‘수정 내역’으로 전달</span>':''}<span style="flex:1"></span>
+        ${e.src==='app'?`<button type="button" class="fc-sm" data-open="${e.id}">영역 탭에서 열기</button><button type="button" class="fc-sm" data-sp="${e.id}">맞춤법 검사 탭</button>`:''}
+        ${e.text.trim()?`<button type="button" class="fc-sm" data-ai="${e.id}">Gemini 맞춤법 교정</button>`:''}
+        ${isEdited(e)?`<button type="button" class="fc-sm" data-reset="${e.id}">원래대로</button>`:''}<button type="button" class="fc-sm" data-edit="${e.id}">직접 고치기</button></div>
+        <div class="fc-preview">${hl(e,on)}</div>
+        <textarea class="fc-ta" id="fc-ta${e.id}" data-ta="${e.id}">${esc(e.text)}</textarea>
+        ${ai?`<div class="fc-ai">${ai.msg?`<span class="${ai.err?'err':''}">${esc(ai.msg)}</span>`:`<div class="note">Gemini 교정 제안 (취소선=삭제, 굵게=추가)</div><div class="fc-diff">${diffHtml(e.text,ai.text)}</div><div style="margin-top:6px"><button type="button" class="primary fc-sm" data-aiok="${e.id}">제안 반영</button> <button type="button" class="fc-sm" data-aino="${e.id}">닫기</button></div>`}</div>`:''}
+        ${e.hope!=null?`<div class="fc-hope">희망분야 <input type="text" data-hope="${e.id}" value="${esc(e.hope)}" placeholder="비어 있음"></div>`:''}
+        <ul class="fc-issues">${iss.map((x,i)=>`<li class="${x.lv} ${e.ignored.has(x.key)?'ign':''}"><span class="fc-lv">${LV[x.lv]}</span>
+          <div class="fc-body"><div class="fc-t">${esc(x.title)}${x.frag&&x.frag.length<40?` · <span>“${esc(x.frag)}”</span>`:''}</div><div class="note">${esc(x.msg)}</div></div>
+          <div class="fc-acts">${e.ignored.has(x.key)?`<button type="button" class="fc-sm" data-unign="${e.id}|${i}">되돌리기</button>`:x.fixes.map((f,fi)=>`<button type="button" class="primary fc-sm" data-fix="${e.id}|${i}|${fi}">${esc(f.label)}</button>`).join('')+(x.lv!=='info'?`<button type="button" class="fc-sm" data-ign="${e.id}|${i}">예외 처리</button>`:'')}</div></li>`).join('')}</ul>
+      </div>`}).join('');
+    const byId=id=>ents().find(e=>e.id===+id),issueOf=v=>{const [eid,i]=v.split('|'),e=byId(eid);return [e,e.issues.filter(x=>on[x.lv])[+i]]};
+    const on2=(sel,fn)=>box.querySelectorAll(sel).forEach(b=>b.onclick=()=>fn(b));
+    q('#fc-prev').onclick=()=>{F.sel=all[idx-1].k;renderList();renderDetail()};
+    q('#fc-next').onclick=()=>{F.sel=all[idx+1].k;renderList();renderDetail()};
+    on2('[data-fix]',b=>{const [eid,i,fi]=b.dataset.fix.split('|'),[e,x]=issueOf(eid+'|'+i),f=x.fixes[+fi];if(f.hope!==undefined)e.hope=f.hope;else e.text=f.apply(e.text);changed(e)});
+    on2('[data-ign]',b=>{const [e,x]=issueOf(b.dataset.ign);e.ignored.add(x.key);changed()});
+    on2('[data-unign]',b=>{const [e,x]=issueOf(b.dataset.unign);e.ignored.delete(x.key);changed()});
+    on2('[data-reset]',b=>{const e=byId(b.dataset.reset);e.text=e.orig;e.hope=e.hopeOrig;changed(e)});
+    on2('[data-edit]',b=>{const ta=q('#fc-ta'+b.dataset.edit);ta.classList.toggle('show');if(ta.classList.contains('show')){ta.style.height=Math.max(96,ta.scrollHeight+4)+'px';ta.focus()}});
+    on2('[data-open]',b=>{const e=byId(b.dataset.open);if(e.sec==='subject')$('#f-subject').value=e.sub;showSection(e.sec);select(e.sid)});
+    on2('[data-sp]',b=>{const e=byId(b.dataset.sp);if(e.sec==='subject')$('#f-subject').value=e.sub;showSection('speller');spSec=e.sec;$('#sp-sec').value=e.sec;spId=e.sid;spFill()});
+    on2('[data-ai]',b=>aiSpell(byId(b.dataset.ai)));
+    on2('[data-aiok]',b=>{const e=byId(b.dataset.aiok);e.text=F.ai[e.id].text;delete F.ai[e.id];changed(e)});
+    on2('[data-aino]',b=>{delete F.ai[+b.dataset.aino];renderDetail()});
+    box.querySelectorAll('.fc-preview mark').forEach(m=>m.onclick=()=>{const ta=q('#fc-ta'+m.closest('.fc-area').dataset.e);ta.classList.add('show');ta.style.height=Math.max(96,ta.scrollHeight+4)+'px';ta.focus()});
+    let tm;
+    box.querySelectorAll('[data-ta]').forEach(ta=>ta.oninput=()=>{const e=byId(ta.dataset.ta);e.text=ta.value;clearTimeout(tm);tm=setTimeout(()=>{commit(e);soft()},350)});
+    box.querySelectorAll('[data-hope]').forEach(inp=>inp.oninput=()=>{const e=byId(inp.dataset.hope);e.hope=inp.value;clearTimeout(tm);tm=setTimeout(soft,350)});
+  }
+  function soft(){ // 입력 중: 입력칸 상태를 유지한 채 점검 결과만 다시 그림
+    const open=[...document.querySelectorAll('#pane-final .fc-ta.show')].map(t=>t.dataset.ta),a=document.activeElement;
+    const fid=a&&(a.dataset.ta||a.dataset.hope),isTa=a&&a.dataset.ta,pos=a&&a.selectionStart;
+    recheck();renderList();renderDetail();renderCounts();renderExports();
+    open.forEach(id=>{const t=q('#fc-ta'+id);if(t){t.classList.add('show');t.style.height=Math.max(96,t.scrollHeight+4)+'px'}});
+    if(fid){const el=isTa?q('#fc-ta'+fid):q(`[data-hope="${fid}"]`);if(el){el.focus();try{el.setSelectionRange(pos,pos)}catch(_){}}}
+  }
+  function changed(e){if(e)commit(e);soft()}
+  async function aiSpell(e){
+    if(!$('#apikey').value.trim()){F.ai[e.id]={msg:'맨 위에 Gemini API 키를 먼저 입력해 주세요.',err:1};renderDetail();$('#apikey').focus();return}
+    F.ai[e.id]={msg:'교정 중…'};renderDetail();
+    try{
+      const t=clean(await callGemini('다음 글에서 맞춤법, 띄어쓰기, 오탈자, 문장부호만 바로잡아 주세요. 내용, 어휘, 문장 순서, 문장 구조는 바꾸지 말고, 모든 문장의 명사형 종결(~함, ~임)과 괄호 안 날짜 표기는 그대로 두세요. 교정한 본문만 출력하세요.\n\n'+e.text,0,'당신은 한국어 교정 보조자입니다. 의미와 표현을 바꾸지 않고 맞춤법·띄어쓰기·오탈자만 최소한으로 고칩니다. 설명 없이 교정된 본문만 출력합니다.'));
+      F.ai[e.id]=t.trim()===e.text.trim()?{msg:'고칠 곳을 찾지 못했습니다.'}:{text:t};
+    }catch(err){F.ai[e.id]={msg:explain(err),err:1}}
+    renderDetail();
+  }
+
+  /* ---- 내보내기 ---- */
+  function renderExports(){
+    const tbl=F.mode==='file'?F.files.filter(f=>f.kind==='table'):[];
+    q('#fc-exports').innerHTML=`<button type="button" class="primary" id="fc-exreport">점검 결과표 받기</button>`+
+      tbl.map(f=>`<button type="button" data-ex="${f.id}">${esc(f.area)} ${f.grade}-${f.cls} 업로드용 수정본 (${F.fileEntries.filter(e=>e.fileId===f.id&&isEdited(e)).length}명 수정)</button>`).join('')+
+      (tbl.length>1?'<button type="button" id="fc-exall">수정본 모두 받기</button>':'');
+    q('#fc-exnote').textContent=F.mode==='app'
+      ?'여기서 고친 문구는 각 영역 탭의 결과에 바로 저장됩니다(교사 확인 표시는 다시 해야 합니다). 영역별 엑셀은 각 탭의 ‘결과 내보내기’로 받으세요.'
+      :'업로드용 수정본은 원본과 같은 양식(시트명·열 순서·다른 칸 값 유지)에 특기사항·희망분야만 바뀐 파일입니다. 동아리 출력물은 담당교사 입력 항목이라 결과표의 ‘수정 내역’ 시트로 전달하세요.';
+    q('#fc-exreport').onclick=exportReport;
+    q('#fc-exports').querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>exportUpload(F.files.find(f=>f.id===+b.dataset.ex)));
+    const ea=q('#fc-exall');if(ea)ea.onclick=()=>tbl.forEach((f,i)=>setTimeout(()=>exportUpload(f),i*600));
+  }
+  function exportUpload(f){
+    const wb=XLSX.read(f.buf,{type:'array'}),ws=wb.Sheets[f.sheetName];
+    for(const e of F.fileEntries.filter(x=>x.fileId===f.id)){
+      if(e.text!==e.orig)ws[XLSX.utils.encode_cell({r:e.row,c:e.textCol})]={t:'s',v:e.text};
+      if(e.hopeCol>=0&&str(e.hope)!==str(e.hopeOrig))ws[XLSX.utils.encode_cell({r:e.row,c:e.hopeCol})]={t:'s',v:str(e.hope)};
+    }
+    XLSX.writeFile(wb,f.name.replace(/\.(xlsx|xls|csv)$/i,'')+'_점검반영.xlsx',{bookType:'xlsx'});
+  }
+  function exportReport(){
+    if(typeof XLSX==='undefined'){alert('엑셀 라이브러리를 불러오지 못했습니다.');return}
+    const list=ents(),head=['학년','반','번호','성명'],n=v=>v===''?1e9:v;
+    const sorted=[...list].sort((a,b)=>(n(a.grade)-n(b.grade))||(n(a.cls)-n(b.cls))||(n(a.no)-n(b.no)));
+    const ctx=buildCtx(list),r1=[[...head,'영역','부서','등급','점검 항목','내용','해당 부분','처리 상태']];
+    for(const e of sorted){
+      const now=new Set(e.issues.map(x=>x.key)),org=isEdited(e)?checkEntry({...e,text:e.orig,hope:e.hopeOrig},ctx):[];
+      for(const x of e.issues)r1.push([e.grade,e.cls,e.no,e.name,e.area,e.dept,LV[x.lv],x.title,x.msg,x.frag,e.ignored.has(x.key)?'예외 처리':'미조치']);
+      for(const x of org)if(!now.has(x.key))r1.push([e.grade,e.cls,e.no,e.name,e.area,e.dept,LV[x.lv],x.title,x.msg,x.frag,'수정 완료']);
+    }
+    const areas=[...new Set(list.map(e=>e.area))],r2=[[...head,...areas.flatMap(a=>[`${areaShort(a)} 오류`,`${areaShort(a)} 확인`]),'수정 여부']];
+    for(const s of studentsList()){const row=[s.grade,s.cls,s.no,s.name];for(const a of areas){const es=s.entries.filter(e=>e.area===a),c=counts(es);row.push(es.length?c.err:'',es.length?c.warn:'')}row.push(s.entries.some(isEdited)?'수정함':'');r2.push(row)}
+    const r3=[[...head,'영역','부서','원래 문구','수정 문구','희망분야(수정)']];
+    for(const e of sorted)if(isEdited(e))r3.push([e.grade,e.cls,e.no,e.name,e.area,e.dept,e.orig,e.text,str(e.hope)!==str(e.hopeOrig)?e.hope:'']);
+    const r4=[[...head,'영역','부서구분','부서','최종 문구','희망분야']];
+    for(const e of sorted)r4.push([e.grade,e.cls,e.no,e.name,e.area,e.type,e.dept,e.text,e.hope??'']);
+    const wb=XLSX.utils.book_new(),put=(rows,name,w)=>{const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=w.map(x=>({wch:x}));ws['!autofilter']={ref:ws['!ref']};XLSX.utils.book_append_sheet(wb,ws,name)};
+    put(r1,'점검결과',[5,4,5,8,16,14,6,22,50,30,10]);put(r2,'학생별 요약',[5,4,5,8,...areas.flatMap(()=>[10,10]),10]);
+    put(r3,'수정 내역',[5,4,5,8,16,14,70,70,16]);put(r4,'최종 문구',[5,4,5,8,16,12,14,90,16]);
+    const d=new Date(),ymd=`${d.getFullYear()}${two(d.getMonth()+1)}${two(d.getDate())}`,g=[...new Set(list.map(e=>`${e.grade}-${e.cls}`))];
+    XLSX.writeFile(wb,`생기부_최종점검_결과_${F.mode==='app'?'앱작성':g.length===1&&g[0]!=='-'?g[0].replace('-','학년_')+'반':'여러반'}_${ymd}.xlsx`);
+  }
+
+  function refreshAll(){
+    if(F.mode==='app')buildApp();
+    collectPeriods();buildStd();recheck();
+    renderSource();renderRanges();renderFilters();renderList();renderDetail();renderExports();
+  }
+  function setMode(m){F.mode=m;F.sel=null;try{localStorage.setItem(MODE_KEY,m)}catch(_){}refreshAll()}
+
+  /* ---- 초기화 ---- */
+  try{F.term=JSON.parse(localStorage.getItem(TERM_KEY)||'{}')||{}}catch(_){F.term={}}
+  try{F.mode=localStorage.getItem(MODE_KEY)==='file'?'file':'app'}catch(_){}
+  ['s1','e1','s2','e2'].forEach(k=>{q('#fc-'+k).value=F.term[k]||''});
+  q('#fc-mode-app').onclick=()=>setMode('app');q('#fc-mode-file').onclick=()=>setMode('file');
+  q('#fc-reload').onclick=refreshAll;
+  q('#fc-pick').onclick=()=>q('#fc-file').click();
+  q('#fc-file').onchange=e=>{const fl=[...e.target.files];e.target.value='';handleFiles(fl)};
+  const dz=q('#fc-drop');
+  ['dragenter','dragover'].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.add('over')}));
+  ['dragleave','drop'].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.remove('over')}));
+  dz.addEventListener('drop',e=>handleFiles([...e.dataTransfer.files]));
+  q('#fc-apply').onclick=()=>{
+    const t={};let ok=true;
+    for(const k of ['s1','e1','s2','e2']){const el=q('#fc-'+k),v=parseD(el.value);el.classList.toggle('bad',v===null);if(v===null)ok=false;else{t[k]=v;el.value=v}}
+    if(!ok){alert('날짜를 2026.03.01. 형식으로 입력해 주세요.');return}
+    F.term=t;try{localStorage.setItem(TERM_KEY,JSON.stringify(t))}catch(_){}
+    buildStd();recheck();renderRanges();renderList();renderDetail();renderCounts();
+  };
+  q('#fc-addrange').onclick=()=>{
+    const v=q('#fc-newrange').value.replace(/[()\s]/g,''),m=v.match(/^(\d{4})\.(\d{1,2})\.(\d{1,2})\.?[-~](\d{4})\.(\d{1,2})\.(\d{1,2})\.?$/);
+    if(!m){alert('2026.05.01.-2026.08.19. 형식으로 입력해 주세요.');return}
+    const k=`${fd(m[1],m[2],m[3])}-${fd(m[4],m[5],m[6])}`;F.custom.add(k);F.exceptions.add(k);q('#fc-newrange').value='';
+    collectPeriods();buildStd();recheck();renderRanges();renderList();renderDetail();renderCounts();
+  };
+  ['#fc-area','#fc-err','#fc-warn','#fc-info','#fc-only'].forEach(s=>q(s).onchange=()=>{renderList();renderDetail()});
+  q('#fc-name').oninput=renderList;
+  return {show:refreshAll};
+})();
+
 /* ---------- 기재 영역 탭 ---------- */
 var SECTIONS=[
   {id:'behavior',label:'행동특성 및 종합의견',rec:true,pane:'roster'},
   {id:'autonomy',label:'자율자치활동',rec:true,pane:'roster'},
   {id:'career',label:'진로활동',rec:true,pane:'roster'},
   {id:'subject',label:'교과세특',rec:true,pane:'roster'},
-  {id:'speller',label:'맞춤법 검사',pane:'speller'}
+  {id:'speller',label:'맞춤법 검사',pane:'speller'},
+  {id:'final',label:'최종 점검',pane:'final'}
 ];
 function paneOf(id){return document.getElementById('pane-'+id)}
 function showSection(id){
@@ -1739,7 +2353,7 @@ function showSection(id){
   var sec=SECTIONS.filter(function(x){return x.id===id})[0];
   if(!sec){id='behavior';sec=SECTIONS[0]}
   if(sec.rec){activeSec=id;lastRoster=id}
-  ['roster','speller'].forEach(function(p){var el=paneOf(p);if(el)el.hidden=(p!==sec.pane)});
+  ['roster','speller','final'].forEach(function(p){var el=paneOf(p);if(el)el.hidden=(p!==sec.pane)});
   Array.prototype.forEach.call(document.querySelectorAll('#sections .sec'),function(b){
     var on=b.dataset.sec===id;
     b.classList.toggle('on',on);b.setAttribute('aria-selected',on?'true':'false');b.tabIndex=on?0:-1;
@@ -1747,6 +2361,7 @@ function showSection(id){
   try{localStorage.setItem(SEC_KEY,id)}catch(e){}
   if(sec.rec){applyCfg();ensureSel();renderList();loadEditor()}
   if(id==='speller')spellerShow();
+  if(id==='final')FC.show();
 }
 function buildSections(){
   var nav=$('#sections');
