@@ -140,6 +140,17 @@
   .fill-row input { flex: 1; min-width: 0; }
   .actions #btnRhwp { grid-column: 1 / -1; }
   .rwmode .no-rw { display: none !important; }
+  .tabbar { position: sticky; top: 0; z-index: 6; display: flex; gap: 4px; background: var(--panel); padding: 8px 0; margin: -6px 0 6px; border-bottom: 1px solid var(--line); }
+  .tabbar .tab { flex: 1 1 0; min-width: 0; padding: 8px 2px; font-size: 13px; font-weight: 600; border-radius: 8px; border: 1px solid var(--line); background: #f4f6fa; color: var(--ink); cursor: pointer; white-space: nowrap; }
+  .tabbar .tab.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .tbadge:not(:empty) { margin-left: 3px; font-size: 10.5px; background: #ffd54a; color: #3a2d00; border-radius: 99px; padding: 0 5px; }
+  .tabpane { display: flex; flex-direction: column; gap: 14px; }
+  .tabpane[hidden] { display: none; }
+  .tabintro { margin: 0; padding: 8px 10px; background: var(--accent-weak); border-radius: 8px; font-size: 12.5px; }
+  details.more { border: 1px dashed var(--line); border-radius: 8px; padding: 4px 10px; }
+  details.more > summary { cursor: pointer; font-size: 12.5px; color: var(--muted); padding: 4px 0; }
+  .panel > .sticky-actions { position: sticky; bottom: 0; z-index: 6; background: var(--panel); margin-top: 8px; padding: 8px 0 4px; border-top: 1px solid var(--line); display: grid !important; grid-template-columns: 2fr 1.3fr 1fr 1fr; gap: 6px; }
+  .panel > .sticky-actions > button { grid-column: auto !important; width: auto !important; min-height: 40px; padding: 6px 4px; font-size: 13.5px; white-space: nowrap; }
   .rwmode #btnRhwp, .rwmode #btnCopy { display: none; }
   .rw-stage { max-height: none; overflow: visible; }
   .rw-paper { background: #fff; padding: 18mm 16mm; width: 210mm; max-width: 100%; box-sizing: border-box; font-size: 11pt; line-height: 1.5; }
@@ -311,16 +322,30 @@
         <label class="f" for="aiKey">Gemini API 키
           <input type="password" id="aiKey" autocomplete="off" spellcheck="false">
         </label>
-        <label class="f" for="aiModel">모델 이름 (먼저 쓸 모델 · 안 되면 다음 모델로 자동 전환)
-          <input type="text" id="aiModel" spellcheck="false" list="aiModelList">
-          <datalist id="aiModelList">
-            <option value="gemini-3.8-flash">최신 · 가장 똑똑함 (기본)</option>
-            <option value="gemini-3.6-flash">빠름 · 균형</option>
-            <option value="gemini-3.5-flash-lite">가장 빠르고 저렴</option>
-            <option value="gemini-3.1-flash-lite">가벼운 예비 모델</option>
-          </datalist>
+        <label class="f" for="aiModelSel">AI 모델 (위로 갈수록 가볍고, 아래로 갈수록 똑똑함)
+          <select id="aiModelSel">
+            <optgroup label="무료 키로 사용 가능">
+              <option value="gemini-3.1-flash-lite">3.1 Flash-Lite — 가장 가벼움 · 하루 사용량 가장 넉넉</option>
+              <option value="gemini-3.5-flash-lite">3.5 Flash-Lite — 가볍고 빠름</option>
+              <option value="gemini-3.6-flash">3.6 Flash — 빠름 · 균형</option>
+              <option value="gemini-3.8-flash">3.8 Flash — 무료 중 가장 똑똑함 (추천·기본)</option>
+            </optgroup>
+            <optgroup label="무료 · 이전 세대">
+              <option value="gemini-2.5-flash-lite">2.5 Flash-Lite — 이전 세대 · 가벼움</option>
+              <option value="gemini-2.5-flash">2.5 Flash — 이전 세대</option>
+              <option value="gemini-2.5-pro">2.5 Pro — 이전 세대 고급 · 무료 한도 적음</option>
+            </optgroup>
+            <optgroup label="유료 키(결제 등록) 필요">
+              <option value="gemini-3.1-pro-preview">3.1 Pro (미리보기) — 긴 문서·복잡한 판단</option>
+              <option value="gemini-4-argon">Gemini 4 Argon — 최신 · 최고 성능</option>
+            </optgroup>
+            <option value="custom">직접 입력…</option>
+          </select>
         </label>
-        <p class="hint">기본은 gemini-3.8-flash입니다. 막히면 3.6 Flash → 3.5 Flash-Lite → 3.1 Flash-Lite 순으로 자동 전환합니다. 사용량을 아끼려면 gemini-3.5-flash-lite를 고르세요.</p>
+        <label class="f" for="aiModel" id="aiModelWrap" hidden>모델 이름 직접 입력
+          <input type="text" id="aiModel" spellcheck="false" placeholder="예) gemini-3.8-flash">
+        </label>
+        <p class="hint" id="aiModelNote"></p>
         <label class="check"><input type="checkbox" id="aiSave" checked> 이 컴퓨터에 키 저장 (다음부터 다시 입력 안 함 · 공용 컴퓨터에서는 해제)</label>
         <p class="hint">키는 각자 발급받아 사용합니다. 발급: <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a>. 사용량에 따라 요금이 청구될 수 있으니 Google의 요금 안내를 확인하세요.</p>
         <p class="hint">작성할 때 제목과 핵심 문구가 Google(Gemini)로 전송됩니다. 학생 이름, 연락처 같은 개인정보는 적지 마세요.</p>
@@ -340,7 +365,11 @@
           <label><input type="radio" name="tplMode" value="frame"> <b>양식 틀만 쓰기</b> — 머리만 남기고 본문·회신서를 새로 작성 (빈 양식을 올렸을 때)</label>
         </div>
         <div id="tplPick" class="ai-report" hidden></div>
-        <button type="button" class="small" id="btnTplClear" hidden>양식 지우기 (기본 머리로 돌아가기)</button>
+        <div class="btnrow">
+          <button type="button" class="small primary" id="btnTplAi" hidden>분석이 이상하면: AI로 다시 분석·반영</button>
+          <button type="button" class="small" id="btnTplClear" hidden>양식 지우기 (기본 양식으로)</button>
+        </div>
+        <p class="hint" id="tplAiHint" hidden>“AI로 다시 분석”은 첫 쪽 모습과 글을 AI에게 보여 제목·본문·날짜·회신서 자리를 다시 잡습니다(호출 1회, 같은 파일은 결과를 기억해 다시 부르지 않음).</p>
       </div>
     </details>
 
@@ -629,10 +658,10 @@
     </details>
 
     <div class="actions">
-      <button type="button" class="primary" id="btnHwpx">한글 파일(.hwpx)로 저장</button>
-      <button type="button" id="btnPrint">인쇄 / PDF 저장</button>
-      <button type="button" id="btnCopy" class="small-btn">한글에 붙여넣기용 복사</button>
-      <button type="button" id="btnRhwp">한글 모습 미리보기 (저장될 파일 그대로)</button>
+      <button type="button" class="primary" id="btnHwpx" title="한글 파일(.hwpx)로 저장">한글로 저장</button>
+      <button type="button" id="btnRhwp" title="저장될 한글 파일 그대로 미리보기">미리보기</button>
+      <button type="button" id="btnPrint" title="인쇄 / PDF 저장">인쇄</button>
+      <button type="button" id="btnCopy" class="small-btn" title="한글에 붙여넣기용 복사">복사</button>
     </div>
 
     <details id="gianSet" class="gian">
@@ -1655,7 +1684,13 @@
       const re = TPL_DATE_RE.test(t) ? TPL_DATE_RE : TPL_DATE_BLANK.test(t) ? TPL_DATE_BLANK : null;
       return !!re && t.replace(re, '').replace(/[\s.,()（）\[\]]|[월화수목금토일]요일|\([월화수목금토일]\)|발행|일자/g, '').length <= 2;
     };
-    const isSchool = (t) => { const n = norm(t); return n.length <= 30 && /학교장($|직인|\()|학교$/.test(n); };
+    const inCell = (i) => { let n = domPs[i].parentElement; while (n && n.localName !== 'sec') { if (n.localName === 'tc') return true; n = n.parentElement; } return false; };
+    const isSchool = (t, i) => {               // 학교장 줄: “○○학교장”, 또는 표 밖의 “○○중학교/고등학교”
+      const n = norm(t);
+      if (n.length > 30) return false;
+      if (/학교장($|직인|\()/.test(n)) return true;
+      return /(중|고등|초등|여자중|여자고등|중앙중|고)학교$/.test(n) && !(i >= 0 && inCell(i));
+    };
     let title = own.findIndex((t) => /^(제목|제목입력|제목을입력하세요|제목을입력하십시오)$/.test(norm(t)));
     const body = own.findIndex((t) => /^(내용|본문|본문내용|내용입력|내용을입력하세요|본문을입력하세요|내용을입력하십시오)$/.test(norm(t)));
     let headK = kidText.findIndex((t) => t.replace(/\s/g, '').includes('가정통신문'));
@@ -1664,47 +1699,57 @@
       headK = ['pic', 'rect', 'container', 'drawText', 'tbl'].some((nm) => has(k0, nm)) ? 0 : domKids.findIndex((k) => has(k, 'tbl'));
     }
     let titleK = title >= 0 ? topOf[title] : -1;
-    if (title < 0) {                          // 표시가 없으면 머리 다음의 첫 글줄(짧은 줄)을 제목으로
-      for (let k = headK + 1; k < domKids.length; k++) {
-        if (!kidText[k]) continue;
-        const p = firstP(k);
-        if (p < 0 || isDate(own[p]) || isSchool(own[p])) break;
-        if (kidText[k].length <= 60 && !/안녕하십니까|기원합니다|드립니다|바랍니다/.test(kidText[k])) { title = p; titleK = k; }
-        break;
-      }
-    }
-    if (title < 0 && headK >= 0) {            // 머리(글상자·표) 안에서 가장 큰 글씨의 짧은 줄을 제목으로
-      const chH = {};
-      xmlAll(headDoc, 'charPr').forEach((e) => { chH[e.getAttribute('id')] = +e.getAttribute('height') || 1000; });
-      let best = -1, bh = 0;
+    /* 제목 찾기(규칙): 머리부터 앞쪽 몇 묶음 안에서 글자가 크고·굵고·가운데인 짧은 줄 */
+    const chH = {}, chB = {}, paAl = {};
+    xmlAll(headDoc, 'charPr').forEach((e) => { chH[e.getAttribute('id')] = +e.getAttribute('height') || 1000; chB[e.getAttribute('id')] = !!xmlKid(e, 'bold'); });
+    xmlAll(headDoc, 'paraPr').forEach((e) => { const al = xmlKid(e, 'align'); paAl[e.getAttribute('id')] = al ? al.getAttribute('horizontal') : 'LEFT'; });
+    const runOf = (i) => xmlKids(domPs[i], 'run').find((r) => xmlKids(r, 't').some((t) => t.textContent.trim()));
+    const hOf = (i) => { const r = runOf(i); return r ? (chH[r.getAttribute('charPrIDRef')] || 1000) : 1000; };
+    const bOf = (i) => { const r = runOf(i); return !!(r && chB[r.getAttribute('charPrIDRef')]); };
+    const hs = {};
+    own.forEach((t, i) => { if (t.trim().length > 15) { const h0 = hOf(i); hs[h0] = (hs[h0] || 0) + t.length; } });
+    const bodyH = +Object.keys(hs).sort((x, y) => hs[y] - hs[x])[0] || 1000;
+    if (title < 0) {
+      const lim = (headK >= 0 ? headK : 0) + 3;
+      let best = -1, bs = -1e9;
       own.forEach((t, i) => {
-        if (topOf[i] !== headK) return;
-        const n = norm(t);
-        if (n.length < 5 || n.length > 50 || /가정통신문|^「|」$|\d{2,4}-\d{3,4}|부$/.test(n) || isDate(t) || isSchool(t)) return;
-        const r0 = xmlKids(domPs[i], 'run').find((r) => xmlKids(r, 't').length);
-        const hgt = r0 ? (chH[r0.getAttribute('charPrIDRef')] || 1000) : 1000;
-        if (hgt > bh || (hgt === bh && n.length > norm(own[best] || '').length)) { best = i; bh = hgt; }
+        const k = topOf[i], n = norm(t);
+        if (k > lim || n.length < 4 || n.length > 60) return;
+        if (/가정통신문|^「|」$|\d{2,4}-\d{3,4}|https?|www\.|안녕하십니까|기원합니다|드립니다|바랍니다|님께$|^(날짜|담당|전화|발행|문의|교무실|행정실)/.test(n) || isDate(t) || isSchool(t, i)) return;
+        const hh = hOf(i), big = hh - bodyH, center = paAl[domPs[i].getAttribute('paraPrIDRef')] === 'CENTER';
+        if (big < 100 && !bOf(i) && !center) return;
+        const sc = big / 100 * 2 + (bOf(i) ? 2 : 0) + (center ? 2 : 0) + (/안내|조사|신청|알림|협조|실시|동의|모집|운영|계획|결과|참가|희망/.test(n) ? 3 : 0) + (/학년도|학년|학기/.test(n) ? 1 : 0) - k * 0.4;
+        if (sc > bs) { bs = sc; best = i; }
       });
-      if (best >= 0) { title = best; titleK = headK; }
+      if (best >= 0) { title = best; titleK = topOf[best]; }
     }
     const startK = Math.max(headK, titleK, body >= 0 ? topOf[body] : -1);
-    const date = own.findIndex((t, i) => topOf[i] > startK && isDate(t));
-    const school = own.findIndex((t, i) => (date >= 0 ? i > date : topOf[i] > startK) && t.trim() && isSchool(t));
+    const school = own.findIndex((t, i) => topOf[i] > startK && t.trim() && isSchool(t, i));
+    let date = -1;                            // 발행일: 학교장 줄 바로 앞쪽의 날짜만 있는 줄 (회신서 안 날짜는 제외)
+    own.forEach((t, i) => { if (topOf[i] > startK && (school < 0 || i < school) && isDate(t)) date = i; });
+    if (school < 0 && date >= 0) date = own.findIndex((t, i) => topOf[i] > startK && isDate(t));
+    if (date < 0 && headK >= 0) date = own.findIndex((t, i) => topOf[i] === headK && isDate(t));   // 머리 표의 ‘날짜’ 칸
     let schoolName = '';
     if (school >= 0) { const nm = norm(own[school]).replace(/(직인|\().*$/, '').replace(/장$/, ''); if (/학교$/.test(nm)) schoolName = nm; }
-    const endK = date >= 0 ? topOf[date] : school >= 0 ? topOf[school] : domKids.length;
+    const dateK = date >= 0 && topOf[date] > startK ? topOf[date] : -1;
+    const endK = dateK >= 0 ? dateK : school >= 0 ? topOf[school] : domKids.length;
     /* 양식 자체의 회신서(절취선 아래)는 메이커 회신서로 바꾼다 */
-    const tailFrom = school >= 0 ? topOf[school] + 1 : date >= 0 ? topOf[date] + 1 : -1;
+    const tailFrom = school >= 0 ? topOf[school] + 1 : dateK >= 0 ? dateK + 1 : -1;
     let slipFrom = -1;
-    if (tailFrom > 0) for (let k = tailFrom; k < domKids.length; k++) if (/회\s*신|절\s*취|✂|자르는|-{6,}|(- ){5,}|─{4,}/.test(kidText[k])) { slipFrom = k; break; }
+    if (tailFrom > 0) for (let k = tailFrom; k < domKids.length; k++) if (/회\s*신|절\s*취|✂|자\s*르\s*는|-{6,}|(- ){5,}|─{4,}|ㅡ{4,}|_{8,}|\.{10,}/.test(kidText[k]) || /^(.*동의서|.*신청서|.*확인서)$/.test(kidText[k].replace(/[\s<>〈〉《》]/g, ''))) { slipFrom = k; break; }
     const drop = new Set();
     let guiK = -1;                            // 회신서 끝(‘귀중’ 줄). 그 뒤(뒷면 자료)는 남긴다
-    if (slipFrom >= 0) for (let k = slipFrom; k < domKids.length; k++) if (/귀\s*중/.test(kidText[k])) { guiK = k; break; }
+    if (slipFrom >= 0) for (let k = slipFrom; k < domKids.length; k++) if (/귀\s*중|귀\s*하/.test(kidText[k])) { guiK = k; break; }
     if (slipFrom >= 0) for (let k = slipFrom; k <= (guiK >= 0 ? guiK : domKids.length - 1); k++) drop.add(k);
     /* 추천 방식: 본문에 내용(글·표)이 많으면 ‘지난 문서 고쳐 쓰기’, ‘제목/내용’ 표시나 빈 양식이면 ‘양식 틀만 쓰기’ */
     let bodyChars = 0, bodyTbl = false;
     for (let k = Math.max(headK, titleK) + 1; k < endK; k++) { bodyChars += kidText[k].length; if (domKids[k].getElementsByTagNameNS('*', 'tbl').length) bodyTbl = true; }
-    const rwRec = body < 0 && (bodyChars > 150 || bodyTbl || slipFrom >= 0);
+    const allTxt = own.join('').replace(/\s/g, ''), picN = xmlAll(secDoc, 'pic').length;
+    const letterish = /학교장|귀중|귀하|가정통신문|안녕하십니까|기원합니다|알려드립니다|안내해드립니다/.test(allTxt);
+    const kind = allTxt.length < 30 && picN > 0 ? 'image'
+      : !letterish && (picN >= 5 || allTxt.length > 4000 || school < 0) ? 'notLetter'
+      : body >= 0 || (bodyChars <= 150 && !bodyTbl && slipFrom < 0) ? 'blank' : 'letter';
+    const rwRec = kind === 'letter';
     let from = -1, to = -1, insertK = -1;
     if (body >= 0) {                          // ‘내용’ 표시: 그 문단만 바꾸고 뒤의 빈 줄은 2줄만 남긴다
       let blanks = 0;
@@ -1766,7 +1811,7 @@
     Object.assign(TPL, {
       on: true, name, u8, files, hpfName, secName, headName, sec, head, hpf, rootTag: secDoc.documentElement.tagName,
       kids: sc.kids, ps: sc.ps, domKids, domPs, own, topOf, drop, slots: { title, body, date, school, from, to, insertK, slipFrom }, schoolName, bodyFont,
-      headK, endK, guiK, rwRec, rw: rwRec,
+      headK, endK, guiK, rwRec, rw: rwRec, kind, held: false, aiRoles: false, aiMemo: '',
       chars, paraAl, bfs, bin, textW, fontCnt, fontNext,
       chMax: maxId('charPr'), paMax: maxId('paraPr'), bfMax: Math.max(0, maxId('borderFill')),
       counts: { borderFills: xmlAll(headDoc, 'borderFill').length, charProperties: xmlAll(headDoc, 'charPr').length, paraProperties: xmlAll(headDoc, 'paraPr').length }
@@ -1909,8 +1954,22 @@
   function tplRebuild() { dirty = false; $('notice').hidden = true; build(); }
   function tplUi() {
     const on = TPL.on, st = $('tplStatus'), box = $('tplPick');
-    $('btnTplClear').hidden = !on; box.hidden = !on;
+    $('btnTplClear').hidden = !(on || TPL.held); box.hidden = !(on || TPL.held);
+    $('btnTplAi').hidden = !(on || TPL.held); $('tplAiHint').hidden = !(on || TPL.held);
     st.className = 'hint';
+    if (typeof tabBadges === 'function') tabBadges();
+    if (TPL.held) {                            // 그림 문서 · 가정통신문이 아닌 자료
+      st.textContent = '“' + TPL.name + '”을 분석했습니다.';
+      const b1 = h('button', { type: 'button', class: 'small primary' }, TPL.kind === 'image' ? '그림을 메모 자료로 넣고 새로 작성' : '메모 자료로 넣기');
+      const b2 = h('button', { type: 'button', class: 'small' }, '그래도 양식으로 쓰기');
+      b1.addEventListener('click', () => tplHeldUse(false)); b2.addEventListener('click', () => tplHeldUse(true));
+      box.replaceChildren(h('h3', null, TPL.kind === 'image' ? '그림으로 된 문서입니다' : '가정통신문 양식이 아닌 자료로 보입니다'),
+        h('p', null, TPL.kind === 'image'
+          ? '문서 전체가 그림 한 장이라 글자를 고칠 수 없습니다. 그림을 AI에게 읽혀 기본 양식으로 새로 만들 수 있습니다. 학교의 원본 한글 파일(글자가 살아 있는 것)이 있으면 그것을 올리는 것이 가장 정확합니다.'
+          : '학교장·회신서 같은 가정통신문의 모양이 없습니다(결과 보고·설문 결과 등). 양식 대신, 이 자료로 안내문을 쓰도록 글과 그림을 메모에 넣을 수 있습니다.'),
+        h('div', { class: 'btnrow' }, b1, b2));
+      return;
+    }
     if (!on) { st.textContent = '올린 양식이 없어 기본(서산명지중학교) 양식을 씁니다.'; return; }
     st.textContent = '“' + TPL.name + '” 양식에 써 넣는 중입니다. 화면은 비슷하게 그린 미리보기이고, 한글 파일로 저장하면 양식 원본 그대로 들어갑니다.';
     const S = TPL.slots, ok = (b) => (b ? '✓ ' : '✕ ');
@@ -1927,19 +1986,25 @@
     else if (isReply()) li.push('회신서는 양식 맨 아래에 이어 붙입니다.');
     if (TPL.bodyFont && TPL.bodyFont.face) li.push('✓ 본문 글꼴을 양식과 같게(' + TPL.bodyFont.face + ') 맞춥니다.');
     if (TPL.rw) {
-      box.replaceChildren(h('h3', null, '지난 문서 고쳐 쓰기'), h('ul', null,
+      box.replaceChildren(h('h3', null, '지난 문서 고쳐 쓰기' + (TPL.aiRoles ? ' (AI 분석)' : ' (규칙 분석)')), h('ul', null,
+        h('li', null, '제목: ' + (TPL.slots.title >= 0 ? '“' + TPL.own[TPL.slots.title].trim().slice(0, 30) + '”' : '못 찾음') + ' · 발행일: ' + (TPL.slots.date >= 0 ? '“' + TPL.own[TPL.slots.date].trim() + '”' : '못 찾음') + ' · 학교장: ' + (TPL.schoolName || '못 찾음')),
         h('li', null, '머리·본문·표·회신서' + (TPL.guiK >= 0 && TPL.guiK < TPL.domKids.length - 1 ? '·뒷면 자료' : '') + '를 원본 그대로 두고, 바뀐 문장만 고칩니다.'),
         h('li', null, '아래 “AI로 이번 내용에 맞게 고쳐 쓰기”를 누르거나, 왼쪽 “문장별 고치기”에서 직접 고칩니다.'),
         h('li', null, '오른쪽에는 저장될 한글 파일의 실제 모습이 나옵니다.')));
       return;
     }
-    box.replaceChildren(h('h3', null, '양식 분석 결과'), h('ul', null, ...li.map((t) => h('li', null, t))),
+    box.replaceChildren(h('h3', null, '양식 분석 결과' + (TPL.aiRoles ? ' (AI 분석)' : ' (규칙 분석)')), h('ul', null, ...li.map((t) => h('li', null, t))),
       h('p', { class: 'hint' }, '화면의 양식 부분은 비슷하게 그린 것입니다. 실제 모습은 아래 “한글 모습 미리보기”로 확인하세요.'));
     if (S.title < 0 && S.body < 0 && S.from < 0) box.append(h('p', { class: 'hint' }, '양식에 제목 자리는 “제목”, 본문 자리는 “내용”이라고 적어 두고 올리면 정확히 그 자리에 들어갑니다.'));
   }
   async function tplApply(u8, name, fresh) {
     await loadTemplate(u8, name);
     RW.segs = null; RW.edits.clear();
+    try {                                     // 같은 파일을 전에 AI로 분석했으면 그 결과를 쓴다 (호출 없음)
+      const memo = localStorage.getItem('gtm.tplai.' + (await tplHash()));
+      if (memo) { tplApplyRoles(JSON.parse(memo), fresh); if (fresh) toast('전에 AI로 분석한 결과를 다시 적용했습니다. (AI 호출 없음)'); return; }
+    } catch (e) { /* 무시 */ }
+    if (TPL.kind === 'image' || TPL.kind === 'notLetter') { TPL.held = true; TPL.on = false; }
     if (TPL.schoolName && $('school').value.replace(/\s/g, '') !== TPL.schoolName) {
       $('school').value = TPL.schoolName;
       if (fresh) toast('양식에서 학교명을 “' + TPL.schoolName + '”(으)로 읽어 학교 정보에 넣었습니다.');
@@ -1975,7 +2040,7 @@
       st.className = 'hint err'; st.textContent = '양식을 읽지 못했습니다: ' + (e.message || e);
     }
   });
-  $('btnTplClear').addEventListener('click', () => { TPL.on = false; RW.segs = null; tplSave(); tplUi(); tplRebuild(); rwModeUi(); toast('기본 양식으로 돌아갔습니다.'); });
+  $('btnTplClear').addEventListener('click', () => { TPL.on = false; TPL.held = false; RW.segs = null; tplSave(); tplUi(); tplRebuild(); rwModeUi(); toast('기본 양식으로 돌아갔습니다.'); });
 
   /* ---- 문서 만들기 ---- */
   function build() {
@@ -2074,6 +2139,7 @@
     fit();
     privacyCheck();
     renderFills();
+    if (typeof tabBadges === 'function') tabBadges();
     if (typeof autoGian === 'function') autoGian();
   }
 
@@ -2884,7 +2950,8 @@
   function aiReady() { return $('aiKey').value.trim().length > 0; }
   function applyMode() {             // AI 전용: 키가 없을 때만 API 설정을 펼친다
     $('detail').open = false;
-    $('aiSet').open = !aiReady();
+    $('aiSet').open = true;           // 설정 탭 안에 있으므로 늘 펼쳐 둔다
+    if (!aiReady() && typeof showTab === 'function') showTab('set');
   }
   function saveSettings() {
     const prov = $('aiProvider').value;
@@ -2900,9 +2967,29 @@
     const k = LS.get('gtm.key.' + prov);
     $('aiKey').value = k || '';
     $('aiSave').checked = true;
+    if (typeof modelUi === 'function') modelUi(true);
   }
   $('aiProvider').addEventListener('change', () => { loadProviderFields(); saveSettings(); });
   ['aiKey', 'aiModel', 'aiSave'].forEach((id) => $(id).addEventListener('input', saveSettings));
+  function usedNote(m) { const c = $('aiModel').value.trim(); return c && c !== m ? ' (고른 ' + c + '이(가) 막혀 자동으로 바꿈)' : ''; }
+  const PAID_MODELS = ['gemini-3.1-pro-preview', 'gemini-4-argon'];
+  function modelUi(sync) {                         // 선택 상자 ↔ 실제 모델 이름
+    const m = $('aiModel').value.trim() || AI_DEFAULT_MODEL.gemini, sel = $('aiModelSel');
+    if (sync) sel.value = Array.from(sel.options).some((o) => o.value === m && m !== 'custom') ? m : 'custom';
+    $('aiModelWrap').hidden = sel.value !== 'custom';
+    $('aiModelNote').textContent = PAID_MODELS.includes(m)
+      ? '유료 모델은 결제를 등록한 키에서만 됩니다. 무료 키면 자동으로 3.8 Flash부터 차례로 바꿔 씁니다. 사용량만큼 요금이 나갑니다.'
+      : m === 'gemini-2.5-pro' ? '무료 키는 하루 사용 횟수가 적습니다. 막히면 자동으로 3.8 Flash부터 차례로 바꿔 씁니다.'
+      : '이 모델이 막히면(한도 초과·없는 모델) 3.8 Flash → 3.6 Flash → 3.5 Flash-Lite → 3.1 Flash-Lite 순으로 자동으로 바꿔 씁니다.';
+  }
+  $('aiModelSel').addEventListener('change', () => {
+    const v = $('aiModelSel').value;
+    if (v !== 'custom') $('aiModel').value = v;
+    else { $('aiModel').value = ''; setTimeout(() => $('aiModel').focus(), 0); }
+    saveSettings(); modelUi();
+  });
+  modelUi(true);
+  $('aiModel').addEventListener('input', () => modelUi());
 
   let titleEdited = false;
   $('title').addEventListener('input', () => { titleEdited = true; });
@@ -3056,7 +3143,7 @@
     try {
       let res;
       if (prov === 'gemini') {
-        const cfg = { responseMimeType: 'application/json', maxOutputTokens: 8192 };
+        const cfg = { responseMimeType: 'application/json', maxOutputTokens: /pro|argon/.test(model) ? 24576 : 8192 };   // 생각을 오래 하는 큰 모델은 출력 여유를 더 준다
         if (schema) cfg.responseSchema = schema;
         if (!/^gemini-3/.test(model)) cfg.temperature = 0.3;   // 3.x 모델은 기본 온도를 권장
         res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent', {
@@ -3113,6 +3200,7 @@
         } catch (e) {
           lastErr = e;
           if (e && e.name === 'AbortError') break;                       // 이 모델은 너무 느림 → 다음 모델
+          if (e && e.status === 403 && PAID_MODELS.includes(model) && model !== models[models.length - 1]) break;   // 유료 모델 권한 없음 → 무료 모델로
           if (e && (e.status === 401 || e.status === 403)) throw e;       // 키 문제는 바로 알림
           if (e && e.status === 400 && /API key/i.test(e.message)) throw e;
           if (e && e.status === 400 && useSchema) { useSchema = null; continue; }   // 스키마 없이 한 번 더
@@ -3175,7 +3263,7 @@
         audLi,
         aiMeta.sensitive ? h('li', null, '민감 사안으로 판단했습니다. 특정 학생·반을 짐작할 수 있는 표현이 없는지 한 번 더 확인하세요.') : null,
         r.wdAdded ? h('li', null, '날짜의 요일을 달력으로 계산해 붙였습니다.') : null,
-        h('li', null, '사용한 모델: ' + model + ' · AI 호출 1회 (기안문 요약 포함)'),
+        h('li', null, '사용한 모델: ' + model + usedNote(model) + ' · AI 호출 1회 (기안문 요약 포함)'),
         (docType() === 'reply' && $('consentOn').checked) ? h('li', null, '개인정보: ' + (cmode() === 'notice' ? '법령 근거 고지(동의 없이)' : '동의 받기') + ($('stdForm').value ? ' · 길잡이 표준서식 ' + $('stdForm').value + '번 적용' : ' · 표준서식 없음') + (EX.filter((e) => exOn(e.k)).length ? ' · 별도 동의: ' + EX.filter((e) => exOn(e.k)).map((e) => e.title).join(', ') : '')) : null));
     box.append(head);
     if (r.checks.length) {
@@ -3699,7 +3787,7 @@
       note.textContent = (e.message || e) + ' 그래서 비슷하게 그린 화면을 보여 드립니다. 저장한 한글 파일은 원본 그대로입니다.';
     }
   }
-  function rwSchedule() { clearTimeout(RW.timer); RW.timer = setTimeout(rwRender, 600); }
+  function rwSchedule() { clearTimeout(RW.timer); RW.timer = setTimeout(rwRender, 600); if (typeof tabBadges === 'function') tabBadges(); }
   function rwModeUi() {
     const on = !!(TPL.on && TPL.rw);
     document.body.classList.toggle('rwmode', on);
@@ -3814,7 +3902,7 @@
       box.replaceChildren(h('div', null, h('h3', null, 'AI 고쳐 쓰기 결과'), h('ul', null,
         h('li', null, '고친 문단: ' + RW.edits.size + '개 (구성·표·서식은 원본 그대로)'),
         wdFix ? h('li', null, '틀린 요일 ' + wdFix + '곳을 달력으로 바로잡았습니다.') : null,
-        h('li', null, '사용한 모델: ' + out.model + ' · AI 호출 1회'))));
+        h('li', null, '사용한 모델: ' + out.model + usedNote(out.model) + ' · AI 호출 1회'))));
       if (arr(obj.checks).length) box.append(h('div', { class: 'chk' }, h('h3', null, '직접 확인할 항목'), h('ul', null, ...arr(obj.checks).map((c) => h('li', null, ...mark(c))))));
       if (arr(obj.notes).length) box.append(h('div', null, h('h3', null, '고친 점'), h('ul', null, ...arr(obj.notes).map((c) => h('li', null, c)))));
       box.hidden = false;
@@ -3842,6 +3930,201 @@
     const v = await ask(action + ' 전 점검 — ' + issues.length + '건', [...new Set(issues)], [{ label: '그래도 ' + action, value: true }, { label: '고치러 가기', value: false, primary: true }]);
     return !!v;
   }
+
+  /* ======== 양식 분석을 AI로 다시 (규칙 분석이 마음에 안 들 때 · 1회 호출 · 같은 파일은 결과를 기억) ======== */
+  async function tplHash() {
+    try { const d = await crypto.subtle.digest('SHA-256', TPL.u8); return Array.from(new Uint8Array(d)).slice(0, 10).map((x) => x.toString(16).padStart(2, '0')).join(''); }
+    catch (e) { return String(TPL.u8.length) + '_' + TPL.name; }
+  }
+  function svgToJpeg(svg) {
+    return new Promise((res) => {
+      const img = new Image();
+      img.onload = () => {
+        const w = Math.min(1100, img.naturalWidth || 794), k = w / (img.naturalWidth || 794);
+        const c = document.createElement('canvas'); c.width = w; c.height = Math.round((img.naturalHeight || 1123) * k);
+        const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+        try { const d = c.toDataURL('image/jpeg', 0.85); res({ mime: 'image/jpeg', b64: d.split(',')[1], url: d, name: '양식 첫 쪽' }); } catch (e) { res(null); }
+      };
+      img.onerror = () => res(null);
+      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    });
+  }
+  function tplPicFiles(max) {                 // 양식 안 그림 파일(BinData) → File
+    const out = [];
+    TPL.files.forEach((data, name) => {
+      if (out.length >= max || !/^BinData\/.+\.(png|jpe?g|gif|bmp)$/i.test(name)) return;
+      const ext = name.split('.').pop().toLowerCase();
+      out.push(new File([data], name.split('/').pop(), { type: ext === 'png' ? 'image/png' : ext === 'gif' ? 'image/gif' : ext === 'bmp' ? 'image/bmp' : 'image/jpeg' }));
+    });
+    return out;
+  }
+  const TPLAI_SCHEMA = {
+    type: 'OBJECT',
+    properties: {
+      kind: { type: 'STRING', enum: ['letter', 'blank', 'image', 'notLetter'] },
+      title: { type: 'INTEGER' }, date: { type: 'INTEGER' }, school: { type: 'INTEGER' },
+      blocks: { type: 'ARRAY', items: { type: 'OBJECT', properties: { k: { type: 'INTEGER' }, role: { type: 'STRING', enum: ['head', 'greeting', 'body', 'date', 'school', 'slip', 'back', 'blank'] } }, required: ['k', 'role'] } },
+      memo: { type: 'STRING' }, reason: { type: 'STRING' }
+    },
+    required: ['kind', 'title', 'date', 'school', 'blocks', 'reason']
+  };
+  function tplWherePos(i) {
+    let n = TPL.domPs[i].parentElement;
+    while (n && n.localName !== 'sec') {
+      if (n.localName === 'tc') return '표 칸';
+      if (n.localName === 'drawText') return '글상자';
+      n = n.parentElement;
+    }
+    return '문단';
+  }
+  async function aiAnalyzeTpl() {
+    const st = $('tplStatus'), btn = $('btnTplAi');
+    if (!aiReady()) { $('aiSet').open = true; revealEl($('aiSet')); toast('AI 분석에는 API 키가 필요합니다. 설정 탭에서 키를 넣어 주세요.', 'err'); return; }
+    btn.disabled = true; st.className = 'hint'; st.textContent = 'AI가 양식을 다시 분석하는 중입니다… (호출 1회)';
+    try {
+      const images = [];
+      try {
+        const m = await rhwp();
+        const doc = new m.HwpDocument(TPL.u8);
+        const im = await svgToJpeg(doc.renderPageSvg(0));
+        if (im) images.push(im);
+        try { if (doc.free) doc.free(); } catch (e) { /* 무시 */ }
+      } catch (e) { /* 그림 없이 글만 보낸다 */ }
+      if (TPL.kind === 'image' || !images.length) for (const f of tplPicFiles(1)) { try { images.push(await shrinkImage(f)); } catch (e) { /* 무시 */ } }
+      const lines = [];
+      TPL.own.forEach((t, i) => { if (t.trim() && lines.length < 280) lines.push('#' + i + ' k' + TPL.topOf[i] + ' [' + tplWherePos(i) + '] ' + JSON.stringify(t.trim().slice(0, 90))); });
+      const kids = TPL.domKids.map((k, i) => 'k' + i + (k.getAttribute('pageBreak') === '1' ? '(새 쪽)' : '') + ': ' + (xmlAll(k, 't').map((t) => t.textContent).join(' ').replace(/\s+/g, ' ').trim().slice(0, 60) || (k.getElementsByTagNameNS('*', 'pic').length ? '[그림]' : '[빈 줄]')));
+      const prompt = [
+        '너는 한국 학교 가정통신문(한글 문서)의 구조를 분석한다. 아래는 문서의 최상위 묶음(k) 목록과 문단(#번호) 목록이며, 첫 쪽 그림이 함께 올 수 있다.',
+        '1) kind: "letter"(내용이 채워진 지난 가정통신문), "blank"(제목·본문 자리가 비었거나 ‘제목/내용’ 표시만 있는 양식), "image"(문서 전체가 그림이라 글자가 거의 없음), "notLetter"(가정통신문이 아닌 자료: 결과 보고, 설문 결과, 계획서 등).',
+        '2) blocks: 모든 묶음 k의 역할 — head(머리: 학교명·로고·교훈·발행 정보·제목 글상자), greeting(인사말), body(본문·표), date(발행일 줄), school(학교장 줄), slip(절취선 아래 회신서부터 귀중/귀하 줄까지), back(회신서 뒤나 다음 쪽의 참고 자료), blank(빈 줄).',
+        '3) title: 이 통신문의 제목 문단 #번호(머리 안 글상자·표 칸일 수 있다. ‘가정통신문’이라는 글씨나 학교명·교훈은 제목이 아니다). date: 발행일 문단 #번호(머리 표의 날짜 칸일 수 있다. 회신서 안 날짜는 아니다). school: 학교장 문단 #번호. 없으면 -1.',
+        '4) memo: kind가 image나 notLetter면 그림·자료에서 읽은 핵심 내용을 가정통신문 작성용 메모로 정리한다(날짜·장소·대상·수치는 그대로, 읽기 어려우면 [확인 필요]). 그 밖에는 "".',
+        '5) reason: 판단 근거 한 문장.',
+        '', '[묶음]', kids.join('\n'), '', '[문단]', lines.join('\n') || '(글자 없음)', '',
+        '[출력] JSON만: {"kind":"letter","title":-1,"date":-1,"school":-1,"blocks":[{"k":0,"role":"head"}],"memo":"","reason":""}'
+      ].join('\n');
+      const out = await callAi(prompt, TPLAI_SCHEMA, images);
+      const t = out.text, obj = JSON.parse(t.slice(t.indexOf('{'), t.lastIndexOf('}') + 1));
+      const hash = await tplHash();
+      try { localStorage.setItem('gtm.tplai.' + hash, JSON.stringify(obj)); } catch (e) { /* 무시 */ }
+      tplApplyRoles(obj, true);
+      toast('AI 분석을 반영했습니다. ' + (obj.reason || ''));
+    } catch (e) {
+      console.error(e); st.className = 'hint err'; st.textContent = 'AI 분석에 실패했습니다: ' + (e.message || e);
+    } finally { btn.disabled = false; }
+  }
+  function tplApplyRoles(r, fresh) {          // AI가 정한 역할로 자리를 다시 잡는다 (번호를 검증하고 쓴다)
+    const S = TPL.slots, n = TPL.domKids.length, P = TPL.domPs.length;
+    const ok = (id) => Number.isInteger(id) && id >= 0 && id < P && TPL.own[id].trim();
+    const role = new Array(n).fill('');
+    (Array.isArray(r.blocks) ? r.blocks : []).forEach((b) => { if (b && Number.isInteger(b.k) && b.k >= 0 && b.k < n) role[b.k] = String(b.role || ''); });
+    const ks = (...rs) => role.map((x, i) => (rs.includes(x) ? i : -1)).filter((i) => i >= 0);
+    const head = ks('head');
+    TPL.headK = head.length ? Math.max(...head.filter((k) => k <= (head[0] + 3))) : -1;
+    S.title = ok(r.title) ? r.title : -1;
+    S.date = ok(r.date) ? r.date : -1;
+    S.school = ok(r.school) ? r.school : -1;
+    S.body = -1; S.insertK = -1;
+    let body = ks('greeting', 'body');
+    if (S.title >= 0) body = body.filter((k) => k !== TPL.topOf[S.title]);
+    body = body.filter((k) => k > 0);           // 첫 문단(구역 설정)은 통째로 바꾸지 않는다
+    S.from = body.length ? body[0] : -1; S.to = body.length ? body[body.length - 1] : -1;
+    const slip = ks('slip');
+    S.slipFrom = slip.length ? slip[0] : -1;
+    TPL.guiK = slip.length ? slip[slip.length - 1] : -1;
+    TPL.endK = S.date >= 0 && TPL.topOf[S.date] > TPL.headK ? TPL.topOf[S.date] : S.school >= 0 ? TPL.topOf[S.school] : (S.to >= 0 ? S.to + 1 : n);
+    TPL.drop = new Set(slip);
+    TPL.schoolName = '';
+    if (S.school >= 0) { const nm = TPL.own[S.school].replace(/[\s\[\]()（）]/g, '').replace(/(직인|\().*$/, '').replace(/장$/, ''); if (/학교$/.test(nm)) TPL.schoolName = nm; }
+    TPL.kind = ['letter', 'blank', 'image', 'notLetter'].includes(r.kind) ? r.kind : TPL.kind;
+    TPL.rwRec = TPL.kind === 'letter';
+    TPL.aiRoles = true;
+    if (fresh) TPL.rw = TPL.rwRec;
+    if ((TPL.kind === 'image' || TPL.kind === 'notLetter') && r.memo) TPL.aiMemo = String(r.memo);
+    if (TPL.kind === 'image' || TPL.kind === 'notLetter') { TPL.held = true; TPL.on = false; }
+    else { TPL.held = false; TPL.on = true; }
+    RW.segs = null; RW.edits.clear();
+    if (TPL.schoolName && $('school').value.replace(/\s/g, '') !== TPL.schoolName) $('school').value = TPL.schoolName;
+    tplSave(); tplUi(); tplRebuild(); rwModeUi();
+  }
+  $('btnTplAi').addEventListener('click', aiAnalyzeTpl);
+  /* 그림 문서·자료 파일 처리 */
+  function tplHeldUse(asTemplate) {
+    if (asTemplate) { TPL.held = false; TPL.on = true; }
+    else {
+      const files = tplPicFiles(TPL.kind === 'image' ? 1 : 4);
+      const text = TPL.aiMemo || TPL.own.map((t) => t.trim()).filter(Boolean).join('\n').slice(0, 2500);
+      if (text) $('memo').value = ($('memo').value.trim() ? $('memo').value.trim() + '\n\n' : '') + '[올린 자료에서]\n' + text;
+      if (files.length) addImgs(files);
+      TPL.held = false; TPL.on = false;
+      showTab('write');
+      toast(TPL.kind === 'image' ? '그림을 메모 자료로 넣었습니다. “AI로 작성”을 누르면 그림 속 내용을 읽어 새로 만듭니다.' : '자료의 글과 그림을 메모에 넣었습니다. 이 자료로 안내할 내용을 적고 “AI로 작성”을 누르세요.');
+    }
+    tplSave(); tplUi(); tplRebuild(); rwModeUi();
+  }
+
+  /* ======== 왼쪽 화면: 단계별 탭 ======== */
+  const TABS = [['tpl', '양식'], ['write', '① 작성'], ['edit', '② 다듬기'], ['save', '③ 저장'], ['set', '설정']];
+  function showTab(k) {
+    document.querySelectorAll('.tabpane').forEach((p) => { p.hidden = p.dataset.pane !== k; });
+    document.querySelectorAll('.tabbar .tab').forEach((b) => { b.classList.toggle('on', b.dataset.tab === k); b.setAttribute('aria-selected', b.dataset.tab === k ? 'true' : 'false'); });
+    LS.set('gtm.tab', k);
+  }
+  function revealEl(el) { const p = el && el.closest && el.closest('.tabpane'); if (p) showTab(p.dataset.pane); }
+  function tabBadges() {
+    const set = (k, v) => { const b = $('tb_' + k); if (b) b.textContent = v || ''; };
+    let need = 0;
+    if (TPL.on && TPL.rw && RW.segs) RW.segs.list.forEach((sg) => { need += (rwCur(sg.i).match(/\[확인 필요\]/g) || []).length; });
+    else need = (sheet.textContent.match(/\[확인 필요\]/g) || []).length;
+    set('edit', need ? '확인 ' + need : (TPL.on && TPL.rw && RW.edits.size ? '고침 ' + RW.edits.size : ''));
+    set('tpl', TPL.on ? '✓' : TPL.held ? '!' : '');
+    set('set', aiReady() ? '' : '키');
+  }
+  (function makeTabs() {
+    const panel = document.querySelector('.panel');
+    const byH = (txt) => Array.from(panel.children).find((c) => { const hd = c.querySelector(':scope > h2, :scope > summary'); return hd && hd.textContent.trim().startsWith(txt); });
+    const map = {
+      tpl: [$('tplSet')],
+      write: [byH('문서 유형'), byH('대상'), $('aiBox'), byH('기본 내용')],
+      edit: [$('fillGroup'), $('rwGroup'), $('detail')],
+      save: [$('pcGroup'), $('gianSet')],
+      set: [$('aiSet'), $('schoolSet')]
+    };
+    const bar = h('div', { class: 'tabbar', role: 'tablist' });
+    const panes = [];
+    TABS.forEach(([k, label]) => {
+      const b = h('button', { type: 'button', class: 'tab', role: 'tab', 'data-tab': k }, h('span', null, label), h('span', { class: 'tbadge', id: 'tb_' + k }));
+      b.addEventListener('click', () => showTab(k));
+      bar.append(b);
+      const pane = h('div', { class: 'tabpane', 'data-pane': k, role: 'tabpanel' });
+      map[k].filter(Boolean).forEach((el) => pane.append(el));
+      if (k === 'tpl') pane.prepend(h('p', { class: 'tabintro' }, '학교 한글 양식이나 작년 가정통신문을 올리면 그 모양 그대로 씁니다. 없으면 건너뛰세요(기본 양식).'));
+      if (k === 'write') pane.prepend(h('p', { class: 'tabintro' }, '문서 유형과 대상을 고르고, 메모(또는 작년 문서에 바뀔 내용)를 적은 뒤 AI 버튼을 누르세요.'));
+      if (k === 'edit') pane.prepend(h('p', { class: 'tabintro' }, '노란 [확인 필요]를 채우고, 고칠 문장만 고칩니다. 오른쪽 용지에서 바로 고쳐도 됩니다.'));
+      if (k === 'save') pane.prepend(h('p', { class: 'tabintro' }, '아래 “한글 파일로 저장”을 누르면 저장 전 점검이 먼저 나옵니다. 기안문도 여기서 만듭니다.'));
+      panes.push(pane);
+    });
+    panel.prepend(bar);
+    let after = bar;
+    panes.forEach((p) => { after.after(p); after = p; });
+    const actions = panel.querySelector(':scope > .actions');
+    if (actions) { actions.classList.add('sticky-actions'); panel.append(actions); }
+    ['tplSet', 'aiSet', 'schoolSet', 'gianSet'].forEach((id) => { if ($(id)) $(id).open = true; });
+    /* 자주 안 쓰는 칸은 ‘더 보기’로 접는다 */
+    const fold = (els, label) => {
+      els = els.filter(Boolean);
+      if (!els.length) return;
+      const d = h('details', { class: 'more' }, h('summary', null, label));
+      els[0].before(d);
+      els.forEach((el) => d.append(el));
+    };
+    fold([$('cat') && $('cat').closest('label')], '더 보기 — 통신문 분류 직접 고르기');
+    fold([$('issueNo') && $('issueNo').closest('.row2')], '더 보기 — 발행 호수 · 담당·문의처');
+    fold([$('musts') && $('musts').closest('label'), $('volume') && $('volume').closest('label')], '더 보기 — 꼭 지킬 것 · 내용의 양');
+  })();
+  showTab(LS.get('gtm.tab') || 'write');
+  $('aiKey').addEventListener('input', tabBadges);
 
   /* ======== 확인 창 ======== */
   function ask(title, lines, buttons) {
@@ -4131,7 +4414,7 @@
   $('btnAi').addEventListener('click', async () => {
     const st = $('aiStatus'), btn = $('btnAi');
     const fail = (m) => { st.textContent = m; st.className = 'hint err'; };
-    if (!aiReady()) { $('aiSet').open = true; fail('위의 API 설정에서 API 키를 입력해 주세요.'); return; }
+    if (!aiReady()) { $('aiSet').open = true; revealEl($('aiSet')); fail('위의 API 설정에서 API 키를 입력해 주세요.'); return; }
     if (TPL.on && TPL.rw && RW.segs) { await aiRewrite(); return; }
     if (!$('memo').value.trim() && !memoImgs.length) { fail('핵심 문구를 입력하거나 이미지를 넣어 주세요.'); return; }
     if (!(await aiPreCheck())) return;
