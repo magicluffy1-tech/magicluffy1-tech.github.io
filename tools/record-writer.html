@@ -514,16 +514,17 @@ li.err .fc-lv{color:var(--bad)} li.warn .fc-lv{color:var(--warn)} li.info .fc-lv
       <p class="note" style="margin:8px 0 0"><span id="fc-planinfo"></span> 다른 탭에서 결과를 고쳤다면 <button type="button" class="fc-sm" id="fc-reload">다시 불러오기</button></p>
     </div>
     <div id="fc-src-file" hidden>
-      <p class="note" style="margin:0 0 8px">자율·자치활동, 진로활동 특기사항(나이스 업로드 양식)과 동아리활동 학생부 자료(출력물)를 함께 올릴 수 있습니다. 여러 반 파일도 한꺼번에 됩니다. 파일은 이 브라우저 안에서만 처리됩니다.</p>
+      <p class="note" style="margin:0 0 8px">자율·자치활동, 진로활동 특기사항(나이스 업로드 양식)과 나이스 출력물(동아리활동 학생부 자료, 수상경력, 봉사활동, 독서활동, 자유학기활동, 세부능력 및 특기사항, 행동특성 및 종합의견)을 함께 올릴 수 있습니다. 여러 반 파일도 한꺼번에 됩니다. 파일은 이 브라우저 안에서만 처리됩니다.</p>
       <div id="fc-drop"><b>엑셀 파일을 여기로 끌어다 놓거나</b> <button type="button" id="fc-pick">파일 선택</button><input type="file" id="fc-file" accept=".xlsx,.xls,.csv" multiple hidden></div>
       <div class="fc-files" id="fc-files"></div>
     </div>
   </div>
   <div class="fc-step">
     <h2><span class="n">2</span>임원 재임기간</h2>
-    <p class="note" style="margin:0 0 10px">학교 학사일정의 학기 시작일·종료일을 넣으면 1학기·2학기·연간 재임기간을 만들어 본문 속 기간과 맞춰 봅니다. 입력한 날짜는 이 브라우저에 저장됩니다.</p>
+    <p class="note" style="margin:0 0 10px">학교 학사일정의 학기 시작일·종료일을 넣으면 1학기·2학기·연간 재임기간을 만들어 본문 속 기간과 맞춰 봅니다. 3학년은 졸업식 날짜를 넣으면 2학기·연간 재임기간이 졸업일에 끝나는 것으로 점검합니다. 입력한 날짜는 이 브라우저에 저장됩니다.</p>
     <div class="fc-term"><b>1학기</b><input type="text" id="fc-s1" placeholder="2026.03.01."><span>~</span><input type="text" id="fc-e1" placeholder="2026.08.19.">
       <b style="margin-left:12px">2학기</b><input type="text" id="fc-s2" placeholder="2026.08.20."><span>~</span><input type="text" id="fc-e2" placeholder="2027.02.28.">
+      <b style="margin-left:12px">졸업식</b><input type="text" id="fc-gr" placeholder="2027.01.08."><span class="note">(3학년)</span>
       <button type="button" class="primary" id="fc-apply">적용</button></div>
     <div class="fc-stdlist" id="fc-std"></div>
     <div class="fc-subh">본문에서 찾은 재임기간</div>
@@ -1875,6 +1876,7 @@ var FC=(function(){
   const stuKey=e=>`${e.grade}-${e.cls}-${e.no}-${e.name}`;
   const areaShort=a=>a.replace(' 및 종합의견','').replace(/활동$/,'');
   const ents=()=>F.mode==='app'?F.appEntries.filter(e=>F.areasOn&&F.areasOn[e.area]):F.fileEntries;
+  const isRec=e=>['award','volunteer','reading'].includes(e.kind);
   const isEdited=e=>e.text!==e.orig||str(e.hope)!==str(e.hopeOrig);
   const q=s=>document.querySelector('#pane-final '+s);
 
@@ -1902,10 +1904,11 @@ var FC=(function(){
   const EN_OK=new Set('AI SNS CEO PD VR AR XR MR IT ICT SW HW UCC DNA RNA CCTV PPT PC CPU GPS LED UN UNESCO UNICEF ESG STEAM NGO TV CD DVD USB IOT SF MBTI QR OX MC UX UI GMO PET OTT'.split(' '));
   const RULES=[
     {re:/대회/g,lv:'err',t:'‘대회’ 명칭 사용',m:'‘대회’라는 용어는 수상경력 외 항목에 쓸 수 없음'},
-    {re:/수상(하|함|했|한|을|자|작|실적|경력)|입상|표창|상장|감사장|공로상|최우수상|우수상|장려상|금상|은상|상을 받|상을 수상/g,lv:'err',t:'수상 관련 내용',m:'수상 사실은 수상경력 외 어떤 항목에도 기재 불가'},
+    {re:/수상(하|함|했|한|을|자|작|실적|경력)|입상|표창|상장|감사장|공로상|최우수상|우수상|장려상|금상|은상|(?<![가-힣])상을 받|상을 수상/g,lv:'err',t:'수상 관련 내용',m:'수상 사실은 수상경력 외 어떤 항목에도 기재 불가'},
     {re:/TOEIC|TOEFL|TEPS|HSK|JLPT|JPT|DELF|DALF|토익|토플|텝스|한자\s?능력|한자\s?급수/gi,lv:'err',t:'공인어학시험·한자급수',m:'공인어학시험 성적·참여 사실 기재 불가'},
     {re:/자격증|자격\s?취득|인증\s?시험|급\s?취득|급\s?합격/g,lv:'err',t:'자격증·인증시험',m:'자격증 명칭·취득 사실, 인증시험 참여·성적 기재 불가'},
-    {re:/소논문|논문|학회|학술지|연구\s?보고서/g,lv:'err',t:'논문·소논문',m:'논문 등재·발표, 소논문(연구보고서) 작성 사실 기재 불가'},
+    {re:/소논문|연구\s?보고서/g,lv:'err',t:'소논문',m:'소논문(연구보고서) 작성 사실 기재 불가'},
+    {re:/논문|학회|학술지/g,lv:'warn',t:'논문·학회 언급',m:'논문 등재·발표 사실은 기재 불가. 단순 언급인지 확인'},
     {re:/출간|출판|저서/g,lv:'warn',t:'도서 출간 여부',m:'도서 출간 사실은 기재 불가. 진로 관심 등 다른 뜻인지 확인'},
     {re:/특허|실용신안|출원|상표\s?등록|디자인\s?등록/g,lv:'err',t:'지식재산권',m:'특허·실용신안 등 출원·등록 사실 기재 불가'},
     {re:/해외|어학\s?연수|국외|유학/g,lv:'warn',t:'해외 활동 여부',m:'어학연수·해외봉사 등 해외 활동은 기재 불가. 단순 주제 언급인지 확인'},
@@ -1920,11 +1923,18 @@ var FC=(function(){
   const NOUN_FIX=[['만듬','만듦'],['만들음','만듦'],['이끌음','이끎'],['이끔','이끎'],['힘듬','힘듦'],['베품','베풂']];
   function simil(p,k){const [a,b]=p.split('-'),[c,d]=k.split('-');return (a===c?2:0)+(b===d?2:0)+(S2(p)?1:0)}
   function S2(p){return !!F.std[p]}
+  const is3=e=>+e.grade===3;
+  function allowedFor(e){const g3=is3(e),a=new Set(F.exceptions);for(const [k,m] of Object.entries(F.std))if(m.g==='all'||(m.g==='3'&&g3)||(m.g==='n3'&&!g3))a.add(k);return a}
+  const stdLabel=p=>F.std[p]?F.std[p].label:'';
 
   function checkEntry(e,ctx){
     const t=e.text,I=[];
     const add=(lv,code,title,msg,start,end,fixes)=>{const frag=start!=null?t.slice(start,end):'';I.push({lv,code,title,msg,start,end,frag,fixes:fixes||[],key:code+'|'+frag})};
     const isClub=e.area.includes('동아리'),isAuto=/자율|자치/.test(e.area),isCareer=e.area.includes('진로'),isBeh=e.area.includes('행동');
+    if(e.kind==='award'||e.kind==='volunteer'||e.kind==='reading'){checkRecords(e,add);return fin(I)}
+    if(e.noSubj)add('warn','nosubj','과목명 확인','‘과목명: 내용’ 형식의 과목명을 찾지 못함');
+    if(e.kind==='free'&&e.hours===0&&!t.trim())add('err','free-0','이수시간 0 사유 없음','이수시간이 0이면 ‘순회교육으로 활동 내용이 없음.’ 등 사유 입력');
+    if(!t.trim()&&e.src==='file'&&e.hak!=null&&e.hak!==''&&e.hak===e.grade){add('warn','empty-now','올해 내용 미입력',`${e.hak}학년 내용이 아직 비어 있음`);return fin(I)}
 
     if(!t.trim()){
       if(isClub){
@@ -1958,9 +1968,12 @@ var FC=(function(){
     {const re=/ {2,}/g;let m;while((m=re.exec(t)))add('warn','space2','이중 공백','공백이 두 칸 이상',m.index,m.index+m[0].length,[{label:'한 칸으로',apply:x=>x.replace(/ {2,}/g,' ')}])}
     if(/^\s|\s$/.test(t.replace(/\n/g,'x')))add('info','trim','앞뒤 공백','문장 앞이나 끝에 공백이 있음',null,null,[{label:'정리',apply:x=>x.trim()}]);
     {const re=/\s+\.|\.{2,}/g;let m;while((m=re.exec(t)))add('warn','dot','마침표 표기','마침표 앞 공백 또는 마침표 중복',m.index,m.index+m[0].length,[{label:'고치기',apply:x=>x.replace(/\s+\./g,'.').replace(/\.{2,}/g,'.')}])}
-    {const re=/[•▶►▷◆◇■□●○★☆※→←↑↓⇒♡♥♠♣◎①-⑳!?~…]|[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu;let m;while((m=re.exec(t)))add('warn','sym','특수문자','특수문자 사용 지양',m.index,m.index+m[0].length)}
+    {const re=/[•▶►▷◆◇■□●○★☆※→←↑↓⇒♡♥♠♣◎①-⑳!?~…]|[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu;let m;while((m=re.exec(t))){if(/[?!~]/.test(m[0])&&inQuote(t,m.index))continue;add('warn','sym','특수문자','특수문자 사용 지양',m.index,m.index+m[0].length)}}
     {const re=/(^|\n)\s*(\d{1,2}[.)]|[가-하][.)]|\(\d{1,2}\)|-)\s/g;let m;while((m=re.exec(t)))add('warn','numbering','문단 번호·불릿','문단 번호나 불릿 사용 지양',m.index+m[1].length,m.index+m[0].length)}
-    {const re=/[A-Za-z]+/g;let m;while((m=re.exec(t))){const w=m[0];if(EN_OK.has(w.toUpperCase()))continue;if(w.length===1&&/\d/.test(t[m.index-1]||''))continue;add('warn','en-'+w,'영문 사용','한글 사용 원칙. 외국인 성명·일반화된 명사·고유명사인지 확인',m.index,m.index+w.length)}}
+    const tags=[];if(e.kind==='free'){const re=/\(([^()]*)\)\((\d+)시간\)/g;let m,sum=0;while((m=re.exec(t))){tags.push([m.index,m.index+m[0].length]);sum+=+m[2]}
+      if(tags.length&&e.hours!==''&&sum!==e.hours)add('warn','free-hours','프로그램 시간 합계 불일치',`특기사항 속 프로그램 시간 합계 ${sum}시간 ≠ 이수시간 ${e.hours}시간`);
+      if(!tags.length&&t.trim())add('info','free-tag','프로그램 표기','‘(프로그램명)(n시간)’ 표기를 찾지 못함')}
+    {const re=/[A-Za-z]+/g;let m;while((m=re.exec(t))){const w=m[0];if(EN_OK.has(w.toUpperCase()))continue;if(tags.some(([a,b])=>m.index>=a&&m.index<b))continue;if(w.length===1)continue;add('warn','en-'+w,'영문 사용','한글 사용 원칙. 외국인 성명·일반화된 명사·고유명사인지 확인',m.index,m.index+w.length)}}
 
     const op=(t.match(/\(/g)||[]).length,cl=(t.match(/\)/g)||[]).length;
     if(op!==cl)add('err','paren','괄호 짝 불일치',`여는 괄호 ${op}개, 닫는 괄호 ${cl}개`);
@@ -1983,9 +1996,11 @@ var FC=(function(){
         const a=new Date(+m[1],+m[2]-1,+m[3]),b=new Date(+m[4],+m[5]-1,+m[6]);
         const key=`${fd(m[1],m[2],m[3])}-${fd(m[4],m[5],m[6])}`,s=m.index,en=s+m[0].length;
         if(a>b)add('err','range-rev','재임기간 순서 오류','시작일이 종료일보다 늦음',s,en);
-        if(F.periods.size&&!F.periods.has(key)){
-          const opts=[...F.periods].sort((p,k)=>simil(k,key)-simil(p,key)).slice(0,3);
-          add('err','range-off','재임기간 불일치',`학사일정(또는 인정한 예외)과 다른 기간: ${key}`,s,en,opts.map(p=>({label:`${F.std[p]?F.std[p]+' ':''}(${p})로`,apply:x=>x.slice(0,s)+`(${p})`+x.slice(en)})));
+        const allow=allowedFor(e),ty=F.term.s1?+F.term.s1.slice(0,4):0;
+        if(F.periods.size&&!(ty&&+e.year&&+e.year!==ty)&&!allow.has(key)){
+          const opts=[...allow].sort((p,k)=>simil(k,key)-simil(p,key)).slice(0,3);
+          const why=F.std[key]?(F.std[key].g==='3'?`${stdLabel(key)} 기간은 3학년에만 해당: ${key}`:`3학년은 졸업일 기준 기간을 써야 함: ${key}`):`학사일정(또는 인정한 예외)과 다른 기간: ${key}`;
+          add('err','range-off','재임기간 불일치',why,s,en,opts.map(p=>({label:`${stdLabel(p)?stdLabel(p)+' ':''}(${p})로`,apply:x=>x.slice(0,s)+`(${p})`+x.slice(en)})));
         }
         if(isAuto&&!/(전교|학년|학급|학생자치회|자치회)/.test(t.slice(Math.max(0,s-35),s)))add('warn','role-scope','임원 구분 표기','자치활동 임원은 ‘전교·학년·학급’ 구분을 함께 적어야 함',Math.max(0,s-12),s);
       }}
@@ -2001,7 +2016,7 @@ var FC=(function(){
     for(const ev of extractEvents(t)){
       const pl=ctx.plan[ev.name.replace(/\s/g,'')];
       if(pl&&!pl.includes(ev.date)){add('err','plan-date','활동 계획표 날짜와 다름',`활동 계획표의 ‘${ev.name}’ 날짜는 ${pl.join(', ')}`,ev.ds,ev.de,pl.slice(0,2).map(d=>({label:`${d}로`,apply:x=>x.slice(0,ev.ds)+d+x.slice(ev.de)})));continue}
-      const g=ctx.events[`${e.grade}|${e.area}|${ev.name}`];if(!g)continue;
+      const g=ctx.events[`${e.grade}|${e.year}|${e.area}|${ev.name}`];if(!g)continue;
       const [top,topN]=Object.entries(g).sort((a,b)=>b[1]-a[1])[0];
       if(ev.date!==top&&topN>=2&&topN>(g[ev.date]||0))add('warn','ev-date','같은 행사 날짜 다름',`‘${ev.name}’을(를) 다른 학생 ${topN}명은 ${top}로 적음`,ev.ds,ev.de,[{label:`${top}로`,apply:x=>x.slice(0,ev.ds)+top+x.slice(ev.de)}]);
     }
@@ -2022,6 +2037,7 @@ var FC=(function(){
       add('warn','hope','희망분야 비어 있음','희망분야가 없으면 ‘진로탐색 중임.’ 또는 ‘현재 진로희망 없음.’ 입력',null,null,[{label:'‘진로탐색 중임.’',hope:'진로탐색 중임.'},{label:'‘현재 진로희망 없음.’',hope:'현재 진로희망 없음.'}]);
     return fin(I);
   }
+  function inQuote(t,i){const b=t.slice(Math.max(0,i-60),i);const q=(b.match(/['‘’"“”]/g)||[]).length;return q%2===1||(b.lastIndexOf('(')>b.lastIndexOf(')'))}
   function fin(I){const u=new Map();for(const x of I){const k=x.key+'@'+x.start;if(!u.has(k))u.set(k,x)}return [...u.values()].sort((a,b)=>ORD[a.lv]-ORD[b.lv]||(a.start??-1)-(b.start??-1))}
 
   function buildCtx(list){
@@ -2031,7 +2047,8 @@ var FC=(function(){
       (ctx.classNames[`${e.grade}-${e.cls}`]??=new Set()).add(e.name);
       if(e.type==='자율동아리')ctx.autoClub[stuKey(e)]=(ctx.autoClub[stuKey(e)]||0)+1;
       if(+e.year)ctx.year=+e.year;
-      for(const ev of extractEvents(e.text)){const g=(ctx.events[`${e.grade}|${e.area}|${ev.name}`]??={});g[ev.date]=(g[ev.date]||0)+1}
+      if(e.kind&&!['prose','free'].includes(e.kind))continue;
+      for(const ev of extractEvents(e.text)){const g=(ctx.events[`${e.grade}|${e.year}|${e.area}|${ev.name}`]??={});g[ev.date]=(g[ev.date]||0)+1}
       for(const s of sentences(e.text)){const k=s.text.replace(/\s/g,'');if(k.length<20)continue;(ctx.sent[k]??=[]).push({id:e.id,sk:stuKey(e),area:e.area,name:e.name})}
     }
     return ctx;
@@ -2044,7 +2061,7 @@ var FC=(function(){
     const g3=$('#grade').value==='3',list=[];
     const mk=(s,sec,sub,area)=>{
       const ref=s.id+'|'+sec+'|'+(sub||''),t=str(rec(s,sec,sub==null?undefined:sub).result),o=old.get(ref);
-      return {id:o?o.id:F.nextId++,ref,src:'app',sid:s.id,sec,sub,area,type:'',dept:'',year:'',grade:'',cls:num(s.cls),no:num(s.no),name:str(s.name).trim()||'(이름 없음)',
+      return {id:o?o.id:F.nextId++,ref,src:'app',sid:s.id,sec,sub,area,type:'',dept:'',year:'',grade:$('#grade').value==='3'?3:'',cls:num(s.cls),no:num(s.no),name:str(s.name).trim()||'(이름 없음)',
         text:t,orig:o?o.orig:t,hope:null,hopeOrig:null,editable:true,ignored:o?o.ignored:new Set(),issues:[]};
     };
     [['behavior','행동특성 및 종합의견'],['autonomy',g3?'자율활동':'자율·자치활동'],['career','진로활동']].forEach(([sec,a])=>scopeFor(sec).forEach(s=>list.push(mk(s,sec,null,a))));
@@ -2078,6 +2095,7 @@ var FC=(function(){
   }
   function parseWorkbook(wb,fname){
     const sheetName=wb.SheetNames[0],rows=XLSX.utils.sheet_to_json(wb.Sheets[sheetName],{header:1,defval:'',raw:true,blankrows:true});
+    const pr=parsePrint(rows,fname);if(pr)return pr;
     const textRe=/특기사항|종합의견|세부능력/;let h=-1;
     for(let i=0;i<Math.min(rows.length,40);i++){const r=rows[i].map(c=>str(c).trim());if(r.includes('성명')&&r.some(c=>textRe.test(c))){h=i;break}}
     if(h<0)return null;
@@ -2110,26 +2128,255 @@ var FC=(function(){
     return {meta:{kind:'table',area,year:f0.year,grade:f0.grade,cls:f0.cls,sheetName},entries:out};
   }
 
+  /* ---- 나이스 출력물(학교생활기록부 ○○) 읽기 ----
+     쪽마다 머리글이 반복되고, 긴 글은 쪽 경계에서 잘려 다음 쪽에 이어진다. 머리글·쪽번호 줄은 건너뛰고 잘린 글은 이어 붙인다. */
+  const nz=c=>str(c).replace(/\s+/g,'');
+  function printTitle(rows){
+    for(let i=0;i<Math.min(rows.length,12);i++)for(const c of rows[i]){const m=str(c).match(/학교생활기록부\s*(.+)$/);if(m)return m[1].replace(/\s+/g,' ').trim()}
+    return '';
+  }
+  function printClass(rows){
+    for(let i=0;i<Math.min(rows.length,14);i++)for(const c of rows[i]){const m=str(c).match(/(?:(\d{4})학년도\s*)?(\d)학년\s*(\d+)반/);if(m)return {cg:+m[2],cls:+m[3]}}
+    return {cg:'',cls:''};
+  }
+  function headerMap(rows,must){
+    for(let i=0;i<Math.min(rows.length,40);i++){
+      const r=rows[i].map(nz);
+      if(!must.every(l=>r.some(c=>c===l||c.startsWith(l))))continue;
+      const map={},put=(row)=>row.map(nz).forEach((c,j)=>{if(c&&!(c in map))map[c]=j});
+      put(rows[i]);if(rows[i+1])put(rows[i+1]);
+      const col=l=>{if(l in map)return map[l];const k=Object.keys(map).find(x=>x.startsWith(l));return k?map[k]:-1};
+      const labels=new Set(Object.keys(map));
+      return {h:i,col,labels};
+    }
+    return null;
+  }
+  function isNoise(r,labels){
+    const cells=r.map(c=>str(c).trim()).filter(Boolean);
+    if(!cells.length)return true;
+    if(cells.includes('/'))return true;
+    if(cells.some(c=>/^학교생활기록부/.test(c)))return true;
+    if(cells.length===1&&/^\d{4}\.\d{2}\.\d{2}\.?$/.test(cells[0]))return true;                          // 쪽 번호 줄 (1 / 20 학교명)
+    if(cells.length<=2&&cells.some(c=>/^\d학년\s*\d+반$/.test(c)))return true;
+    if(cells.some(c=>labels.has(nz(c))&&/[가-힣]/.test(c)&&nz(c).length>=2&&['번호','성명','영역','학년(학기)'].includes(nz(c))))return true;
+    return false;
+  }
+  const yearOf=(cg,hak)=>{const base=schoolYear();return cg&&hak?base-(cg-hak):base};
+  function parsePrint(rows,fname){
+    const title=printTitle(rows);if(!title)return null;
+    const {cg,cls}=printClass(rows);
+    const mkE=(o)=>Object.assign({type:'',dept:'',grade:cg,cls,hope:null,editable:false,kind:'prose',joined:false},o);
+    const out=[];
+    if(/행동\s*특성/.test(title)){
+      const H=headerMap(rows,['번호','성명','학년']);if(!H)return null;
+      const cT=H.col('행동특성및종합의견');let cur=null,last=null;
+      for(let i=H.h+1;i<rows.length;i++){const r=rows[i];if(isNoise(r,H.labels))continue;
+        const nm=str(r[H.col('성명')]).trim(),no=num(r[H.col('번호')]),hak=num(r[H.col('학년')]),t=str(r[cT]);
+        if(nm)cur={no,name:nm};if(!cur)continue;
+        if(hak!==''){last=mkE({area:'행동특성 및 종합의견',dept:hak+'학년',hak,year:yearOf(cg,hak),no:cur.no,name:cur.name,text:t});out.push(last)}
+        else if(t&&last&&last.name===cur.name){last.text+=t;last.joined=true}
+      }
+      return {meta:{kind:'print',area:'행동특성 및 종합의견',grade:cg,cls},entries:out};
+    }
+    if(/세부능력/.test(title)){
+      const H=headerMap(rows,['번호','성명','학년']);if(!H)return null;
+      const cT=H.col('세부능력및특기사항'),blocks=[];let cur=null,blk=null;
+      for(let i=H.h+1;i<rows.length;i++){const r=rows[i];if(isNoise(r,H.labels))continue;
+        const nm=str(r[H.col('성명')]).trim(),no=num(r[H.col('번호')]),hak=num(r[H.col('학년')]),t=str(r[cT]);
+        if(nm)cur={no,name:nm};if(!cur)continue;
+        if(hak!==''&&(!blk||blk.name!==cur.name||blk.hak!==hak)){blk={no:cur.no,name:cur.name,hak,text:'',parts:0};blocks.push(blk)}
+        if(blk&&t){blk.text+=t;blk.parts++}
+      }
+      const HEAD=/^(\(\d학기\))?\s*([^:\n()]{1,20}?)\s*(\([^)\n]{1,10}\))?\s*:\s*/;
+      for(const b of blocks){
+        let curS=null;
+        for(const line of b.text.split('\n')){
+          if(!line.trim())continue;
+          const m=line.match(HEAD);
+          if(m&&!/[.。]/.test(m[2])){curS=mkE({area:'세특('+m[2].trim()+')',dept:`${b.hak}학년${m[1]?' '+m[1]:''}${m[3]?' '+m[3]:''}`,hak:b.hak,year:yearOf(cg,b.hak),no:b.no,name:b.name,text:line.slice(m[0].length),joined:b.parts>1});out.push(curS)}
+          else if(curS)curS.text+=(curS.text?' ':'')+line;
+          else{curS=mkE({area:'세특(과목명 없음)',dept:b.hak+'학년',hak:b.hak,year:yearOf(cg,b.hak),no:b.no,name:b.name,text:line,noSubj:true});out.push(curS)}
+        }
+      }
+      return {meta:{kind:'print',area:'교과 세부능력 및 특기사항',grade:cg,cls},entries:out};
+    }
+    if(/자유학기/.test(title)){
+      const H=headerMap(rows,['번호','성명','학년','학기']);if(!H)return null;
+      const cA=H.col('영역'),cH=H.col('시간'),cT=H.col('특기사항');let cur=null,last=null,hak='',sem='';
+      for(let i=H.h+1;i<rows.length;i++){const r=rows[i];if(isNoise(r,H.labels))continue;
+        const nm=str(r[H.col('성명')]).trim(),no=num(r[H.col('번호')]),a=str(r[cA]).trim(),t=str(r[cT]);
+        if(nm){if(!cur||cur.name!==nm)last=null;cur={no,name:nm}}if(!cur)continue;
+        if(num(r[H.col('학년')])!=='')hak=num(r[H.col('학년')]);if(num(r[H.col('학기')])!=='')sem=num(r[H.col('학기')]);
+        if(a){last=mkE({area:'자유학기('+a+')',dept:`${hak}학년 ${sem}학기`,hak,year:yearOf(cg,hak),no:cur.no,name:cur.name,text:t,hours:num(r[cH]),kind:'free'});out.push(last)}
+        else if(t&&last&&last.name===cur.name){last.text+=t;last.joined=true}
+      }
+      return {meta:{kind:'print',area:'자유학기활동상황',grade:cg,cls},entries:out};
+    }
+    if(/독서/.test(title)){
+      const H=headerMap(rows,['번호','성명','학년','학기']);if(!H)return null;
+      const cS=H.col('과목또는영역'),cY=H.col('학년도'),cB=H.col('독서활동상황');const by=new Map();let cur=null,hak='',yr='';
+      for(let i=H.h+1;i<rows.length;i++){const r=rows[i];if(isNoise(r,H.labels))continue;
+        const nm=str(r[H.col('성명')]).trim(),no=num(r[H.col('번호')]);
+        if(nm){cur={no,name:nm};hak='';yr=''}if(!cur)continue;
+        if(num(r[H.col('학년')])!=='')hak=num(r[H.col('학년')]);if(num(r[cY])!=='')yr=num(r[cY]);
+        const k=cur.no+'|'+cur.name;if(!by.has(k))by.set(k,{cur,items:[]});
+        by.get(k).items.push({subj:str(r[cS]).trim(),hak,sem:num(r[H.col('학기')]),year:yr||yearOf(cg,hak),books:str(r[cB]).trim()});
+      }
+      for(const {cur:c,items} of by.values()){
+        let text='';const recs=[];
+        for(const it of items){const pre=`[${it.hak}학년 ${it.sem}학기 · ${it.subj||'영역 없음'}] `;const s=text.length+pre.length;text+=pre+it.books+'\n';recs.push({...it,start:s,end:s+it.books.length})}
+        out.push(mkE({area:'독서활동',no:c.no,name:c.name,text:text.trimEnd(),kind:'reading',recs,year:items[0]&&items[0].year}));
+      }
+      return {meta:{kind:'print',area:'독서활동상황',grade:cg,cls},entries:out};
+    }
+    if(/수상/.test(title)){
+      const H=headerMap(rows,['번호','성명','수상명']);if(!H)return null;
+      const cH=H.col('학년(학기)'),cG=H.col('등급(위)'),cD=H.col('수상연월일'),cO=H.col('수여기관'),cP=H.col('참가대상(참가인원)');
+      const by=new Map();let cur=null,hak='',sem='';
+      for(let i=H.h+1;i<rows.length;i++){const r=rows[i];if(isNoise(r,H.labels))continue;
+        const nm=str(r[H.col('성명')]).trim(),no=num(r[H.col('번호')]),aw=str(r[H.col('수상명')]).trim();
+        if(nm)cur={no,name:nm};if(!cur||!aw)continue;
+        if(num(r[cH])!=='')hak=num(r[cH]);if(num(r[cH+1])!=='')sem=num(r[cH+1]);
+        const k=cur.no+'|'+cur.name;if(!by.has(k))by.set(k,{cur,items:[]});
+        by.get(k).items.push({hak,sem,award:aw,rank:str(r[cG]).trim(),date:str(r[cD]).trim(),org:str(r[cO]).trim(),target:str(r[cP]).trim()});
+      }
+      for(const {cur:c,items} of by.values()){
+        let text='';const recs=[];
+        for(const it of items){const line=`[${it.hak}-${it.sem}] ${it.award}${it.rank?' · '+it.rank:''} · ${it.date} · ${it.org} · ${it.target}`;recs.push({...it,start:text.length,end:text.length+line.length,year:yearOf(cg,it.hak)});text+=line+'\n'}
+        out.push(mkE({area:'수상경력',no:c.no,name:c.name,text:text.trimEnd(),kind:'award',recs}));
+      }
+      return {meta:{kind:'print',area:'수상경력',grade:cg,cls},entries:out};
+    }
+    if(/봉사/.test(title)){
+      const H=headerMap(rows,['번호','성명','학년','일자또는기간']);if(!H)return null;
+      const cD=H.col('일자또는기간'),cP=H.col('장소또는주관기관명'),cA=H.col('활동내용'),cH=H.col('시간'),cY=H.col('시간누계(학년별)'),cT=H.col('시간누계(전체)');
+      const by=new Map();let cur=null,hak='';
+      for(let i=H.h+1;i<rows.length;i++){const r=rows[i];if(isNoise(r,H.labels))continue;
+        const nm=str(r[H.col('성명')]).trim(),no=num(r[H.col('번호')]),d=str(r[cD]).trim();
+        if(nm){if(!cur||cur.name!==nm)hak='';cur={no,name:nm}}if(!cur||!d)continue;
+        if(num(r[H.col('학년')])!=='')hak=num(r[H.col('학년')]);
+        const k=cur.no+'|'+cur.name;if(!by.has(k))by.set(k,{cur,items:[]});
+        const f=v=>{const x=parseFloat(str(v));return isNaN(x)?null:x};
+        by.get(k).items.push({hak,date:d,place:str(r[cP]).trim(),act:str(r[cA]).trim(),h:f(r[cH]),cumY:f(r[cY]),cumT:f(r[cT])});
+      }
+      for(const {cur:c,items} of by.values()){
+        let text='';const recs=[];
+        for(const it of items){const line=`[${it.hak}학년] ${it.date} · ${it.place} · ${it.act||'(활동 내용 없음)'} · ${it.h??'?'}시간 (누계 ${it.cumY??'?'}/${it.cumT??'?'})`;recs.push({...it,start:text.length,end:text.length+line.length,year:yearOf(cg,it.hak)});text+=line+'\n'}
+        out.push(mkE({area:'봉사활동',no:c.no,name:c.name,text:text.trimEnd(),kind:'volunteer',recs}));
+      }
+      return {meta:{kind:'print',area:'봉사활동상황',grade:cg,cls},entries:out};
+    }
+    return null;
+  }
+
+  /* ---- 표 형식 항목 점검 (수상·봉사·독서) ---- */
+  function semOfDate(dt){
+    const {e1,s2}=F.term,k=fd(dt.getFullYear(),dt.getMonth()+1,dt.getDate());
+    if(e1&&s2&&+e1.slice(0,4)===dt.getFullYear()-(dt.getMonth()<2?1:0)){if(k<=e1)return 1;if(k>=s2)return 2}
+    const m=dt.getMonth()+1;return m>=3&&m<=7?1:(m===8?0:2);
+  }
+  function syOf(dt){return dt.getMonth()<2?dt.getFullYear()-1:dt.getFullYear()}
+  function parseOne(s){const m=str(s).match(/^(\d{4})\.(\d{2})\.(\d{2})\.$/);return m&&validD(+m[1],+m[2],+m[3])?new Date(+m[1],+m[2]-1,+m[3]):null}
+  function checkRecords(e,add){
+    if(e.kind==='award'){
+      const seen=new Map();
+      for(const r of e.recs){
+        const at=(lv,c,t,m,fx)=>add(lv,c,t,m,r.start,r.end,fx);
+        if(!/학교장$/.test(r.org))at('err','aw-org','교외상 의심',`수여기관이 ‘${r.org||'(없음)'}’임. 교내상만 입력하며 수여기관은 ‘○○중학교장’`);
+        if(/교육감|교육장|시장|군수|구청장|도지사|국회|장관|협회|재단|이사장|운영위원장|동문회|학부모회|교외/.test(r.award+r.org))at('err','aw-ext','입력 불가 상',`교외상·운영위원장상·재단이사장상·동문회장상·학부모회장상 등은 입력 불가`);
+        const dt=parseOne(r.date);
+        if(!dt)at('err','aw-date','수상연월일 형식',`‘${r.date}’ → 연.월.일. 형식(예: 2025.06.10.)`);
+        else{
+          if(r.year&&syOf(dt)!==r.year)at('err','aw-year','학년과 수상일 불일치',`${r.hak}학년(${r.year}학년도) 수상인데 수상일이 ${syOf(dt)}학년도임`);
+          const sm=semOfDate(dt);if(sm&&r.sem&&sm!==r.sem)at('warn','aw-sem','학기와 수상일 확인',`${r.sem}학기로 입력했지만 수상일(${r.date})은 ${sm}학기로 보임`);
+        }
+        if(/교과우수상/.test(r.award)){if(r.target!=='수강자')at('warn','aw-subjtarget','교과우수상 참가대상','교과우수상은 참가대상을 ‘수강자’로 쓰고 참가인원은 입력하지 않음')}
+        else if(!/\(\d+명\)$/.test(r.target.replace(/\s/g,'')))at('warn','aw-target','참가대상(참가인원) 표기','‘전교생(48명)’처럼 참가대상과 인원을 함께 입력');
+        if(/^표창장/.test(r.award)&&r.rank)at('warn','aw-rankp','표창장 등급','표창장은 등급(위)을 비워 둠');
+        if(r.rank&&!/^[가-힣\s]+\(\d+위\)$/.test(r.rank))at('warn','aw-rank','등급(위) 표기',`‘${r.rank}’ → ‘금상(1위)’처럼 상장에 적힌 대로`);
+        if(/단체|응원상|당선증|임명장|인증서/.test(r.award))at('err','aw-group','입력 불가 수상','단체수상·당선증·임명장·인증서는 입력 불가');
+        const k=r.award.replace(/\s/g,'')+'|'+r.date;if(seen.has(k))at('warn','aw-dup','같은 상 중복','같은 수상명·수상일이 두 번 입력됨');seen.set(k,1);
+      }
+    }
+    if(e.kind==='volunteer'){
+      const day=new Map(),sumY={},sumT={v:0};
+      for(const r of e.recs){
+        const at=(lv,c,t,m)=>add(lv,c,t,m,r.start,r.end);
+        const rg=r.date.replace(/\s/g,'').match(/^(\d{4}\.\d{2}\.\d{2}\.)(?:-(\d{4}\.\d{2}\.\d{2}\.))?$/);
+        const d1=rg&&parseOne(rg[1]),d2=rg&&rg[2]?parseOne(rg[2]):null;
+        if(!rg||!d1||(rg[2]&&!d2))at('err','vo-date','일자 형식',`‘${r.date}’ → ‘2025.03.04.’ 또는 ‘2025.08.19. - 2025.12.19.’`);
+        else{
+          if(d2&&d2<d1)at('err','vo-rev','기간 순서 오류','시작일이 종료일보다 늦음');
+          if(r.year&&syOf(d1)!==r.year)at('err','vo-year','학년과 날짜 불일치',`${r.hak}학년(${r.year}학년도) 기록인데 날짜가 ${syOf(d1)}학년도임`);
+          if(!d2&&r.h!=null){const k=rg[1];day.set(k,(day.get(k)||0)+r.h)}
+        }
+        if(!/^\((학교|개인)\)/.test(r.place))at('warn','vo-place','장소 구분 표기','‘(학교)기관명’ 또는 ‘(개인)기관명’ 형식');
+        if(!r.act)at('err','vo-act','활동 내용 없음','활동 내용이 비어 있음');
+        if(/방과\s?후/.test(r.act))at('err','vo-after','방과후학교','방과후학교 활동은 입력 불가');
+        if(r.h==null||r.h<=0)at('err','vo-h0','시간 없음','봉사 시간이 비어 있거나 0');
+        else{
+          if(!rg||!rg[2]){if(r.h>8)at('err','vo-8','1일 8시간 초과',`하루 ${r.h}시간 입력. 1일 인정 시간은 8시간 이내`)}
+          if(/헌혈/.test(r.act)&&r.h>4)at('err','vo-blood','헌혈 시간','헌혈은 1회 4시간으로 인정');
+          sumY[r.hak]=(sumY[r.hak]||0)+r.h;sumT.v+=r.h;
+          if(r.cumY!=null&&Math.abs(sumY[r.hak]-r.cumY)>0.01){at('err','vo-cumy','학년별 누계 불일치',`앞 기록을 더하면 ${sumY[r.hak]}시간인데 누계가 ${r.cumY}시간`);sumY[r.hak]=r.cumY}
+          if(r.cumT!=null&&Math.abs(sumT.v-r.cumT)>0.01){at('err','vo-cumt','전체 누계 불일치',`앞 기록을 더하면 ${sumT.v}시간인데 누계가 ${r.cumT}시간`);sumT.v=r.cumT}
+        }
+      }
+      for(const [d,h] of day)if(h>8){const r=e.recs.find(x=>x.date.replace(/\s/g,'')===d);add('err','vo-day8','1일 8시간 초과',`${d} 하루 합계 ${h}시간`,r.start,r.end)}
+    }
+    if(e.kind==='reading'){
+      const seen=new Map();
+      for(const r of e.recs){
+        const at=(lv,c,t,m,s,en)=>add(lv,c,t,m,s??r.start,en??r.end);
+        if(!r.books){at('err','rd-empty','독서활동 비어 있음','도서명(저자)이 없음');continue}
+        if(!r.sem)at('warn','rd-sem','학기 없음','학기 단위로 입력');
+        if(/[가-힣](함|음|임|다)\.\s*$|읽고|느꼈|감명|인상 깊|생각하게/.test(r.books))at('err','rd-text','감상·서술 기재','독서활동은 ‘도서명(저자)’만 입력. 독서 성향·감상 기재 불가');
+        let pos=0;
+        for(const raw of r.books.split(/(?<=\))\s*,\s*/)){
+          const b=raw.trim(),s=r.start+r.books.indexOf(raw,pos);pos=r.books.indexOf(raw,pos)+raw.length;
+          if(!b)continue;
+          if(!/^[^()]+(\([^()]*\))?[^()]*\([^()]+\)$/.test(b))at('err','rd-fmt','도서명(저자) 형식',`‘${b}’ → ‘도서명(저자)’ 형식`,s,s+raw.length);
+          if(/월간|계간|격월|주간지|매거진|잡지|신문|\d+\s*호\b|vol\.?\s*\d/i.test(b))at('warn','rd-issn','정기간행물 의심','ISSN 정기간행물(잡지·신문)은 입력 불가, ISBN 도서만',s,s+raw.length);
+          const k=b.replace(/\s/g,'');if(seen.has(k))at('info','rd-dup','같은 책 중복',`${seen.get(k)}에도 같은 책이 있음(다른 증빙이 있으면 허용)`,s,s+raw.length);else seen.set(k,`${r.hak}학년 ${r.sem}학기`);
+        }
+      }
+    }
+  }
+
   /* ---- 재임기간 ---- */
   function parseD(v){const t=str(v).trim();if(!t)return '';const m=t.match(/^(\d{4})\D+(\d{1,2})\D+(\d{1,2})\D*$/)||t.match(/^(\d{4})(\d{2})(\d{2})$/);if(!m||!validD(+m[1],+m[2],+m[3]))return null;return fd(m[1],m[2],m[3])}
-  function buildStd(){const {s1,e1,s2,e2}=F.term;F.std={};if(s1&&e1)F.std[`${s1}-${e1}`]='1학기';if(s2&&e2)F.std[`${s2}-${e2}`]='2학기';if(s1&&e2)F.std[`${s1}-${e2}`]='연간';F.periods=new Set([...Object.keys(F.std),...F.exceptions])}
+  function buildStd(){
+    const {s1,e1,s2,e2,gr}=F.term;F.std={};
+    const put=(k,label,g)=>{if(F.std[k]){if(F.std[k].g!==g)F.std[k].g='all'}else F.std[k]={label,g}};
+    const g2=gr?'n3':'all';
+    if(s1&&e1)put(`${s1}-${e1}`,'1학기','all');
+    if(s2&&e2)put(`${s2}-${e2}`,'2학기',g2);
+    if(s1&&e2)put(`${s1}-${e2}`,'연간',g2);
+    if(gr){if(s2)put(`${s2}-${gr}`,'3학년 2학기(졸업일까지)','3');if(s1)put(`${s1}-${gr}`,'3학년 연간(졸업일까지)','3')}
+    F.periods=new Set([...Object.keys(F.std),...F.exceptions]);
+  }
   function collectPeriods(){
     const found=new Map();
-    for(const e of ents()){RANGE_RE.lastIndex=0;let m;
+    const ty=F.term.s1?+F.term.s1.slice(0,4):0;
+    for(const e of ents()){if(e.kind&&!['prose','free'].includes(e.kind))continue;if(ty&&+e.year&&+e.year!==ty)continue;RANGE_RE.lastIndex=0;let m;
       while((m=RANGE_RE.exec(e.text))){const before=e.text.slice(Math.max(0,m.index-20),m.index).trim();if(!ROLE_RE.test(before))continue;
-        const k=`${fd(m[1],m[2],m[3])}-${fd(m[4],m[5],m[6])}`,f=found.get(k)||{n:0,who:[]};f.n++;f.who.push(`${e.name}(${areaShort(e.area)}·${before.split(/\s+/).slice(-2).join(' ')})`);found.set(k,f)}}
-    for(const p of F.custom)if(!found.has(p))found.set(p,{n:0,who:['직접 추가']});
+        const k=`${fd(m[1],m[2],m[3])}-${fd(m[4],m[5],m[6])}`,f=found.get(k)||{n:0,who:[],g3:0,n3:0};f.n++;is3(e)?f.g3++:f.n3++;f.who.push(`${e.name}(${areaShort(e.area)}·${before.split(/\s+/).slice(-2).join(' ')})`);found.set(k,f)}}
+    for(const p of F.custom)if(!found.has(p))found.set(p,{n:0,who:['직접 추가'],g3:0,n3:0});
     F.found=found;
   }
   function renderRanges(){
     const sk=Object.keys(F.std);
-    q('#fc-std').innerHTML=sk.length?sk.map(k=>`<span class="fc-std">${F.std[k]} (${k})</span>`).join(''):'<div class="fc-banner">학사일정을 넣지 않으면 아래 목록에서 정상 기간을 직접 체크해야 합니다.</div>';
+    q('#fc-std').innerHTML=sk.length?sk.map(k=>`<span class="fc-std">${F.std[k].label} (${k})</span>`).join(''):'<div class="fc-banner">학사일정을 넣지 않으면 아래 목록에서 정상 기간을 직접 체크해야 합니다.</div>';
     const f=F.found;
     if(!f.size){q('#fc-ranges').innerHTML='<p class="note" style="margin:0">점검 대상에서 임원 재임기간을 찾지 못했습니다.</p>';return}
     q('#fc-ranges').innerHTML=[...f.entries()].sort((a,b)=>a[0].localeCompare(b[0])).map(([k,v])=>{
       const std=F.std[k],exc=F.exceptions.has(k),who=`<span class="fc-who">${esc(v.who.slice(0,4).join(', '))}${v.who.length>4?` 외 ${v.who.length-4}건`:''}</span>`,cnt=`<span class="fc-pill info">${v.n}건</span>`;
       if(!sk.length)return `<label class="fc-range ${exc?'on':''}"><input type="checkbox" data-p="${k}" ${exc?'checked':''}><code>(${k})</code>${cnt}${who}</label>`;
-      if(std)return `<div class="fc-range on"><code>(${k})</code>${cnt}${who}<span class="fc-st ok">✓ ${std}${std==='연간'?'과':'와'} 일치</span></div>`;
+      if(std){
+        const ok=std.g==='all'||(std.g==='3'&&!v.n3)||(std.g==='n3'&&!v.g3);
+        if(ok||exc)return `<div class="fc-range on"><code>(${k})</code>${cnt}${who}<span class="fc-st ok">${ok?`✓ ${std.label} 기간과 일치`:'예외로 인정'}</span>${ok?'':`<label class="fc-exc"><input type="checkbox" data-p="${k}" checked>예외 인정</label>`}</div>`;
+        return `<div class="fc-range bad"><code>(${k})</code>${cnt}${who}<span class="fc-st bad">${std.g==='3'?'3학년 아닌 학생에게 쓰임':'3학년은 졸업일 기준'} → 오류</span><label class="fc-exc"><input type="checkbox" data-p="${k}">예외 인정</label></div>`;
+      }
       return `<div class="fc-range ${exc?'on':'bad'}"><code>(${k})</code>${cnt}${who}<span class="fc-st ${exc?'ok':'bad'}">${exc?'예외로 인정':'학사일정과 다름 → 오류'}</span><label class="fc-exc"><input type="checkbox" data-p="${k}" ${exc?'checked':''}>예외 인정</label></div>`;
     }).join('');
     q('#fc-ranges').querySelectorAll('[data-p]').forEach(c=>c.onchange=()=>{c.checked?F.exceptions.add(c.dataset.p):F.exceptions.delete(c.dataset.p);buildStd();recheck();renderRanges();renderList();renderDetail();renderCounts()});
@@ -2160,7 +2407,7 @@ var FC=(function(){
       const pl=(plan.items||[]).length;
       q('#fc-planinfo').textContent=pl?`활동 계획표 ${pl}개 활동과 본문 속 행사 날짜를 대조합니다.`:'자율·진로 탭에서 활동 계획표를 불러오면 본문 속 행사 날짜도 계획표와 대조합니다.';
     }else{
-      q('#fc-files').innerHTML=F.files.map(f=>`<div class="fc-fchip"><span><b>${esc(f.area)}</b> · ${f.grade||'?'}학년 ${f.cls||'?'}반 · ${f.count}명</span><span class="fc-tag ${f.kind==='club'?'ro':''}">${f.kind==='club'?'출력물 · 점검만':'업로드 양식 · 수정본 가능'}</span><span class="note">${esc(f.name)}</span><button type="button" class="ghost fc-x" data-rm="${f.id}" title="빼기">×</button></div>`).join('');
+      q('#fc-files').innerHTML=F.files.map(f=>`<div class="fc-fchip"><span><b>${esc(f.area)}</b> · ${f.grade||'?'}학년 ${f.cls||'?'}반 · ${f.count}명</span><span class="fc-tag ${f.kind!=='table'?'ro':''}">${f.kind!=='table'?'출력물 · 점검만':'업로드 양식 · 수정본 가능'}</span><span class="note">${esc(f.name)}</span><button type="button" class="ghost fc-x" data-rm="${f.id}" title="빼기">×</button></div>`).join('');
       q('#fc-files').querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{const id=+b.dataset.rm;F.files=F.files.filter(f=>f.id!==id);F.fileEntries=F.fileEntries.filter(e=>e.fileId!==id);F.sel=null;refreshAll()});
     }
   }
@@ -2202,16 +2449,16 @@ var FC=(function(){
     const all=visible(),s=studentsList().find(x=>x.k===F.sel),box=q('#fc-detail');
     if(!s){box.innerHTML=`<div class="empty">${ents().length?'왼쪽에서 학생을 선택하세요.':(F.mode==='app'?'점검할 영역을 위에서 골라 주세요.':'나이스 엑셀 파일을 올려 주세요.')}</div>`;return}
     const on=lvOn(),idx=all.findIndex(x=>x.k===s.k);
-    const ao=a=>a.includes('행동')?0:/자율|자치/.test(a)?1:a.includes('동아리')?2:a.includes('진로')?3:4;
+    const ao=a=>a.includes('수상')?0:a.includes('행동')?1:/자율|자치/.test(a)?2:a.includes('동아리')?3:a.includes('봉사')?4:a.includes('진로')?5:a.includes('세특')?6:a.includes('자유학기')?7:a.includes('독서')?8:9;
     const es=[...s.entries].sort((a,b)=>ao(a.area)-ao(b.area));
     box.innerHTML=`<div class="fc-shead"><h3>${s.grade?s.grade+'학년 ':''}${s.cls!==''?s.cls+'반 ':''}${s.no!==''?s.no+'번 ':''}${esc(s.name)}</h3>
       <div><button type="button" id="fc-prev" ${idx<=0?'disabled':''}>← 이전</button> <button type="button" id="fc-next" ${idx<0||idx>=all.length-1?'disabled':''}>다음 →</button></div></div>`+
     es.map(e=>{const iss=e.issues.filter(x=>on[x.lv]),ai=F.ai[e.id];
       return `<div class="fc-area" data-e="${e.id}"><div class="fc-ahead"><b>${esc(e.area)}</b>${e.dept?`<span class="fc-dept">${esc(e.type?e.type+' · ':'')}${esc(e.dept)}</span>`:''}
-        ${isEdited(e)?'<span class="fc-edited">● 수정함</span>':''}${!e.editable?'<span class="note">담당교사 입력 항목 · 결과표 ‘수정 내역’으로 전달</span>':''}<span style="flex:1"></span>
+        ${isEdited(e)?'<span class="fc-edited">● 수정함</span>':''}${!e.editable?`<span class="note">${isRec(e)?'출력물 · 나이스에서 직접 수정':(e.area.includes('동아리')||e.area.includes('세특')||e.area.includes('자유학기')?'담당교사 입력 항목 · 결과표 ‘수정 내역’으로 전달':'출력물 · 고친 문구는 결과표 ‘수정 내역’으로')}</span>`:''}<span style="flex:1"></span>
         ${e.src==='app'?`<button type="button" class="fc-sm" data-open="${e.id}">영역 탭에서 열기</button><button type="button" class="fc-sm" data-sp="${e.id}">맞춤법 검사 탭</button>`:''}
-        ${e.text.trim()?`<button type="button" class="fc-sm" data-ai="${e.id}">Gemini 맞춤법 교정</button>`:''}
-        ${isEdited(e)?`<button type="button" class="fc-sm" data-reset="${e.id}">원래대로</button>`:''}<button type="button" class="fc-sm" data-edit="${e.id}">직접 고치기</button></div>
+        ${e.text.trim()&&!isRec(e)?`<button type="button" class="fc-sm" data-ai="${e.id}">Gemini 맞춤법 교정</button>`:''}
+        ${isEdited(e)?`<button type="button" class="fc-sm" data-reset="${e.id}">원래대로</button>`:''}${isRec(e)?'':`<button type="button" class="fc-sm" data-edit="${e.id}">직접 고치기</button>`}</div>
         <div class="fc-preview">${hl(e,on)}</div>
         <textarea class="fc-ta" id="fc-ta${e.id}" data-ta="${e.id}">${esc(e.text)}</textarea>
         ${ai?`<div class="fc-ai">${ai.msg?`<span class="${ai.err?'err':''}">${esc(ai.msg)}</span>`:`<div class="note">Gemini 교정 제안 (취소선=삭제, 굵게=추가)</div><div class="fc-diff">${diffHtml(e.text,ai.text)}</div><div style="margin-top:6px"><button type="button" class="primary fc-sm" data-aiok="${e.id}">제안 반영</button> <button type="button" class="fc-sm" data-aino="${e.id}">닫기</button></div>`}</div>`:''}
@@ -2311,7 +2558,7 @@ var FC=(function(){
   /* ---- 초기화 ---- */
   try{F.term=JSON.parse(localStorage.getItem(TERM_KEY)||'{}')||{}}catch(_){F.term={}}
   try{F.mode=localStorage.getItem(MODE_KEY)==='file'?'file':'app'}catch(_){}
-  ['s1','e1','s2','e2'].forEach(k=>{q('#fc-'+k).value=F.term[k]||''});
+  ['s1','e1','s2','e2','gr'].forEach(k=>{q('#fc-'+k).value=F.term[k]||''});
   q('#fc-mode-app').onclick=()=>setMode('app');q('#fc-mode-file').onclick=()=>setMode('file');
   q('#fc-reload').onclick=refreshAll;
   q('#fc-pick').onclick=()=>q('#fc-file').click();
@@ -2322,7 +2569,7 @@ var FC=(function(){
   dz.addEventListener('drop',e=>handleFiles([...e.dataTransfer.files]));
   q('#fc-apply').onclick=()=>{
     const t={};let ok=true;
-    for(const k of ['s1','e1','s2','e2']){const el=q('#fc-'+k),v=parseD(el.value);el.classList.toggle('bad',v===null);if(v===null)ok=false;else{t[k]=v;el.value=v}}
+    for(const k of ['s1','e1','s2','e2','gr']){const el=q('#fc-'+k),v=parseD(el.value);el.classList.toggle('bad',v===null);if(v===null)ok=false;else{t[k]=v;el.value=v}}
     if(!ok){alert('날짜를 2026.03.01. 형식으로 입력해 주세요.');return}
     F.term=t;try{localStorage.setItem(TERM_KEY,JSON.stringify(t))}catch(_){}
     buildStd();recheck();renderRanges();renderList();renderDetail();renderCounts();
