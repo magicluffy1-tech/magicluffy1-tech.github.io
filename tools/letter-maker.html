@@ -153,6 +153,9 @@
   .panel > .sticky-actions > button { grid-column: auto !important; width: auto !important; min-height: 40px; padding: 6px 4px; font-size: 13.5px; white-space: nowrap; }
   .rwmode #btnRhwp, .rwmode #btnCopy { display: none; }
   .rw-stage { max-height: none; overflow: visible; }
+  .viewsw { display: flex; gap: 6px; margin: 0 auto 10px; width: fit-content; background: #fff; padding: 4px; border-radius: 10px; border: 1px solid var(--line); }
+  .viewsw button { border: 0; background: transparent; padding: 7px 14px; border-radius: 7px; font-weight: 600; cursor: pointer; color: var(--ink); }
+  .viewsw button.on { background: var(--accent); color: #fff; }
   .rw-paper { background: #fff; padding: 18mm 16mm; width: 210mm; max-width: 100%; box-sizing: border-box; font-size: 11pt; line-height: 1.5; }
   .tpl-box { border: 1px dashed #c9cfda; padding: 2px 6px; margin: 2px 0; }
   .seg2 { display: flex; flex-direction: column; gap: 6px; margin: 8px 0; font-size: 12.5px; }
@@ -693,6 +696,10 @@
       </span>
     </div>
     <div class="stage" id="stage">
+      <div class="viewsw" id="viewSw" hidden>
+        <button type="button" data-v="real" class="on">한글 실제 모습</button>
+        <button type="button" data-v="edit">편집 화면 (직접 고치기)</button>
+      </div>
       <p class="hint" id="rwNote" hidden></p>
       <div id="rwStage" class="rv-pages rw-stage" hidden></div>
       <div class="paper-box" id="paperBox">
@@ -1971,7 +1978,7 @@
       return;
     }
     if (!on) { st.textContent = '올린 양식이 없어 기본(서산명지중학교) 양식을 씁니다.'; return; }
-    st.textContent = '“' + TPL.name + '” 양식에 써 넣는 중입니다. 화면은 비슷하게 그린 미리보기이고, 한글 파일로 저장하면 양식 원본 그대로 들어갑니다.';
+    st.textContent = '“' + TPL.name + '” 양식에 써 넣는 중입니다. 오른쪽에 저장될 한글 파일의 실제 모습이 나옵니다.';
     const S = TPL.slots, ok = (b) => (b ? '✓ ' : '✕ ');
     const li = [
       ok(S.title >= 0) + '제목' + (S.title >= 0 ? ' — 양식의 제목 자리(“' + TPL.own[S.title].trim().slice(0, 24) + '”)를 새 제목으로 바꿉니다.' : ' — 못 찾아서 머리 아래에 제목 줄을 넣습니다.'),
@@ -1994,7 +2001,7 @@
       return;
     }
     box.replaceChildren(h('h3', null, '양식 분석 결과' + (TPL.aiRoles ? ' (AI 분석)' : ' (규칙 분석)')), h('ul', null, ...li.map((t) => h('li', null, t))),
-      h('p', { class: 'hint' }, '화면의 양식 부분은 비슷하게 그린 것입니다. 실제 모습은 아래 “한글 모습 미리보기”로 확인하세요.'));
+      h('p', { class: 'hint' }, '오른쪽 위 “한글 실제 모습”은 저장될 파일 그대로이고, “편집 화면”에서는 글자를 바로 고칠 수 있습니다(양식 머리는 비슷하게 그린 모습).'));
     if (S.title < 0 && S.body < 0 && S.from < 0) box.append(h('p', { class: 'hint' }, '양식에 제목 자리는 “제목”, 본문 자리는 “내용”이라고 적어 두고 올리면 정확히 그 자리에 들어갑니다.'));
   }
   async function tplApply(u8, name, fresh) {
@@ -2036,7 +2043,7 @@
       if (!tplSave()) st.textContent += ' (파일이 커서 이 컴퓨터에 기억하지 못했습니다. 다음에 열 때 다시 올려 주세요.)';
     } catch (e) {
       console.error(e);
-      TPL.on = false; tplUi(); tplRebuild();
+      TPL.on = false; tplUi(); tplRebuild(); frameViewUi();
       st.className = 'hint err'; st.textContent = '양식을 읽지 못했습니다: ' + (e.message || e);
     }
   });
@@ -3787,6 +3794,61 @@
       note.textContent = (e.message || e) + ' 그래서 비슷하게 그린 화면을 보여 드립니다. 저장한 한글 파일은 원본 그대로입니다.';
     }
   }
+  /* 양식 틀만 쓰기: 오른쪽을 ‘저장될 한글 파일의 실제 모습’으로 보여 준다 (편집 화면과 바꿔 볼 수 있음) */
+  var FV = { view: 'real', timer: null, busy: false, again: false };
+  function frameOn() { return !!(TPL.on && !TPL.rw); }
+  function frameViewUi() {
+    if (!FV) return;
+    const on = frameOn(), real = on && FV.view === 'real';
+    $('viewSw').hidden = !on;
+    $('viewSw').querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.v === FV.view));
+    if (TPL.on && TPL.rw) return;             // 고쳐 쓰기는 rwModeUi가 맡는다
+    $('rwStage').hidden = !real; $('rwNote').hidden = !real;
+    $('paperBox').hidden = real;
+    if ($('paperBox2')) $('paperBox2').hidden = real || !$('sheet2').childNodes.length;
+    if (real) frameSchedule(50);
+  }
+  function frameSchedule(ms) {
+    if (!FV || !frameOn() || FV.view !== 'real') return;
+    clearTimeout(FV.timer); FV.timer = setTimeout(frameRender, ms === undefined ? 700 : ms);
+  }
+  async function frameRender() {
+    if (!frameOn() || FV.view !== 'real') return;
+    if (FV.busy) { FV.again = true; return; }
+    FV.busy = true;
+    const stage = $('rwStage'), note = $('rwNote');
+    try {
+      const m = await rhwp(note);
+      const r = exportHwpx();
+      const doc = new m.HwpDocument(new Uint8Array(await r.blob.arrayBuffer()));
+      const n = doc.pageCount(), pages = [];
+      for (let k = 0; k < n; k++) { const d = h('div', { class: 'rv-page' }); d.innerHTML = doc.renderPageSvg(k); pages.push(d); }
+      try { if (doc.free) doc.free(); } catch (e) { /* 무시 */ }
+      if (frameOn() && FV.view === 'real') {
+        stage.replaceChildren(...pages);
+        note.className = 'hint';
+        let warn = '';
+        const S = TPL.slots;
+        if (S.title >= 0 && TPL.topOf[S.title] === TPL.headK) {
+          const oldLen = TPL.own[S.title].trim().length, newLen = ($('title').value.trim() || '').length;
+          if (newLen > oldLen + 2) warn = ' · 제목이 양식 원래 제목(' + oldLen + '자)보다 길어(' + newLen + '자) 머리 칸에서 두 줄이 될 수 있습니다. 제목을 줄이면 한 줄이 됩니다.';
+        }
+        note.textContent = '저장될 한글 파일의 실제 모습입니다 · ' + n + '쪽. 글을 고치려면 “편집 화면”을 누르거나 ‘② 다듬기’ 탭에서 고치세요.' + warn;
+      }
+    } catch (e) {
+      FV.view = 'edit'; frameViewUi();
+      toast((e.message || e) + ' 편집 화면(비슷하게 그린 모습)으로 보여 드립니다. 저장한 한글 파일은 양식 그대로입니다.', 'err');
+    } finally {
+      FV.busy = false;
+      if (FV.again) { FV.again = false; frameSchedule(300); }
+    }
+  }
+  $('viewSw').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    FV.view = b.dataset.v; frameViewUi();
+  });
+  new MutationObserver(() => frameSchedule()).observe($('sheet'), { childList: true, subtree: true, characterData: true });
+  ['title', 'issueDate'].forEach((id) => { if ($(id)) $(id).addEventListener('input', () => frameSchedule()); });
   function rwSchedule() { clearTimeout(RW.timer); RW.timer = setTimeout(rwRender, 600); if (typeof tabBadges === 'function') tabBadges(); }
   function rwModeUi() {
     const on = !!(TPL.on && TPL.rw);
@@ -3796,6 +3858,7 @@
     $('paperBox').hidden = on;
     if (on) { $('paperBox2').hidden = true; if (!RW.segs) rwInit(); rwListUi(); rwSchedule(); }
     else { $('paperBox').hidden = false; build(); }
+    frameViewUi();
     document.querySelectorAll('input[name=tplMode]').forEach((r) => { r.checked = r.value === (TPL.rw ? 'rw' : 'frame'); });
     $('tplModeBox').hidden = !TPL.on;
     $('btnAi').textContent = on ? 'AI로 이번 내용에 맞게 고쳐 쓰기' : 'AI로 작성';
