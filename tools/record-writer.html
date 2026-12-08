@@ -2383,9 +2383,9 @@ var FC=(function(){
           const sb=splitBook(b),R=sb&&F.isbn.get(bookKey(sb));
           if(R&&R.st){
             const d=R.doc,au=d?[...(d.authors||[])].join(', '):'',isbn=d?(str(d.isbn).split(' ').find(x=>x.length===13)||str(d.isbn)):'';
-            if(R.st==='ok')at('info','rd-isbn-ok','ISBN 확인',`ISBN ${isbn}${d.publisher?' · '+d.publisher:''}`,s,s+raw.length);
+            if(R.st==='ok')at('info','rd-isbn-ok','ISBN 확인',`ISBN ${isbn}${d.publisher?' · '+d.publisher:''}${R.noAuthor?' (검색 결과에 저자 정보가 없어 제목으로만 확인)':''}`,s,s+raw.length);
             else if(R.st==='noisbn')at('warn','rd-isbn-noisbn','ISBN 없음',`검색된 ‘${d.title}’에 ISBN 정보가 없음. ISBN 도서인지 확인`,s,s+raw.length).sug='ISBN 도서인지 확인(아니면 삭제)';
-            else if(R.st==='author')at('warn','rd-isbn-author','저자 표기 다름',`같은 제목 도서의 저자: ${au||'(없음)'}`,s,s+raw.length).sug=`${sb.title}(${au})`;
+            else if(R.st==='author')at('warn','rd-isbn-author','저자 표기 다름',`같은 제목 도서의 저자: ${au}${d.publisher?' ('+d.publisher+')':''}`,s,s+raw.length).sug=`${sb.title}(${au})`;
             else if(R.st==='title')at('warn','rd-isbn-title','제목 표기 확인',`같은 저자의 ‘${d.title}’이(가) 검색됨`,s,s+raw.length).sug=`${d.title}(${sb.author})`;
             else if(R.st==='none')at('warn','rd-isbn-none','책 검색 안 됨','카카오 책 검색에 없음. 제목·저자 오타나 ISBN 도서 여부 확인',s,s+raw.length).sug='제목·저자 확인(ISBN 도서가 아니면 삭제)';
           }
@@ -2693,8 +2693,10 @@ var FC=(function(){
     const nt=normT(sb.title),na=sb.author.split(/[,·]/).map(normA).filter(Boolean);
     const tM=d=>{const dt=normT(d.title);return dt===nt||(dt.startsWith(nt)&&nt.length>=2)||(nt.startsWith(dt)&&dt.length>=4)};
     const aM=d=>{const names=[...(d.authors||[]),...(d.translators||[])].map(normA).filter(Boolean);return na.some(x=>names.some(y=>y.includes(x)||x.includes(y)))};
-    const both=docs.find(d=>tM(d)&&aM(d));if(both)return {st:str(both.isbn).trim()?'ok':'noisbn',doc:both};
-    const t=docs.find(tM);if(t)return {st:'author',doc:t};
+    const both=docs.find(d=>tM(d)&&aM(d)&&str(d.isbn).trim())||docs.find(d=>tM(d)&&aM(d));if(both)return {st:str(both.isbn).trim()?'ok':'noisbn',doc:both};
+    const tl=docs.filter(tM),named=tl.filter(d=>(d.authors||[]).some(x=>str(x).trim()));
+    if(tl.length&&!named.length){const d=tl.find(x=>str(x.isbn).trim())||tl[0];return {st:str(d.isbn).trim()?'ok':'noisbn',doc:d,noAuthor:true}}
+    if(named.length)return {st:'author',doc:named[0]};
     const a=docs.find(aM);if(a)return {st:'title',doc:a};
     return {st:'none'};
   }
@@ -2709,11 +2711,24 @@ var FC=(function(){
     const btn=q('#fc-krun');btn.disabled=true;let done=0,fail='';
     const one=async([k,sb])=>{
       try{
-        const res=await fetch('https://dapi.kakao.com/v3/search/book?target=title&size=10&query='+encodeURIComponent(sb.title),{headers:{Authorization:'KakaoAK '+key}});
-        if(res.status===401||res.status===403){fail='키가 맞지 않거나 이 키로 책 검색을 쓸 수 없습니다(카카오 개발자 콘솔에서 확인).';return}
-        if(res.status===429){fail='카카오 호출 한도를 넘었습니다. 잠시 후 다시 눌러 주세요.';F.isbn.set(k,{st:'err'});return}
-        if(!res.ok){F.isbn.set(k,{st:'err'});return}
-        const j=await res.json();F.isbn.set(k,judge(sb,j.documents||[]));
+        const ask=async(target,query)=>{
+          const res=await fetch('https://dapi.kakao.com/v3/search/book?size=50'+(target?'&target='+target:'')+'&query='+encodeURIComponent(query),{headers:{Authorization:'KakaoAK '+key}});
+          if(res.status===401||res.status===403){fail='키가 맞지 않거나 이 키로 책 검색을 쓸 수 없습니다(카카오 개발자 콘솔에서 확인).';return null}
+          if(res.status===429){fail='카카오 호출 한도를 넘었습니다. 잠시 후 다시 눌러 주세요.';return null}
+          if(!res.ok)return null;
+          return (await res.json()).documents||[];
+        };
+        let docs=await ask('title',sb.title);if(docs===null){F.isbn.set(k,{st:'err'});return}
+        let R=judge(sb,docs);
+        if(R.st!=='ok'||R.noAuthor){            // 제목 검색으로 확정이 안 되면 저자로, 다시 제목+저자로 찾아 봄
+          const au=sb.author.split(/[,·]/)[0].replace(/\s*(지음|글|그림|옮김|엮음|외.*)$/,'').trim();
+          for(const [tg,qq] of [['person',au],['',sb.title+' '+au]]){
+            if(!au)break;const d2=await ask(tg,qq);if(!d2)continue;
+            const R2=judge(sb,d2);if(R2.st==='ok'&&!R2.noAuthor){R=R2;break}
+            if(R.st==='none'&&R2.st!=='none')R=R2;
+          }
+        }
+        F.isbn.set(k,R);
       }catch(err){fail='카카오에 연결하지 못했습니다(인터넷 연결이나 학교 망 차단 확인).';F.isbn.set(k,{st:'err'})}
       finally{done++;stat.textContent=`확인 중… ${done}/${todo.length}권`}
     };
