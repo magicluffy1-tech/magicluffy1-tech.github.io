@@ -137,11 +137,11 @@ footer{max-width:1100px;margin:0 auto;padding:0 20px 40px;color:var(--muted);fon
       <button class="tab" data-tier="paid" role="tab">유료 · 최고 정확도</button>
     </div>
     <div id="tierFree" class="tierbox">
-      <div class="hint">사용 모델: <b>gemini-3.8-flash</b> — 무료로 쓸 수 있는 모델 중 가장 성능이 높은 최신 Flash입니다. 손글씨 판독이 가장 확실한 <b>gemini-4-argon</b>은 무료 등급이 없어 유료 탭에서만 쓸 수 있습니다. 무료 등급에는 분당·일일 사용 한도가 있을 수 있어, 답안이 많으면 중간에 멈출 수 있습니다. 그럴 땐 “전체 채점”을 다시 눌러 이어서 하세요. 무료 등급 사용 내용은 Google의 제품 개선에 쓰일 수 있으므로, 학생 개인정보가 담긴 답안은 유료 탭 사용을 권장합니다.</div>
+      <div class="hint">사용 모델: <b>gemini-3.8-flash</b> — 무료로 쓸 수 있는 모델 중 가장 성능이 높은 최신 Flash입니다. 손글씨 판독이 가장 확실한 <b>gemini-4-carbon</b>은 무료 등급이 없어 유료 탭에서만 쓸 수 있습니다. 무료 등급에는 분당·일일 사용 한도가 있을 수 있어, 답안이 많으면 중간에 멈출 수 있습니다. 그럴 땐 “전체 채점”을 다시 눌러 이어서 하세요. 무료 등급 사용 내용은 Google의 제품 개선에 쓰일 수 있으므로, 학생 개인정보가 담긴 답안은 유료 탭 사용을 권장합니다.</div>
     </div>
     <div id="tierPaid" class="tierbox" hidden>
-      <div class="row"><div><label for="modelPaid">모델</label><input type="text" id="modelPaid" list="modelsPaid" value="gemini-4-argon"><datalist id="modelsPaid"><option value="gemini-4-argon"><option value="gemini-3.8-flash"><option value="gemini-3.6-flash"></datalist></div></div>
-      <div class="hint">기본 <b>gemini-4-argon</b>은 현재 구글의 가장 높은 성능의 안정(정식) 모델로, 손글씨 판독과 채점 판단이 가장 확실한 선택입니다. 결제(유료 등급)가 설정된 키가 필요하며, 요금은 100만 토큰당 입력 $2·출력 $10입니다(12월 1일부터 $4·$20).</div>
+      <div class="row"><div><label for="modelPaid">모델</label><input type="text" id="modelPaid" list="modelsPaid" value="gemini-4-carbon"><datalist id="modelsPaid"><option value="gemini-4-carbon"><option value="gemini-4-neon"><option value="gemini-4-hydrogen"><option value="gemini-3.8-flash"></datalist></div></div>
+      <div class="hint">기본 <b>gemini-4-carbon</b>은 현재 구글에서 가장 강력한 모델로, 손글씨 판독과 채점 판단이 가장 확실한 선택입니다. 결제(유료 등급)가 설정된 키가 필요하며, 요금은 100만 토큰당 입력 $4·출력 $20입니다. 비용을 줄이려면 <b>gemini-4-neon</b>(입력 $3·출력 $15, 조금 더 빠름)이나 <b>gemini-4-hydrogen</b>(입력 $1.5·출력 $7.5, 가장 빠름)을 고를 수 있어요. 예전 기본값 gemini-4-argon은 구글이 정리 중인 모델이라 새로 만든 키에서는 쓸 수 없어, 자동으로 carbon으로 바꿔 씁니다. (요금: 구글 공식 요금표 기준, 2026년 12월)</div>
     </div>
     <input type="hidden" id="model" value="gemini-3.8-flash">
     <div class="row" style="margin-top:12px">
@@ -322,7 +322,7 @@ try {
   TIER.cur = localStorage.getItem('pg_gtier') === 'paid' ? 'paid' : 'free';
   TIER.keys.free = localStorage.getItem('pg_gkey_free') || ''; TIER.keys.paid = localStorage.getItem('pg_gkey_paid') || '';
   if (TIER.keys.free || TIER.keys.paid) $('#remember').checked = true;
-  const m = localStorage.getItem('pg_gmodel_paid'); if (m) $('#modelPaid').value = m;
+  const m = localStorage.getItem('pg_gmodel_paid'); if (m) $('#modelPaid').value = (m === 'gemini-4-argon' ? 'gemini-4-carbon' : m); // 예전에 저장된 argon 은 carbon 으로
   const fb = localStorage.getItem('pg_gfallback'); if (fb != null) $('#fallbackModel').value = fb;
   const hr = localStorage.getItem('pg_ghires'); if (hr != null) $('#hires').checked = hr === '1';
   const ec = localStorage.getItem('pg_gecon2'); if (ec != null) $('#econ').checked = ec === '1';
@@ -332,7 +332,7 @@ try {
 } catch (e) {}
 function persistKey(){
   TIER.keys[TIER.cur] = $('#apikey').value.trim();
-  const paidModel = $('#modelPaid').value.trim() || 'gemini-4-argon';
+  const paidModel = $('#modelPaid').value.trim() || 'gemini-4-carbon';
   $('#model').value = TIER.cur === 'free' ? 'gemini-3.8-flash' : paidModel;
   try {
     localStorage.setItem('pg_gtier', TIER.cur); localStorage.setItem('pg_gmodel_paid', paidModel); localStorage.setItem('pg_gfallback', $('#fallbackModel').value); localStorage.setItem('pg_ghires', $('#hires').checked ? '1' : '0'); localStorage.setItem('pg_gecon2', $('#econ').checked ? '1' : '0'); localStorage.setItem('pg_gperreq', $('#perReq').value); localStorage.setItem('pg_gperstu', $('#perStudent').value);
@@ -345,7 +345,7 @@ function applyTier(){
   $('#tierFree').hidden = t !== 'free'; $('#tierPaid').hidden = t !== 'paid';
   $('#keyLabel').textContent = t === 'free' ? 'Gemini API 키 (무료)' : 'Gemini API 키 (유료 · 결제가 설정된 키)';
   $('#apikey').value = TIER.keys[t] || '';
-  $('#model').value = t === 'free' ? 'gemini-3.8-flash' : ($('#modelPaid').value.trim() || 'gemini-4-argon');
+  $('#model').value = t === 'free' ? 'gemini-3.8-flash' : ($('#modelPaid').value.trim() || 'gemini-4-carbon');
   $('#testStatus').textContent = '';
 }
 function setTier(t){ if (t === TIER.cur) return; TIER.keys[TIER.cur] = $('#apikey').value.trim(); TIER.cur = t; applyTier(); persistKey(); }
