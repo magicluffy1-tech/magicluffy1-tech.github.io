@@ -173,6 +173,10 @@ button.ghost{border-color:transparent;color:var(--muted)}
 .actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 #status{font-size:13px;color:var(--muted)}
 #status.err{color:var(--bad)}
+.batchbox{display:flex;gap:8px}
+.batchbox #genall{flex:1}
+#bstatus:empty{display:none}
+#bstatus.err{color:var(--bad)}
 
 .result{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;display:grid;gap:10px}
 .result-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
@@ -360,6 +364,11 @@ li.err .fc-lv{color:var(--bad)} li.warn .fc-lv{color:var(--warn)} li.info .fc-lv
     </div>
     <nav id="list" class="list" role="tablist" aria-orientation="vertical" aria-label="학생 목록"></nav>
     <div class="side-foot">
+      <div class="batchbox">
+        <button id="genall" class="primary" type="button" title="이 탭에서 ‘입력됨’ 상태인 학생을 5명씩 묶어 AI를 한 번에 호출해 초안을 만듭니다. 이미 초안이 있는 학생은 건너뜁니다.">입력된 학생 한꺼번에 작성</button>
+        <button id="bstop" type="button" hidden>중지</button>
+      </div>
+      <div id="bstatus" class="note" role="status"></div>
       <input id="file" type="file" accept=".xlsx,.xls,.csv" hidden>
       <button id="drop" class="drop" type="button">
         <strong>엑셀 파일로 한꺼번에 불러오기</strong>
@@ -459,7 +468,6 @@ li.err .fc-lv{color:var(--bad)} li.warn .fc-lv{color:var(--warn)} li.info .fc-lv
 
       <div class="actions">
         <button id="gen" class="primary" type="button">AI 초안 생성</button>
-        <button id="genall" type="button">입력된 학생 한꺼번에 작성</button>
         <button id="stop" type="button" hidden>중지</button>
         <span id="status" role="status"></span>
       </div>
@@ -884,12 +892,19 @@ function renderList(){
   });
   list.scrollTop=top;
   var ck=sc.filter(function(x){return stateOf(x)==='ok'}).length;
+  batchLabel();
   $('#count').textContent=(activeSec==='subject'?(subj()?subj()+' 수강 ':'과목 선택 전 '):'')+'학생 '+sc.length+'명'+(sc.length?' · 확인 '+ck:'');
   var dl=$('#subjlist'),have={};
   Array.prototype.forEach.call(dl.options,function(o){have[o.value]=1});
   subjects().forEach(function(x){if(!have[x.n]){var o=document.createElement('option');o.value=x.n;dl.appendChild(o)}});
 }
 function cur(){return scope().find(function(s){return s.id===sel})||null}
+// 일괄 작성 버튼에 대상 인원(입력됨·결과 없음)을 표시
+function batchLabel(){
+  var gb=$('#genall');if(!gb||busy)return;
+  var n=scope().filter(function(x){return hasInput(x)&&!(rec(x).result||'').trim()}).length;
+  gb.textContent='입력된 학생 한꺼번에 작성 ('+n+'명)';
+}
 
 /* ---------- 행동특성 세부 항목 척도 패널 ---------- */
 function renderTraits(s){
@@ -1009,7 +1024,7 @@ function updateCounter(){
     var sp=document.createElement('span');sp.className='chip'+(x.bad?' bad':'');sp.textContent=x.m;box.appendChild(sp);
   });
 }
-function setStatus(m,err){var e=$('#status');e.textContent=m||'';e.className=err?'err':''}
+function setStatus(m,err){var e=$('#status');e.textContent=m||'';e.className=err?'err':'';var b=$('#bstatus');if(b){b.textContent=m||'';b.className='note'+(err?' err':'')}}
 
 function limChange(){
   var mn=parseInt($('#lim-min').value,10), mx=parseInt($('#lim-max').value,10);
@@ -1633,6 +1648,8 @@ function setBusy(b){
   resUi();
   Array.prototype.forEach.call(document.querySelectorAll('#sections .sec'),function(x){x.disabled=b});
   $('#stop').hidden=!b;
+  $('#bstop').hidden=!b;
+  batchLabel();
 }
 function needKey(){
   if(!$('#apikey').value.trim()){setStatus('위쪽에 API 키를 먼저 입력해 주세요.',true);$('#apikey').focus();return true}
@@ -1751,7 +1768,7 @@ $('#gen').addEventListener('click',async function(){
     setBusy(false);
   });
 })();
-$('#stop').addEventListener('click',function(){stopFlag=true;if(runCtrl)runCtrl.abort();setStatus('중지하는 중…')});
+['#stop','#bstop'].forEach(function(id){$(id).addEventListener('click',function(){stopFlag=true;if(runCtrl)runCtrl.abort();setStatus('중지하는 중…')})});
 
 $('#copy').addEventListener('click',async function(){
   var ta=$('#f-result');if(!ta.value)return;
