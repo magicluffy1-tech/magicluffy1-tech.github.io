@@ -892,13 +892,19 @@ function renderList(){
   });
   list.scrollTop=top;
   var ck=sc.filter(function(x){return stateOf(x)==='ok'}).length;
-  var gb=$('#genall');if(gb&&!busy){var nTodo=sc.filter(function(x){return hasInput(x)&&!(rec(x).result||'').trim()}).length;gb.textContent='입력된 학생 한꺼번에 작성 ('+nTodo+'명)'}
+  batchLabel();
   $('#count').textContent=(activeSec==='subject'?(subj()?subj()+' 수강 ':'과목 선택 전 '):'')+'학생 '+sc.length+'명'+(sc.length?' · 확인 '+ck:'');
   var dl=$('#subjlist'),have={};
   Array.prototype.forEach.call(dl.options,function(o){have[o.value]=1});
   subjects().forEach(function(x){if(!have[x.n]){var o=document.createElement('option');o.value=x.n;dl.appendChild(o)}});
 }
 function cur(){return scope().find(function(s){return s.id===sel})||null}
+// 일괄 작성 버튼에 대상 인원(입력됨·결과 없음)을 표시
+function batchLabel(){
+  var gb=$('#genall');if(!gb||busy)return;
+  var n=scope().filter(function(x){return hasInput(x)&&!(rec(x).result||'').trim()}).length;
+  gb.textContent='입력된 학생 한꺼번에 작성 ('+n+'명)';
+}
 
 /* ---------- 행동특성 세부 항목 척도 패널 ---------- */
 function renderTraits(s){
@@ -1643,6 +1649,7 @@ function setBusy(b){
   Array.prototype.forEach.call(document.querySelectorAll('#sections .sec'),function(x){x.disabled=b});
   $('#stop').hidden=!b;
   $('#bstop').hidden=!b;
+  batchLabel();
 }
 function needKey(){
   if(!$('#apikey').value.trim()){setStatus('위쪽에 API 키를 먼저 입력해 주세요.',true);$('#apikey').focus();return true}
