@@ -148,6 +148,25 @@ button.ghost{border-color:transparent;color:var(--muted)}
 .idrow{display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:12px;align-items:end}
 .field label,.idrow label{display:block;font-weight:500;margin-bottom:4px}
 .field .hint{display:block;font-size:12px;color:var(--muted);font-weight:400}
+.tbox{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:14px;background:var(--panel)}
+.tbox h3{margin:0 0 2px;font-size:14px}
+.tbox .note{margin:2px 0 8px}
+.trow{display:grid;grid-template-columns:minmax(140px,190px) auto auto minmax(0,1fr);gap:6px 10px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}
+.tname{font-weight:500}
+.tname small{display:block;font-weight:400;font-size:11px;color:var(--muted);line-height:1.35}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden}
+.seg button{border:0;border-right:1px solid var(--line);border-radius:0;padding:4px 9px;font-size:12px;background:transparent;color:var(--muted)}
+.seg button:last-child{border-right:0}
+.seg button.on[data-v="hi"]{background:var(--accent);color:var(--accent-ink)}
+.seg button.on[data-v="mid"]{background:var(--sel);color:var(--ink)}
+.seg button.on[data-v="gr"]{background:var(--warn);color:#fff}
+.seg button.on[data-v=""]{background:var(--bg);color:var(--ink)}
+.tstar{padding:3px 8px;font-size:15px;line-height:1;color:var(--muted)}
+.tstar.on{color:var(--warn);border-color:var(--warn)}
+.tev{min-width:0}
+.trow.need .tev{border-color:var(--bad)}
+.trow.off .tev,.trow.off .tstar{visibility:hidden}
+@media (max-width:820px){.trow{grid-template-columns:1fr auto auto}.trow .tev{grid-column:1/-1}}
 .grid4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .full{grid-column:1/-1}
 .actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -407,6 +426,13 @@ li.err .fc-lv{color:var(--bad)} li.warn .fc-lv{color:var(--warn)} li.info .fc-lv
         <input id="f-officer" type="text" placeholder="예: 1학기 학급 학생자치회 부회장(2026.03.01.-2026.08.18.)" autocomplete="off">
       </div>
 
+      <div id="traitbox" class="tbox" hidden>
+        <h3>행동 영역별 관찰 척도 <span class="hint" style="display:inline">(선택)</span></h3>
+        <div class="note">눈에 띈 항목만 ‘두드러짐’ 또는 ‘성장 중’으로 표시하고 근거를 한 줄 적어 주세요. ‘보통’과 ‘관찰 못함’(기본값)은 글에 쓰지 않습니다. 글자 수 한도 때문에 글에는 3~4개 주제만 담기므로, ★ 대표 항목 2~3개가 글의 중심이 됩니다. 아래 4칸은 그대로 자유롭게 적을 수 있습니다.</div>
+        <div id="traitrows"></div>
+        <div id="traitsum" class="note"></div>
+      </div>
+
       <div class="grid4">
         <div class="field">
           <label for="f-evidence"><span id="lb-evidence"></span><span class="hint" id="hn-evidence"></span></label>
@@ -626,6 +652,24 @@ var $=function(s){return document.querySelector(s)};
 var PLAN_KEY='saenggibu-plan-v1', MAXPICK=5, plan={name:'',items:[]};
 var STU_KEY='haengbal-students-v1', SET_KEY='haengbal-settings-gemini-v1', SEC_KEY='saenggibu-section-v1';
 var FIELDS=['evidence','learning','community','growth'];
+// 행동특성 세부 항목(8개)과 척도: hi 두드러짐 / mid 보통 / gr 성장 중 / '' 관찰 못함
+var TRAITS=[
+  {k:'attn',n:'수업 집중·참여',h:'수업 몰입, 경청, 질문·발표',sample:'두드러짐: 설명이 끝날 때까지 필기하며 듣고 이해가 안 되면 손을 들어 질문함'},
+  {k:'task',n:'과제 책임·성실',h:'제출 기한, 끝까지 해내는 태도',sample:''},
+  {k:'self',n:'자기주도 학습',h:'계획 세우기, 복습, 피드백 반영',sample:'두드러짐: 플래너로 복습 계획을 세우고 피드백을 바로 반영함'},
+  {k:'care',n:'배려·존중',h:'친구에 대한 공감, 도움, 예의',sample:'두드러짐: 전학 온 친구에게 먼저 학교 생활을 안내함'},
+  {k:'coop',n:'협력·소통',h:'모둠 활동, 의견 조율, 경청',sample:'두드러짐: 모둠 활동에서 의견이 갈릴 때 양쪽 이야기를 듣고 절충안을 냄'},
+  {k:'rule',n:'규칙 준수·책임감',h:'학급 규칙, 1인 1역할, 약속',sample:''},
+  {k:'emo',n:'정서 조절·끈기',h:'갈등·실패 상황의 대처, 꾸준함',sample:''},
+  {k:'grow',n:'도전·성장',h:'새로운 시도, 학기 초와 비교한 변화',sample:'성장 중: 발표를 꺼렸으나 꾸준히 연습해 2학기에는 의견을 또렷이 말함'}
+];
+var LVS=[['hi','두드러짐'],['mid','보통'],['gr','성장 중'],['','관찰 못함']];
+var LVN={hi:'두드러짐',mid:'보통',gr:'성장 중'};
+var MAXSTAR=3;
+function tr(s,k){return (s.traits&&s.traits[k])||{lv:'',ev:'',st:0}}
+function trW(s,k){if(!s.traits)s.traits={};if(!s.traits[k])s.traits[k]={lv:'',ev:'',st:0};return s.traits[k]}
+function trActive(s){return TRAITS.filter(function(t){var v=tr(s,t.k);return v.lv==='hi'||v.lv==='gr'})}
+function hasTraits(s){return trActive(s).length>0}
 var EMPTY=Object.freeze({evidence:'',learning:'',community:'',growth:'',memo:'',result:'',picks:Object.freeze([])});
 var students=[], sel=null, busy=false, stopFlag=false, activeSec='behavior', lastRoster='behavior';
 
@@ -820,7 +864,7 @@ var EXS={
 function exList(){return EXS[activeSec]||[]}
 
 /* ---------- 상태 표시 ---------- */
-function hasInput(s){var r=rec(s);return FIELDS.some(function(k){return (r[k]||'').trim()})||pickedItems(s).length>0||!!(activeSec==='autonomy'&&(rec(s).officer||'').trim())}
+function hasInput(s){var r=rec(s);return FIELDS.some(function(k){return (r[k]||'').trim()})||(activeSec==='behavior'&&hasTraits(s))||pickedItems(s).length>0||!!(activeSec==='autonomy'&&(rec(s).officer||'').trim())}
 function stateOf(s){var r=rec(s);return (r.result||'').trim()?(r.checked?'ok':'done'):(hasInput(s)?'ready':'empty')}
 var STL={ok:'교사 확인',done:'초안 완료',ready:'입력됨',empty:'입력 전'};
 
@@ -845,6 +889,38 @@ function renderList(){
   subjects().forEach(function(x){if(!have[x.n]){var o=document.createElement('option');o.value=x.n;dl.appendChild(o)}});
 }
 function cur(){return scope().find(function(s){return s.id===sel})||null}
+
+/* ---------- 행동특성 세부 항목 척도 패널 ---------- */
+function renderTraits(s){
+  var box=$('#traitrows');box.innerHTML='';
+  TRAITS.forEach(function(t){
+    var row=document.createElement('div');row.className='trow';row.dataset.k=t.k;
+    var nm=document.createElement('div');nm.className='tname';nm.textContent=t.n;
+    var sm=document.createElement('small');sm.textContent=t.h;nm.appendChild(sm);
+    var seg=document.createElement('div');seg.className='seg';seg.setAttribute('role','group');seg.setAttribute('aria-label',t.n+' 척도');
+    LVS.forEach(function(l){var b=document.createElement('button');b.type='button';b.dataset.v=l[0];b.textContent=l[1];seg.appendChild(b)});
+    var star=document.createElement('button');star.type='button';star.className='tstar';star.textContent='★';star.title='이번 글의 대표 항목으로 표시 (최대 '+MAXSTAR+'개)';
+    var ev=document.createElement('input');ev.type='text';ev.className='tev';ev.autocomplete='off';ev.placeholder='근거 한 줄: 실제로 본 행동 (예: '+(t.sample?t.sample.replace(/^[^:]+:\s*/,''):'모둠 발표 준비에서 자료 조사를 맡아 기한 안에 정리함')+')';
+    row.appendChild(nm);row.appendChild(seg);row.appendChild(star);row.appendChild(ev);
+    box.appendChild(row);
+    ev.value=tr(s,t.k).ev||'';
+    paintTrait(s,t.k);
+  });
+  paintTraitSum(s);
+}
+function paintTrait(s,k){
+  var row=document.querySelector('#traitrows .trow[data-k="'+k+'"]');if(!row)return;
+  var v=tr(s,k),act=v.lv==='hi'||v.lv==='gr';
+  Array.prototype.forEach.call(row.querySelectorAll('.seg button'),function(b){var on=(b.dataset.v===(v.lv||''));b.classList.toggle('on',on);b.setAttribute('aria-pressed',on?'true':'false')});
+  row.classList.toggle('off',!act);
+  row.classList.toggle('need',act&&!(v.ev||'').trim());
+  var st=row.querySelector('.tstar');st.classList.toggle('on',!!v.st&&act);st.setAttribute('aria-pressed',(!!v.st&&act)?'true':'false');
+}
+function paintTraitSum(s){
+  var hi=0,gr=0,star=0,need=0;
+  TRAITS.forEach(function(t){var v=tr(s,t.k);if(v.lv==='hi')hi++;else if(v.lv==='gr')gr++;else return;if(v.st)star++;if(!(v.ev||'').trim())need++});
+  $('#traitsum').textContent='두드러짐 '+hi+' · 성장 중 '+gr+' · 대표 '+star+'/'+MAXSTAR+(need?' · 근거를 적지 않은 항목 '+need+'개(근거가 없으면 AI가 사례를 만들지 않고 한 구절만 씁니다)':'');
+}
 
 function applyCfg(){
   var c=CFG[activeSec];
@@ -877,6 +953,8 @@ function loadEditor(){
   $('#f-no').value=s.no;$('#f-name').value=s.name;$('#f-memo').value=r.memo||'';
   $('#clsbox').hidden=activeSec!=='subject';$('#idrow').classList.toggle('withcls',activeSec==='subject');$('#f-cls').value=s.cls||'';
   FIELDS.forEach(function(k){$('#f-'+k).value=r[k]||''});
+  $('#traitbox').hidden=activeSec!=='behavior';
+  if(activeSec==='behavior')renderTraits(s);
   $('#f-result').value=r.result||'';
   $('#officerbox').hidden=activeSec!=='autonomy';
   $('#f-officer').value=activeSec==='autonomy'?(r.officer||''):'';
@@ -950,6 +1028,29 @@ $('#f-officer').addEventListener('input',function(e){var s=cur();if(!s)return;re
 $('#f-memo').addEventListener('input',function(e){var s=cur();if(!s)return;recW(s).memo=e.target.value;save()});
 FIELDS.forEach(function(k){
   $('#f-'+k).addEventListener('input',function(e){var s=cur();if(!s)return;recW(s)[k]=e.target.value;save();renderList()});
+});
+$('#traitrows').addEventListener('click',function(e){
+  var s=cur();if(!s||activeSec!=='behavior')return;
+  var row=e.target.closest('.trow');if(!row)return;
+  var k=row.dataset.k,b=e.target.closest('button');if(!b)return;
+  var v=trW(s,k);
+  if(b.closest('.seg')){
+    v.lv=b.dataset.v||'';
+    if(v.lv!=='hi'&&v.lv!=='gr')v.st=0;
+  }else if(b.classList.contains('tstar')){
+    if(v.lv!=='hi'&&v.lv!=='gr'){setStatus('먼저 ‘두드러짐’ 또는 ‘성장 중’을 선택해 주세요.',true);return}
+    if(!v.st){
+      var n=TRAITS.filter(function(t){return tr(s,t.k).st&&(tr(s,t.k).lv==='hi'||tr(s,t.k).lv==='gr')}).length;
+      if(n>=MAXSTAR){setStatus('대표 항목은 '+MAXSTAR+'개까지입니다. 글자 수 한도 때문에 글에는 3~4개 주제만 담깁니다.',true);return}
+      v.st=1;
+    }else v.st=0;
+  }
+  save();paintTrait(s,k);paintTraitSum(s);renderList();
+});
+$('#traitrows').addEventListener('input',function(e){
+  var s=cur();if(!s||activeSec!=='behavior'||!e.target.classList.contains('tev'))return;
+  var k=e.target.closest('.trow').dataset.k;trW(s,k).ev=e.target.value;
+  save();paintTrait(s,k);paintTraitSum(s);
 });
 $('#f-result').addEventListener('input',function(e){var s=cur();if(!s)return;recW(s).result=e.target.value;save();renderList();updateCounter();resUi()});
 $('#f-cls').addEventListener('input',function(e){var s=cur();if(!s)return;s.cls=e.target.value.trim();save();renderList()});
@@ -1067,6 +1168,15 @@ function buildPrompt(s){
   var p=['[학생 번호 '+(s.no||'미지정')+']'];
   if(activeSec==='subject')p.push('[과목: '+subj()+']');
   FIELDS.forEach(function(k){var v=(r[k]||'').trim();if(v)p.push('● '+c.labels[k]+'\n'+v)});
+  if(activeSec==='behavior'&&hasTraits(s)){
+    var act=trActive(s),lines=act.map(function(t){var v=tr(s,t.k);return '- '+(v.st?'[대표] ':'')+t.n+' — '+LVN[v.lv]+' / 근거: '+((v.ev||'').trim()||'(교사가 적지 않음)')});
+    p.push('● 행동 영역별 관찰 척도 (교사 선택, 두드러짐 또는 성장 중인 항목만)\n'+lines.join('\n')+
+      '\n※ ‘두드러짐’은 교사가 뚜렷한 강점으로 관찰한 항목, ‘성장 중’은 변화·개선이 진행 중이거나 지원이 필요한 항목입니다.'+
+      '\n※ 분량 한도 때문에 모든 항목을 쓰지 않습니다. [대표] 항목이 있으면 그 항목들을 글의 중심으로 삼아 근거를 구체적 행동으로 풀어 쓰고, [대표]가 없으면 근거가 가장 구체적인 2~3개만 골라 쓰고 나머지는 생략하거나 한 구절로만 곁들입니다.'+
+      '\n※ 근거가 ‘(교사가 적지 않음)’인 항목은 구체적 사례를 지어내지 말고 한 구절로만 쓰거나 생략합니다.'+
+      '\n※ ‘성장 중’ 항목은 낙인 표현 없이 근거에 있는 구체적 행동 사실과 변화 과정, 앞으로의 가능성을 함께 서술합니다.'+
+      '\n※ ‘두드러짐’, ‘성장 중’, 항목 이름을 문장에 그대로 쓰지 말고 관찰된 행동으로 풀어 씁니다.');
+  }
   var of=activeSec==='autonomy'?(r.officer||'').trim():'';
   if(of)p.push('● 학생자치 임원 사항 (교사 입력)\n'+of+'\n※ 이 임원 사항을 본문 맨 앞 첫 문장으로, 위 표기를 한 글자도 바꾸지 말고 그대로 쓴 뒤 임원으로서의 구체적 역할을 이어서 서술하세요. 다른 활동의 날짜와 관계없이 항상 가장 먼저 씁니다.');
   var pk=pickedItems(s);
@@ -1661,12 +1771,17 @@ function parseSheet(rows){
     // 결과 열: ‘결과 내보내기’로 만든 파일의 제목(영역 이름)이나 ‘기존 문구’·‘결과’를 먼저 알아본다
     if(!used.result&&(h===CFG[activeSec].title||/^(결과|기존\s*문구|최종\s*문구|초안)/.test(h))){map.result=ci;used.result=1;return}
     if(/^글자\s*수$|^교사\s*확인$|^바이트|byte/i.test(h))return;
+    if(activeSec==='behavior'){
+      var tm=h.match(/^\[척도\]\s*(.+)$/);
+      if(tm){var tt=TRAITS.find(function(x){return x.n===tm[1].trim()});if(tt&&map['t_'+tt.k]===undefined){map['t_'+tt.k]=ci;return}}
+      if(/^대표\s*항목/.test(h)&&map.star===undefined){map.star=ci;return}
+    }
     for(var i=0;i<COLS.length;i++){
       var k=COLS[i][0];
       if(!used[k]&&COLS[i][1].test(h)){map[k]=ci;used[k]=1;break}
     }
   });
-  var content=FIELDS.concat(['result']).filter(function(k){return map[k]!==undefined}).length;
+  var content=FIELDS.concat(['result']).filter(function(k){return map[k]!==undefined}).length+Object.keys(map).filter(function(k){return /^t_/.test(k)}).length;
   if(content<1){ // 머리글을 못 찾으면 열 순서대로 읽음
     map={};posOrder().forEach(function(k,i){map[k]=i});
   }
@@ -1683,6 +1798,27 @@ function parseSheet(rows){
   return {rows:out,usedHeader:content>=1,skipped:skipped};
 }
 
+// 엑셀 한 줄의 척도 열 읽기: 셀 값은 ‘두드러짐: 근거’, ‘성장 중: 근거’, ‘보통’ 형식
+function applyTraitRow(s,o){
+  TRAITS.forEach(function(t){
+    var cell=(o['t_'+t.k]||'').trim();if(!cell)return;
+    var m=cell.match(/^(두드러짐|보통|성장\s*중)\s*[:：\-]?\s*([\s\S]*)$/);if(!m)return;
+    var v=trW(s,t.k);
+    v.lv=m[1]==='두드러짐'?'hi':(m[1]==='보통'?'mid':'gr');
+    v.ev=(m[2]||'').trim();
+    if(v.lv==='mid')v.st=0;
+  });
+  var star=(o.star||'').trim();
+  if(star){
+    var norm=function(x){return String(x).replace(/[\s·.]/g,'')},want=star.split(/[,，、;\n]+/).map(norm).filter(function(x){return x.length>=2});
+    TRAITS.forEach(function(t){var v=tr(s,t.k);if(v.st)trW(s,t.k).st=0});
+    var n=0;
+    TRAITS.forEach(function(t){
+      var v=tr(s,t.k);if(n>=MAXSTAR||!(v.lv==='hi'||v.lv==='gr'))return;
+      var nm=norm(t.n);if(want.some(function(w){return w===nm||nm.indexOf(w)>=0||w.indexOf(nm)>=0})){trW(s,t.k).st=1;n++}
+    });
+  }
+}
 function importFile(file){
   if(!file)return;
   if(typeof XLSX==='undefined'){importMsg('엑셀 라이브러리를 불러오지 못했습니다. 인터넷에 연결한 뒤 새로고침해 주세요.',true);return}
@@ -1711,6 +1847,7 @@ function importFile(file){
         if(!s){s=blank(o.no,o.name);if(sbn){s.sub=sbn;s.cls=o.cls||''}students.push(s);added++}else updated++;
         var r=recW(s,activeSec,activeSec==='subject'?(o.subject||subj()):null);
         FIELDS.concat(['memo','result']).forEach(function(k){if(o[k])r[k]=o[k]});
+        if(activeSec==='behavior')applyTraitRow(s,o);
         if(!first)first=s;
       });
       // 예시 학생이 그대로 남아 있으면 정리
@@ -1732,8 +1869,9 @@ $('#drop').addEventListener('drop',function(e){importFile(e.dataTransfer.files[0
 $('#tpl').addEventListener('click',function(){
   if(typeof XLSX==='undefined'){importMsg('엑셀 라이브러리를 불러오지 못했습니다.',true);return}
   var c=CFG[activeSec],sb=activeSec==='subject';
-  var head=(sb?['반']:[]).concat(['번호','이름'],sb?['과목(선택)']:[],FIELDS.map(function(k){return c.labels[k]}),['교사 메모(선택)','기존 문구(선택)']);
-  var ex=(sb?['1']:[]).concat(['1','홍길동 (예시)'],sb?[subj()||'과학']:[],c.sample,['','']);
+  var bh=activeSec==='behavior';
+  var head=(sb?['반']:[]).concat(['번호','이름'],sb?['과목(선택)']:[],FIELDS.map(function(k){return c.labels[k]}),bh?TRAITS.map(function(t){return '[척도] '+t.n}).concat(['대표 항목(쉼표로 구분)']):[],['교사 메모(선택)','기존 문구(선택)']);
+  var ex=(sb?['1']:[]).concat(['1','홍길동 (예시)'],sb?[subj()||'과학']:[],c.sample,bh?TRAITS.map(function(t){return t.sample}).concat(['협력·소통, 도전·성장']):[],['','']);
   var ws=XLSX.utils.aoa_to_sheet([head,ex]);
   ws['!cols']=head.map(function(h){return {wch:/^(반|번호)$/.test(h)?6:(h==='이름'?14:(/과목/.test(h)?10:40))}});
   var wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'학생 입력');
