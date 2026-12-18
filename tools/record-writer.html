@@ -377,7 +377,8 @@ li.err .fc-lv{color:var(--bad)} li.warn .fc-lv{color:var(--warn)} li.info .fc-lv
           <li>[연결 도우미 받기]로 받은 압축 파일을 <b>풀어서</b> 원하는 폴더에 둡니다. (파일 2개: llm_bridge_server.js, 생기부도우미_실행.bat)</li>
           <li>이 PC에 <a href="https://nodejs.org" target="_blank" rel="noopener">Node.js</a>가 설치되어 있어야 합니다(한 번만).</li>
           <li><b>생기부도우미_실행.bat</b>을 더블클릭합니다. 이 도우미가 켜져 있는 동안만 구독 모델을 쓸 수 있습니다.</li>
-          <li>이 화면에서 [연결하기] → 처음이면 [설치]·[로그인]을 눌러 구독 계정에 로그인합니다.</li>
+          <li>이 화면에서 [연결하기]를 누릅니다. 크롬이 ‘로컬 네트워크의 기기에 연결’을 물으면 <b>[허용]</b>을 누르세요(한 번만).</li>
+          <li>처음이면 [설치]·[로그인]을 눌러 구독 계정에 로그인합니다.</li>
         </ol>
       </details>
     </span>
@@ -1642,12 +1643,18 @@ async function brFetch(path,opt,ms,outer){
     throw mkErr('bridge-down','구독 연결 도우미에 닿지 않습니다.');
   }finally{clearTimeout(timer);if(outer)outer.removeEventListener('abort',onAb)}
 }
+/* 크롬은 https 사이트가 이 PC(127.0.0.1)로 요청하려면 ‘로컬 네트워크 접근’ 허용이 필요하다. 허용이 없으면 도우미가 켜져 있어도 연결이 막힌다. */
+async function lnaState(){
+  if(location.protocol!=='https:')return '';
+  try{return (await navigator.permissions.query({name:'local-network-access'})).state}catch(e){return ''}
+}
+var LNA_DENIED='크롬이 이 사이트의 로컬 네트워크 접근을 막고 있습니다. 주소창 왼쪽 아이콘 → [사이트 설정]에서 ‘로컬 네트워크’ 관련 항목(로컬 네트워크 액세스)을 ‘허용’으로 바꾸고 새로고침한 뒤 [연결하기]를 눌러 주세요.';
 async function checkBridge(){
   try{
     var r=await brFetch('/api/status',{},4000),d=await r.json().catch(function(){return null});
     if(r.status===401)bridge={alive:false,expired:true,running:true,providers:{}};
     else bridge={alive:!!(d&&d.ok&&d.app==='munhang-bridge'),expired:false,running:true,providers:(d&&d.providers)||{}};
-  }catch(e){bridge={alive:false,expired:false,running:false,providers:{}}}
+  }catch(e){bridge={alive:false,expired:false,running:false,providers:{},lna:await lnaState()}}
   renderEng();
 }
 function renderEng(){
@@ -1661,6 +1668,8 @@ function renderEng(){
     if(miss.length){txt=miss.map(function(x){return ENG_NAME[x]}).join(', ')+' 도구가 설치되어 있지 않습니다. [설치]를 눌러 주세요.';cls+=' warn'}
     else{txt='연결됨 · '+need.map(function(x){return ENG_NAME[x]}).join(', ')+' 사용 가능(처음이면 [로그인])';cls+=' ok'}
   }else if(bridge.running)txt='도우미는 켜져 있지만 이 창과 연결되지 않았습니다. [연결하기]를 눌러 주세요.';
+  else if(bridge.lna==='denied')txt=LNA_DENIED;
+  else if(bridge.lna==='prompt')txt='연결 도우미(생기부도우미_실행.bat)가 꺼져 있거나, 크롬의 로컬 네트워크 접근 허용이 필요합니다. 도우미를 켠 뒤 크롬이 묻는 창에서 [허용]을 누르고 [연결하기]를 눌러 주세요.';
   else txt='연결 도우미가 꺼져 있습니다. 폴더의 생기부도우미_실행.bat을 실행한 뒤 [연결하기]를 눌러 주세요.';
   st.textContent=txt;st.className=cls;
   var need2=missing(need),canInstall=bridge.alive&&need2.length>0,canLogin=bridge.alive&&!need2.length;
@@ -1727,7 +1736,18 @@ async function brAction(ep){
     if(inst&&d&&d.ok)watchInstall();
   }catch(e){setStatus(explain(e),true)}
 }
-$('#br-pair').addEventListener('click',function(){
+/* 도우미 상태: 'blocked'(크롬 권한 없음) · 'down'(꺼짐) · 'old'(켜져 있지만 구버전이라 이 사이트를 막음) · 'ok' */
+async function probeBridge(){
+  try{await fetch(brBase()+'/api/ping',{mode:'no-cors',cache:'no-store'})}
+  catch(e){var ls=await lnaState();return ls&&ls!=='granted'?'blocked':'down'}   // 크롬 권한 때문에 막힌 것과 도우미가 꺼진 것을 구분
+  try{var r=await fetch(brBase()+'/api/ping',{cache:'no-store'}),d=await r.json();return d&&d.app==='munhang-bridge'?'ok':'old'}catch(e){return 'old'}
+}
+$('#br-pair').addEventListener('click',async function(){
+  if(await lnaState()==='prompt')setStatus('크롬이 묻는 ‘로컬 네트워크 접근’ 창에서 [허용]을 눌러 주세요…');
+  var st=await probeBridge();
+  if(st==='blocked'){setStatus(LNA_DENIED,true);$('.brhelp').open=true;return}
+  if(st==='down'){setStatus('연결 도우미가 켜져 있지 않습니다. 받은 압축을 푼 폴더의 생기부도우미_실행.bat을 먼저 더블클릭해 켠 다음 [연결하기]를 눌러 주세요. (Node.js가 설치되어 있어야 켜집니다)',true);$('.brhelp').open=true;return}
+  if(st==='old'){setStatus('켜져 있는 연결 도우미가 구버전이라 이 사이트와 연결되지 않습니다. [연결 도우미 받기]로 받은 새 파일로 바꿔 다시 실행해 주세요.',true);$('.brhelp').open=true;return}
   var w=window.open(brBase()+'/pair','haengbal-pair','width=480,height=320');
   if(!w)setStatus('팝업이 막혔습니다. 주소창 오른쪽의 팝업 허용을 누른 뒤 다시 눌러 주세요.',true);
 });
@@ -1740,7 +1760,7 @@ window.addEventListener('message',function(ev){
   setStatus('구독 연결 정보를 받았습니다.');checkBridge();
 });
 ['eng','engpol','runmode'].forEach(function(id){$('#'+id).addEventListener('change',function(){saveSettings();renderEng();ensureBridge()})});
-window.addEventListener('focus',function(){if(cliEngines().length&&!bridge.alive)checkBridge()});
+window.addEventListener('focus',async function(){if(cliEngines().length&&!bridge.alive){var ls=await lnaState();if(ls==='granted'||ls==='')checkBridge()}});
 async function callOnce(model,userText,sys,outer,opt){
   var key=$('#apikey').value.trim();
   var ctrl=new AbortController(),timer=setTimeout(function(){ctrl.abort()},90000);
