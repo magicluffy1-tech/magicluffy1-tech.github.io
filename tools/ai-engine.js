@@ -6,7 +6,7 @@
 (function () {
   'use strict';
   var NAMES = { gemini: 'Gemini API', claude_cli: 'Claude 구독', codex_cli: 'GPT/Codex 구독', agy_cli: 'Gemini 구독(Antigravity)' };
-  var TK = 'haengbal-bridge-token', PT = 'haengbal-bridge-port', BAT = '생기부도우미_실행.bat';
+  var TK = 'haengbal-bridge-token', PT = 'haengbal-bridge-port', BAT = 'AI연결도우미_실행.bat';
   var cfg = { app: 'app' }, eng = 'gemini', ui = null, apiBoxes = [], listeners = [];
   var bridge = { alive: false, expired: false, running: false, providers: {} };
   var IMG_MSG = '이미지·PDF 첨부가 있는 요청은 구독 모델로 처리할 수 없습니다. AI 엔진을 Gemini API로 바꾸거나 첨부를 빼 주세요.';
@@ -159,11 +159,11 @@
     '<option value="gemini">Gemini API</option><option value="claude_cli">Claude 구독</option><option value="codex_cli">GPT/Codex 구독</option><option value="agy_cli">Gemini 구독(Antigravity)</option></select></label></div>' +
     '<div class="aie-bridge" hidden><button type="button" class="aie-b aie-pair">연결하기</button><button type="button" class="aie-b aie-login">로그인</button><button type="button" class="aie-b aie-install">설치</button>' +
     '<span class="aie-stat" role="status"></span>' +
-    '<a class="aie-dl" href="bridge/record-bridge.zip" download="생기부도우미_연결도우미.zip">연결 도우미 받기</a>' +
+    '<a class="aie-dl" href="bridge/ai-bridge.zip" download="AI연결도우미.zip">연결 도우미 받기</a>' +
     '<details class="aie-help"><summary>처음 설정 방법</summary><ol>' +
-    '<li>[연결 도우미 받기]로 받은 압축 파일을 <b>풀어서</b> 원하는 폴더에 둡니다. (파일 3개)</li>' +
+    '<li>[연결 도우미 받기]로 받은 압축 파일을 <b>풀어서</b> 원하는 폴더에 둡니다. 이 도우미 하나만 켜 두면 생활기록부 도우미·가정통신문·현장체험에서 모두 쓸 수 있습니다. (파일 3개)</li>' +
     '<li>이 PC에 <a href="https://nodejs.org" target="_blank" rel="noopener">Node.js</a>가 필요합니다. 없으면 실행할 때 자동으로 설치를 시도합니다(한 번만).</li>' +
-    '<li><b>' + BAT + '</b>을 더블클릭합니다. 검은 창이 잠깐 떴다가 사라지면 도우미가 보이지 않게 켜진 것입니다(정상). 끄려면 <b>연결도우미_끄기.bat</b>을 실행하세요. 컴퓨터를 다시 켜면 꺼지므로 그때는 다시 실행해야 합니다.</li>' +
+    '<li><b>' + BAT + '</b>을 더블클릭합니다. 검은 창이 잠깐 떴다가 사라지면 도우미가 보이지 않게 켜진 것입니다(정상). 끄려면 <b>AI연결도우미_끄기.bat</b>을 실행하세요. 컴퓨터를 다시 켜면 꺼지므로 그때는 다시 실행해야 합니다.</li>' +
     '<li>[연결하기]를 누릅니다. 크롬이 ‘로컬 네트워크의 기기에 연결’을 물으면 <b>[허용]</b>을 누르세요(한 번만). 한 번 연결하면 생활기록부 도우미 등 다른 앱에서도 같이 쓰입니다.</li>' +
     '<li>처음이면 [설치]·[로그인]을 눌러 구독 계정에 로그인합니다.</li></ol>' +
     '<p>구독 모델은 입력 내용이 각 서비스로 전송되니 학생 이름·연락처 같은 개인정보는 넣지 마세요. 이미지·PDF 첨부는 Gemini API에서만 됩니다.</p></details></div>';
