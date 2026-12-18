@@ -45,6 +45,7 @@ h1{font-size:17px;margin:0;font-weight:700;letter-spacing:-.01em}
 .keybox label{font-size:12px;color:var(--muted)}
 .keybox .key{width:260px;max-width:100%}
 .keybox select{width:auto}
+.keybox[hidden]{display:none}
 .engbox .engbridge{display:inline-flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
 .engbox .engbridge[hidden]{display:none}
 #engstat.ok{color:var(--ok,#1a7f4b)}#engstat.warn{color:var(--bad)}
@@ -338,19 +339,6 @@ li.err .fc-lv{color:var(--bad)} li.warn .fc-lv{color:var(--warn)} li.info .fc-lv
     <div class="madeby" aria-label="Made by Cho"><span class="mb-av" aria-hidden="true">C</span><span class="mb-t">Made by <b>Cho</b></span></div>
     <div class="sub">중학교 · 2026학년도 기재요령 기준 · <label for="grade">적용 학년</label> <select id="grade"><option value="12">1·2학년</option><option value="3">3학년 (창체 ‘자율활동’)</option></select></div>
   </div>
-  <div class="keybox">
-    <label for="apikey">Gemini API 키</label>
-    <input id="apikey" class="key" type="password" placeholder="AIza..." autocomplete="off" spellcheck="false">
-    <button id="keytoggle" type="button">보기</button>
-    <label class="chk" for="keysave"><input id="keysave" type="checkbox">이 브라우저에 저장</label>
-    <select id="model" aria-label="Gemini 모델">
-      <option value="gemini-3.8-flash">Gemini 3.8 Flash (권장)</option>
-      <option value="gemini-3.6-flash">Gemini 3.6 Flash (빠름·균형)</option>
-      <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite (빠르고 저렴)</option>
-      <option value="gemini-3.1-pro-preview">Gemini 3.1 Pro (정교함, 미리보기)</option>
-    </select>
-    <a class="keylink" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">키 발급받기</a>
-  </div>
   <div class="keybox engbox">
     <label for="eng">AI 엔진</label>
     <select id="eng" title="초안을 만들 AI. Gemini API는 위의 키를 쓰고, 구독 모델은 이 PC에서 ‘구독 연결 도우미’를 켜 두어야 합니다.">
@@ -378,6 +366,19 @@ li.err .fc-lv{color:var(--bad)} li.warn .fc-lv{color:var(--warn)} li.info .fc-lv
       <button id="br-install" type="button" title="선택한 구독 도구(CLI)를 설치하는 창을 엽니다">설치</button>
       <span id="engstat" class="note" role="status"></span>
     </span>
+  </div>
+  <div class="keybox" id="keybox">
+    <label for="apikey">Gemini API 키</label>
+    <input id="apikey" class="key" type="password" placeholder="AIza..." autocomplete="off" spellcheck="false">
+    <button id="keytoggle" type="button">보기</button>
+    <label class="chk" for="keysave"><input id="keysave" type="checkbox">이 브라우저에 저장</label>
+    <select id="model" aria-label="Gemini 모델">
+      <option value="gemini-3.8-flash">Gemini 3.8 Flash (권장)</option>
+      <option value="gemini-3.6-flash">Gemini 3.6 Flash (빠름·균형)</option>
+      <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite (빠르고 저렴)</option>
+      <option value="gemini-3.1-pro-preview">Gemini 3.1 Pro (정교함, 미리보기)</option>
+    </select>
+    <a class="keylink" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">키 발급받기</a>
   </div>
   <div class="bkbox">
     <input id="bk-file" type="file" accept=".json,application/json" hidden>
@@ -1635,6 +1636,7 @@ async function checkBridge(){
 }
 function renderEng(){
   var need=cliEngines(),box=$('#engbridge');
+  $('#keybox').hidden=!(engineOf()==='gemini'||engineOf('polish')==='gemini');   // Gemini API를 쓸 때만 키 입력칸 표시
   box.hidden=!need.length;
   if(!need.length)return;
   var st=$('#engstat'),cls='note',txt;
@@ -1703,7 +1705,7 @@ window.addEventListener('message',function(ev){
   try{localStorage.setItem(BR_TK,d.token);localStorage.setItem(BR_PT,String(parseInt(d.port,10)||3847))}catch(e){}
   setStatus('구독 연결 정보를 받았습니다.');checkBridge();
 });
-['eng','engpol','runmode'].forEach(function(id){$('#'+id).addEventListener('change',function(){saveSettings();ensureBridge()})});
+['eng','engpol','runmode'].forEach(function(id){$('#'+id).addEventListener('change',function(){saveSettings();renderEng();ensureBridge()})});
 window.addEventListener('focus',function(){if(cliEngines().length&&!bridge.alive)checkBridge()});
 async function callOnce(model,userText,sys,outer,opt){
   var key=$('#apikey').value.trim();
