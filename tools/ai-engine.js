@@ -161,9 +161,9 @@
     '<span class="aie-stat" role="status"></span>' +
     '<a class="aie-dl" href="bridge/record-bridge.zip" download="생기부도우미_연결도우미.zip">연결 도우미 받기</a>' +
     '<details class="aie-help"><summary>처음 설정 방법</summary><ol>' +
-    '<li>[연결 도우미 받기]로 받은 압축 파일을 <b>풀어서</b> 원하는 폴더에 둡니다. (파일 2개)</li>' +
-    '<li>이 PC에 <a href="https://nodejs.org" target="_blank" rel="noopener">Node.js</a>가 설치되어 있어야 합니다(한 번만).</li>' +
-    '<li><b>' + BAT + '</b>을 더블클릭합니다. 이 도우미가 켜져 있는 동안만 구독 모델을 쓸 수 있습니다.</li>' +
+    '<li>[연결 도우미 받기]로 받은 압축 파일을 <b>풀어서</b> 원하는 폴더에 둡니다. (파일 3개)</li>' +
+    '<li>이 PC에 <a href="https://nodejs.org" target="_blank" rel="noopener">Node.js</a>가 필요합니다. 없으면 실행할 때 자동으로 설치를 시도합니다(한 번만).</li>' +
+    '<li><b>' + BAT + '</b>을 더블클릭합니다. 검은 창이 잠깐 떴다가 사라지면 도우미가 보이지 않게 켜진 것입니다(정상). 끄려면 <b>연결도우미_끄기.bat</b>을 실행하세요. 컴퓨터를 다시 켜면 꺼지므로 그때는 다시 실행해야 합니다.</li>' +
     '<li>[연결하기]를 누릅니다. 크롬이 ‘로컬 네트워크의 기기에 연결’을 물으면 <b>[허용]</b>을 누르세요(한 번만). 한 번 연결하면 생활기록부 도우미 등 다른 앱에서도 같이 쓰입니다.</li>' +
     '<li>처음이면 [설치]·[로그인]을 눌러 구독 계정에 로그인합니다.</li></ol>' +
     '<p>구독 모델은 입력 내용이 각 서비스로 전송되니 학생 이름·연락처 같은 개인정보는 넣지 마세요. 이미지·PDF 첨부는 Gemini API에서만 됩니다.</p></details></div>';
