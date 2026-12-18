@@ -77,6 +77,7 @@ table.t input{margin:0;padding:4px 6px}
 <div id="bkbar"></div>
 <main id="main"></main>
 
+<script src="ai-engine.js"></script>
 <script>
 /* ============ 상태 ============ */
 const DEF_A = {
@@ -108,6 +109,7 @@ const DEF_O = {
 let mode = localStorage.getItem('fta_mode')==='oneday'?'oneday':'abroad';
 const defOf=()=>structuredClone(mode==='oneday'?DEF_O:DEF_A);
 let S = load();
+AIEngine.init({app:'fta'});
 function load(){try{let j=localStorage.getItem('fta_state_'+mode);if(!j&&mode==='abroad')j=localStorage.getItem('fta_state');if(j)return merge(defOf(),JSON.parse(j))}catch(e){}return defOf()}
 function merge(a,b){for(const k in b){if(b[k]&&typeof b[k]==='object'&&!Array.isArray(b[k])&&a[k]&&typeof a[k]==='object')merge(a[k],b[k]);else a[k]=b[k]}return a}
 function save(){try{localStorage.setItem('fta_state_'+mode,JSON.stringify(S));localStorage.setItem('fta_last_edit',String(Date.now()))}catch(e){}}
@@ -356,14 +358,14 @@ function parseGenericQuote(paras){
 }
 async function aiQuoteItems(text){
   const prompt=`다음은 한국 업체(버스·체험·강사 등)의 견적서에서 읽어 온 글입니다. 견적 항목을 JSON 배열로만 답하세요. 각 원소는 {"name":"항목명","unit":단가(숫자),"qty":수량(숫자),"amount":금액(숫자)} 형식입니다. 합계·공급가액·세액 줄은 제외하세요. 문서에 없는 값은 만들지 말고, 확실하지 않으면 그 항목은 빼세요.\n\n[견적서]\n${maskText(text).slice(0,12000)}`;
-  const raw=await gemCall(prompt,0);const m=/\[[\s\S]*\]/.exec(raw);if(!m)throw new Error('AI 응답을 해석하지 못했습니다');
+  const raw=await gemCall(prompt,0,true);const m=/\[[\s\S]*\]/.exec(raw);if(!m)throw new Error('AI 응답을 해석하지 못했습니다');
   return JSON.parse(m[0]).filter(x=>x&&x.name&&+x.unit>0&&+x.qty>0&&text.replace(/,/g,'').includes(String(+x.unit)) ).map(x=>({name:String(x.name).slice(0,40),a:+x.unit,b:+x.qty,fx:String(+x.qty),amt:+x.amount||(+x.unit)*(+x.qty),unit:''}));
 }
 async function q1Upload(file){
   const st=$('#q1st');st.textContent='견적서를 읽는 중…';
   try{
     const f=await loadOne(file);let r=parseGenericQuote(f.paras);
-    if(!r.items.length&&getKey()&&confirm('규칙으로는 항목을 찾지 못했습니다. Gemini에게 읽어 달라고 할까요?\n견적서 글(전화·주민번호 제외)이 Google로 전송됩니다.')){
+    if(!r.items.length&&aiReady()&&confirm('규칙으로는 항목을 찾지 못했습니다. AI에게 읽어 달라고 할까요?\n견적서 글(전화·주민번호 제외)이 '+aiTo()+' 쪽으로 전송됩니다.')){
       st.textContent='AI가 읽는 중…';const its=await aiQuoteItems(f.paras.join('\n'));r.items=its;if(its.length)r.warn=['AI가 읽은 항목입니다. 단가·수량을 견적서와 꼭 대조하세요.']}
     if(!r.items.length){st.textContent=r.warn.join(' ');return}
     S.cost.quote1=(S.cost.quote1||[]).concat(r.items.map(x=>({name:x.name,a:x.a,b:x.b,ok:false})));
@@ -978,8 +980,8 @@ async function autoAll(){
   const st=$('#autost');st.textContent='바꿀 내용을 찾는 중…';
   autoRules();
   let aiMsg='';
-  if(getKey()){
-    if(confirm('숙소명·여행사·항공편 같은 이름을 찾으려고 문서 글을 Google(Gemini)로 보냅니다.\n전화번호·주민번호·이메일은 가려서 보냅니다.\n학생 이름이 들어 있는 문서라면 [취소]를 누르세요.')){
+  if(aiReady()){
+    if(confirm('숙소명·여행사·항공편 같은 이름을 찾으려고 문서 글을 '+aiTo()+' 쪽으로 보냅니다.\n전화번호·주민번호·이메일은 가려서 보냅니다.\n학생 이름이 들어 있는 문서라면 [취소]를 누르세요.')){
       try{st.textContent='AI가 이름·장소를 찾는 중…';conv.ai=await aiExtract(maskText(conv.tokens.text).slice(0,12000));aiMsg=`AI가 ${Object.keys(conv.ai).length}개 항목을 찾았습니다.`}
       catch(e){aiMsg='AI 오류: '+e.message}
     }else aiMsg='AI 단계는 건너뛰었습니다.';
@@ -1040,12 +1042,16 @@ function dlBlob(blob,name){const a=document.createElement('a');a.href=URL.create
 /* ---- AI 추출 ---- */
 function maskText(t){return t.replace(/\d{6}-\d{7}/g,'[주민번호]').replace(/\+?\d{2,3}[-\s]?\d{2,4}[-\s]?\d{3,4}[-\s]?\d{4}/g,'[전화]').replace(/[\w.+-]+@[\w-]+\.[\w.]+/g,'[이메일]')}
 async function aiExtract(text){
-  const key=getKey();if(!key)throw new Error('설정 탭에서 Gemini API 키를 먼저 입력하세요.');
+  const cli=AIEngine.isCli(),key=getKey();if(!cli&&!key)throw new Error(aiNeed());
   const model=localStorage.getItem('fta_model')||'gemini-2.5-flash';
   const prompt=`다음은 한국 학교의 현장체험학습 문서에서 읽어 온 글입니다. 아래 키에 해당하는 값을 문서에 적힌 표기 그대로 찾아 JSON 객체로만 답하세요. 문서에 없거나 확실하지 않으면 빈 문자열로 두세요. 값을 지어내지 마세요.\n키와 뜻:\n${Object.entries(AIF).map(([k,v])=>`- ${k}: ${v}`).join('\n')}\n\n[문서]\n${text}`;
-  const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json'}})});
-  const j=await r.json();if(!r.ok)throw new Error(j.error?.message||('HTTP '+r.status));
-  const raw=j.candidates?.[0]?.content?.parts?.map(p=>p.text).join('')||'';
+  let raw;
+  if(cli)raw=await AIEngine.call({prompt,json:true,onProgress:m=>{const e=$('#autost');if(e)e.textContent=m}});
+  else{
+    const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json'}})});
+    const j=await r.json();if(!r.ok)throw new Error(j.error?.message||('HTTP '+r.status));
+    raw=j.candidates?.[0]?.content?.parts?.map(p=>p.text).join('')||'';
+  }
   const m=/\{[\s\S]*\}/.exec(raw);if(!m)throw new Error('AI 응답을 해석하지 못했습니다');
   const o=JSON.parse(m[0]),out={};
   for(const [k,v] of Object.entries(o))if(AIF[k]&&typeof v==='string'&&v.trim()&&conv.tokens.text.includes(v.trim()))out[k]=v.trim();
@@ -1079,7 +1085,7 @@ function drawConvRest(){
   $('#crest').innerHTML=`
   <div class="card"><h2>올해 내용으로 바꾸기</h2>
    <p class="mut">[기본정보]·[번호]·[경비] 탭에 넣어 둔 올해 값을 기준으로 날짜·학년도·인원·금액을 자동으로 바꿔 두었습니다. 아래 "바뀌는 내용"을 확인하고 저장하세요.</p>
-   <div class="row"><button class="b p" id="autogo">${getKey()?'AI로 숙소명·여행사 같은 이름까지 바꾸기':'다시 자동으로 채우기'}</button><span id="autost" class="mut">${esc(conv.autoMsg||(getKey()?'':'Gemini 키를 [설정]에 넣으면 숙소명·여행사 같은 이름도 자동으로 바꿔 줍니다.'))}</span></div>
+   <div class="row"><button class="b p" id="autogo">${aiReady()?'AI로 숙소명·여행사 같은 이름까지 바꾸기':'다시 자동으로 채우기'}</button><span id="autost" class="mut">${esc(conv.autoMsg||(aiReady()?'':'[설정]에서 AI 엔진(Gemini 키 또는 구독 모델)을 준비하면 숙소명·여행사 같은 이름도 자동으로 바꿔 줍니다.'))}</span></div>
    ${(conv.autoSkip&&conv.autoSkip.length)?`<p class="mut">문서 여러 곳에 다른 뜻으로 쓰여 건드리지 않은 값: ${esc(conv.autoSkip.slice(0,10).join(', '))} — 필요하면 아래 표에서 직접 고치세요.</p>`:''}
    <p class="mut">표 안의 단가·소계처럼 앞에 설명 글이 없는 숫자는 자동으로 바꾸지 못합니다. 이 숫자는 아래 표에서 직접 고치거나 새로 만든 [서류 생성]의 문서를 쓰세요.</p></div>
   <div class="card"><h2>바뀌는 내용 확인</h2>
@@ -1814,8 +1820,9 @@ function planFinal(k){
 }
 
 /* ============ 문서 직접 수정 + AI 다듬기 ============ */
-async function gemCall(prompt,temp){
-  const key=getKey();if(!key)throw new Error('설정 탭에서 Gemini API 키를 먼저 입력하세요.');
+async function gemCall(prompt,temp,asJson){
+  if(AIEngine.isCli())return (await AIEngine.call({prompt,json:!!asJson})).trim();
+  const key=getKey();if(!key)throw new Error(aiNeed());
   const model=localStorage.getItem('fta_model')||'gemini-2.5-flash';
   const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{temperature:temp==null?0.3:temp}})});
   const j=await r.json();
@@ -1919,37 +1926,46 @@ function rAI(){
   $('#ak').onchange=$('#at').onchange=upd;$('#ax').oninput=upd;upd();
   $('#acopy').onclick=()=>{navigator.clipboard.writeText($('#ao').value).then(()=>$('#ast').textContent='복사했습니다.')};
   $('#ago').onclick=async()=>{
-    const key=getKey(); if(!key){$('#ast').textContent='설정 탭에서 Gemini API 키를 먼저 입력하세요.';return}
+    if(!aiReady()){$('#ast').textContent=aiNeed();return}
+    const key=getKey();
     const prompt=$('#ap').value;
     if(/01[016789][-\s]?\d{3,4}[-\s]?\d{4}/.test(prompt)&&!confirm('전송 내용에 전화번호처럼 보이는 숫자가 있습니다. 그래도 보낼까요?'))return;
     $('#ast').textContent='생성 중…';$('#ago').disabled=true;
     try{
-      const model=localStorage.getItem('fta_model')||'gemini-2.5-flash';
-      const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{parts:[{text:prompt}]}]})});
-      const j=await r.json();
-      if(!r.ok)throw new Error(j.error?.message||('HTTP '+r.status));
-      const txt=j.candidates?.[0]?.content?.parts?.map(p=>p.text).join('')||'';
-      if(!txt)throw new Error('응답이 비어 있습니다. '+(j.promptFeedback?.blockReason||''));
+      let txt;
+      if(AIEngine.isCli())txt=await AIEngine.call({prompt,json:false,onProgress:m=>{$('#ast').textContent=m}});
+      else{
+        const model=localStorage.getItem('fta_model')||'gemini-2.5-flash';
+        const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{parts:[{text:prompt}]}]})});
+        const j=await r.json();
+        if(!r.ok)throw new Error(j.error?.message||('HTTP '+r.status));
+        txt=j.candidates?.[0]?.content?.parts?.map(p=>p.text).join('')||'';
+        if(!txt)throw new Error('응답이 비어 있습니다. '+(j.promptFeedback?.blockReason||''));
+      }
       $('#ao').value=txt.trim();$('#ast').textContent='완료';
     }catch(e){$('#ast').textContent='오류: '+e.message}
     $('#ago').disabled=false;
   };
 }
 function getKey(){return sessionStorage.getItem('fta_key')||localStorage.getItem('fta_key_saved')||''}
+function aiReady(){return AIEngine.isCli()?AIEngine.ready():!!getKey()}   // 구독 모델이면 연결 도우미 상태, 아니면 API 키 유무
+function aiNeed(){return AIEngine.isCli()?(AIEngine.problem()||'구독 연결을 확인해 주세요.'):'설정 탭에서 Gemini API 키를 먼저 입력하세요.'}
+function aiTo(){return AIEngine.isCli()?AIEngine.name():'Google(Gemini)'}
 
 /* ---- 설정 ---- */
 function rSet(){
   const R=S.rules;
-  $('#main').innerHTML=`<div class="card"><h2>Gemini API 키</h2>
+  $('#main').innerHTML=`<div class="card" id="aieCard"><h2>AI 엔진</h2><div id="apiBox">
    <p class="mut">키는 이 기기의 브라우저에만 보관되며 Google(Gemini) 외에는 어디로도 전송되지 않습니다. 파일을 다른 사람에게 줄 때도 키는 들어가지 않습니다.</p>
    <div class="grid"><label>API 키<input type="password" id="gk" value="${esc(getKey())}" placeholder="AIza..." autocomplete="off"></label>
    <label>모델<input id="gm" value="${esc(localStorage.getItem('fta_model')||'gemini-2.5-flash')}"></label></div>
    <label style="display:flex;gap:6px;align-items:center;margin-top:8px"><input type="checkbox" id="gs" style="width:auto;margin:0" ${localStorage.getItem('fta_key_saved')?'checked':''}> 이 기기에 계속 저장 (끄면 브라우저를 닫을 때 사라짐)</label>
-   <div class="row"><button class="b p" id="gsave">저장</button><button class="b" id="gtest">연결 테스트</button><span id="gst" class="mut"></span></div></div>
+   <div class="row"><button class="b p" id="gsave">저장</button><button class="b" id="gtest">연결 테스트</button><span id="gst" class="mut"></span></div></div></div>
   <div class="card"><h2>기준값 (길라잡이가 바뀌면 여기서 수정)</h2><div class="grid">
    <label>동의율 최소(%)<input type="number" data-k="consent" value="${R.consent}"></label>
    <label>안전요원: 학생 N명당 1명<input type="number" data-k="safetyPer" value="${R.safetyPer}"></label></div></div>
   ${bkCard()}<div class="card"><h2>데이터 관리</h2><p class="mut">입력한 내용은 이 기기의 브라우저에 자동 저장됩니다.</p><button class="b" id="greset">모든 입력 지우기</button></div>`;
+  AIEngine.mount($('#aieCard'),[$('#apiBox')]);
   bind($('#main'),R,()=>{R.consent=+R.consent;R.safetyPer=+R.safetyPer});
   $('#gsave').onclick=()=>{const k=$('#gk').value.trim();sessionStorage.setItem('fta_key',k);
     try{if($('#gs').checked)localStorage.setItem('fta_key_saved',k);else localStorage.removeItem('fta_key_saved');localStorage.setItem('fta_model',$('#gm').value.trim()||'gemini-2.5-flash')}catch(e){}
