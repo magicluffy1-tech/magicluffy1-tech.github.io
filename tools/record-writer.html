@@ -33,7 +33,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 [hidden]{display:none!important}
 
-.top{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;justify-content:space-between;padding:12px 20px;background:var(--panel);border-bottom:1px solid var(--line)}
+.top{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;justify-content:space-between;padding:10px 20px;background:var(--panel);border-bottom:1px solid var(--line)}
 h1{font-size:17px;margin:0;font-weight:700;letter-spacing:-.01em}
 .sub{color:var(--muted);font-size:12px}
 .madeby{display:inline-flex;align-items:center;gap:8px;margin:6px 0 4px;padding:3px 14px 3px 4px;border:1px solid var(--line);border-radius:999px;background:var(--panel);box-shadow:0 1px 3px rgba(0,0,0,.06);user-select:none}
@@ -100,7 +100,19 @@ dialog::backdrop{background:rgba(10,16,20,.55)}
 .exresult .exmeta{margin-top:6px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
 @media (max-width:760px){.dlg-head,.dlg-body,.dlg-foot{padding-left:16px;padding-right:16px}}
 
-.bkbox{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;flex-basis:100%}
+.bkbox{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;flex-basis:auto;margin-left:auto}
+.titlerow{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px}
+.titlerow .madeby{margin:0}
+.toolrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;width:100%}
+.engbar{display:inline-flex;align-items:center;gap:8px;padding:5px 12px;border-radius:999px;max-width:100%;text-align:left}
+.engdot{width:9px;height:9px;border-radius:50%;background:var(--muted);flex:none}
+.engdot.ok{background:var(--ok)}.engdot.warn{background:var(--warn)}.engdot.off{background:var(--bad)}
+.eng-l{font-size:12px;color:var(--muted);flex:none}
+.engsum{font-size:13px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.engchev{font-size:11px;color:var(--muted);flex:none;transition:transform .15s}
+.engbar[aria-expanded="true"] .engchev{transform:rotate(180deg)}
+.engpanel{display:flex;flex-direction:column;gap:8px;align-items:flex-start;margin-top:8px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;width:100%}
+.engpanel[hidden]{display:none}
 .bkbox .note.err{color:var(--bad)}
 .spdiff{font-family:var(--serif);line-height:1.8;font-size:14px;border:1px solid var(--line);border-radius:6px;padding:8px 10px;background:var(--panel);max-height:200px;overflow:auto}
 .spdiff ins{background:var(--accent-soft);text-decoration:none;font-weight:600}
@@ -338,12 +350,28 @@ li.err .fc-lv{color:var(--bad)} li.warn .fc-lv{color:var(--warn)} li.info .fc-lv
 <body>
 
 <header class="top">
-  <div>
+  <div class="titlerow">
     <h1>생활기록부 초안 도우미</h1>
     <div class="madeby" aria-label="Made by Cho"><span class="mb-av" aria-hidden="true">C</span><span class="mb-t">Made by <b>Cho</b></span></div>
     <div class="sub">중학교 · 2026학년도 기재요령 기준 · <label for="grade">적용 학년</label> <select id="grade"><option value="12">1·2학년</option><option value="3">3학년 (창체 ‘자율활동’)</option></select></div>
   </div>
   <div class="enggroup">
+  <div class="toolrow">
+    <button id="engbar" class="engbar" type="button" aria-expanded="false" aria-controls="engpanel" title="AI 엔진 설정을 펼치거나 접습니다">
+      <span id="engdot" class="engdot" aria-hidden="true"></span>
+      <span class="eng-l">AI 엔진</span>
+      <span id="engsum" class="engsum" role="status">확인 중…</span>
+      <span class="engchev" aria-hidden="true">▾</span>
+    </button>
+    <div class="bkbox">
+      <input id="bk-file" type="file" accept=".json,application/json" hidden>
+      <button id="bk-save" type="button" title="입력한 내용 전체(학생, 관찰 내용, 선택 활동, 결과)를 파일 하나로 저장합니다">작업 저장 (파일)</button>
+      <button id="bk-load" type="button" title="저장해 둔 작업 파일을 불러와 이어서 씁니다">작업 불러오기</button>
+      <span id="bk-stat" class="note"></span>
+      <span id="bk-msg" class="note" role="status"></span>
+    </div>
+  </div>
+  <div id="engpanel" class="engpanel" hidden>
   <div class="keybox engbox">
     <label for="eng">AI 엔진</label>
     <select id="eng" title="초안을 만들 AI. Gemini API는 위의 키를 쓰고, 구독 모델은 이 PC에서 ‘구독 연결 도우미’를 켜 두어야 합니다.">
@@ -397,12 +425,6 @@ li.err .fc-lv{color:var(--bad)} li.warn .fc-lv{color:var(--warn)} li.info .fc-lv
     <a class="keylink" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">키 발급받기</a>
   </div>
   </div>
-  <div class="bkbox">
-    <input id="bk-file" type="file" accept=".json,application/json" hidden>
-    <button id="bk-save" type="button" title="입력한 내용 전체(학생, 관찰 내용, 선택 활동, 결과)를 파일 하나로 저장합니다">작업 저장 (파일)</button>
-    <button id="bk-load" type="button" title="저장해 둔 작업 파일을 불러와 이어서 씁니다">작업 불러오기</button>
-    <span id="bk-stat" class="note"></span>
-    <span id="bk-msg" class="note" role="status"></span>
   </div>
 </header>
 
@@ -1655,9 +1677,9 @@ async function checkBridge(){
     if(r.status===401)bridge={alive:false,expired:true,running:true,providers:{}};
     else bridge={alive:!!(d&&d.ok&&d.app==='munhang-bridge'),expired:false,running:true,providers:(d&&d.providers)||{}};
   }catch(e){bridge={alive:false,expired:false,running:false,providers:{},lna:await lnaState()}}
-  renderEng();
+  renderEng();decideEngPanel();
 }
-function renderEng(){
+function renderEng0(){
   var need=cliEngines(),box=$('#engbridge');
   $('#keybox').hidden=!(engineOf()==='gemini'||engineOf('polish')==='gemini');   // Gemini API를 쓸 때만 키 입력칸 표시
   box.hidden=!need.length;
@@ -1677,6 +1699,39 @@ function renderEng(){
   $('#br-install').classList.toggle('primary',canInstall);$('#br-login').classList.toggle('primary',canLogin);   // 지금 눌러야 할 단계만 강조
   $('#br-login').title=canLogin?'구독 계정에 로그인하는 창을 엽니다':'먼저 [설치]를 끝내 주세요';
 }
+/* ---------- 엔진 설정 접기/펼치기: 접으면 지금 어떤 엔진이 어떤 상태인지 한 줄만 보여 준다 ---------- */
+var ENGP_K='rw-engpanel-open',engDecided=false;
+function renderEng(){renderEng0();engSummary()}
+function engPref(){try{return localStorage.getItem(ENGP_K)}catch(e){return null}}
+function setEngPanel(open,persist){
+  $('#engpanel').hidden=!open;$('#engbar').setAttribute('aria-expanded',open?'true':'false');
+  if(persist){try{localStorage.setItem(ENGP_K,open?'1':'0')}catch(e){}}
+}
+function engStatus(e){
+  if(e==='gemini')return $('#apikey').value.trim()?{cls:'ok',txt:'키 입력됨'}:{cls:'warn',txt:'API 키 필요'};
+  if(bridge.alive)return isInst(e)?{cls:'ok',txt:'연결됨'}:{cls:'warn',txt:'설치 필요'};
+  if(bridge.running)return {cls:'warn',txt:'연결 필요'};
+  return {cls:'off',txt:'도우미 꺼짐'};
+}
+function engSummary(){
+  var main=engineOf(),pol=engineOf('polish'),rank={ok:0,warn:1,off:2};
+  var a=engStatus(main),b=pol!==main?engStatus(pol):null,cls=a.cls,txt=ENG_NAME[main]+' · '+a.txt;
+  if(b){txt+='  /  다듬기 '+ENG_NAME[pol]+' · '+b.txt;if(rank[b.cls]>rank[cls])cls=b.cls}
+  txt+='  ·  '+(runSingle()?'한 명씩':'묶음');
+  if(!engDecided&&cliEngines().length){cls='';txt=ENG_NAME[main]+' · 확인 중…'}
+  $('#engsum').textContent=txt;$('#engdot').className='engdot '+cls;
+  $('#engbar').title='AI 엔진 설정 '+($('#engpanel').hidden?'펼치기':'접기')+' — '+txt.replace(/\s{2,}/g,' ');
+  return cls;
+}
+/* 처음 한 번만: 저장된 선택이 있으면 그대로, 없으면 문제가 있을 때만 펼친다 */
+function decideEngPanel(){
+  if(engDecided)return;engDecided=true;
+  var pref=engPref(),cls=engSummary();
+  setEngPanel(pref===null?cls!=='ok':pref==='1',false);
+  engSummary();
+}
+$('#engbar').addEventListener('click',function(){setEngPanel($('#engpanel').hidden,true);engSummary()});
+$('#apikey').addEventListener('input',engSummary);
 function isInst(x){return !!(bridge.providers[x]&&bridge.providers[x].installed)}
 function missing(list){return list.filter(function(x){return !isInst(x)})}
 var instTimer=null;
@@ -1691,7 +1746,7 @@ function watchInstall(){
     }
   },4000);
 }
-function ensureBridge(){if(cliEngines().length)checkBridge();else renderEng()}
+function ensureBridge(){if(cliEngines().length)checkBridge();else{renderEng();decideEngPanel()}}
 /* 문제가 있으면 안내 문구를, 없으면 ''를 돌려준다 */
 function engProblem(role){
   var e=engineOf(role);
@@ -1868,7 +1923,7 @@ function setBusy(b){
 }
 function needKey(role){
   var m=engProblem(role);
-  if(m){setStatus(m,true);if(engineOf(role)==='gemini')$('#apikey').focus();return true}
+  if(m){setEngPanel(true,false);engSummary();setStatus(m,true);if(engineOf(role)==='gemini')$('#apikey').focus();return true}
   return false;
 }
 
