@@ -1663,7 +1663,24 @@ function renderEng(){
   }else if(bridge.running)txt='도우미는 켜져 있지만 이 창과 연결되지 않았습니다. [연결하기]를 눌러 주세요.';
   else txt='연결 도우미가 꺼져 있습니다. 폴더의 생기부도우미_실행.bat을 실행한 뒤 [연결하기]를 눌러 주세요.';
   st.textContent=txt;st.className=cls;
-  $('#br-login').disabled=$('#br-install').disabled=!bridge.alive;
+  var need2=missing(need),canInstall=bridge.alive&&need2.length>0,canLogin=bridge.alive&&!need2.length;
+  $('#br-install').disabled=!canInstall;$('#br-login').disabled=!canLogin;
+  $('#br-install').classList.toggle('primary',canInstall);$('#br-login').classList.toggle('primary',canLogin);   // 지금 눌러야 할 단계만 강조
+  $('#br-login').title=canLogin?'구독 계정에 로그인하는 창을 엽니다':'먼저 [설치]를 끝내 주세요';
+}
+function isInst(x){return !!(bridge.providers[x]&&bridge.providers[x].installed)}
+function missing(list){return list.filter(function(x){return !isInst(x)})}
+var instTimer=null;
+/* [설치] 뒤 설치가 끝났는지 몇 초마다 확인해 [로그인] 단계로 자동 전환 */
+function watchInstall(){
+  clearInterval(instTimer);var n=0;
+  instTimer=setInterval(async function(){
+    n++;await checkBridge();
+    if(!bridge.alive||!missing(cliEngines()).length||n>45){
+      clearInterval(instTimer);
+      if(bridge.alive&&!missing(cliEngines()).length)setStatus('설치가 확인되었습니다. 이제 [로그인]을 눌러 구독 계정에 로그인해 주세요.');
+    }
+  },4000);
 }
 function ensureBridge(){if(cliEngines().length)checkBridge();else renderEng()}
 /* 문제가 있으면 안내 문구를, 없으면 ''를 돌려준다 */
@@ -1702,11 +1719,12 @@ async function callBridge(eng,userText,sys,opt){
   }finally{clearInterval(tick);setStatus(base)}
 }
 async function brAction(ep){
-  var prov=cliEngines()[0];if(!prov)return;
+  var inst=ep==='/api/install',prov=inst?missing(cliEngines())[0]:cliEngines().filter(isInst)[0];if(!prov)return;
   try{
     var r=await brFetch(ep,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({provider:prov})},8000),d=await r.json().catch(function(){return null});
     if(r.status===401){bridge={alive:false,expired:true,running:true,providers:{}};renderEng();setStatus(explain(mkErr('bridge-exp','')),true);return}
     setStatus((d&&(d.message||d.error))||'요청을 보냈습니다.',!(d&&d.ok));
+    if(inst&&d&&d.ok)watchInstall();
   }catch(e){setStatus(explain(e),true)}
 }
 $('#br-pair').addEventListener('click',function(){
