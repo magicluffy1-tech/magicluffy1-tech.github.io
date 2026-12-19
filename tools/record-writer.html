@@ -767,6 +767,18 @@ li.err .fc-lv{color:var(--bad)} li.warn .fc-lv{color:var(--warn)} li.info .fc-lv
   </div>
 </dialog>
 
+<dialog id="ydlg" aria-labelledby="ytitle">
+  <div class="dlg">
+    <div class="dlg-head"><h2 id="ytitle">올해 규칙 정리해서 저장</h2><button id="yclose" class="ghost" type="button">닫기</button></div>
+    <div class="dlg-body">
+      <p class="note">다음 해에 가져갈 규칙만 체크하세요. 학습된 문구에 특정 학생의 내용이 섞였다면 체크를 해제합니다. 저장하면 규칙 파일(.json)과 읽기 쉬운 정리본(.md)이 내려받아집니다.</p>
+      <div class="field"><label for="y-year">학년도</label><input id="y-year" type="number" min="2020" max="2100" style="width:110px"></div>
+      <div id="y-list"></div>
+    </div>
+    <div class="dlg-foot"><button id="ysave" class="primary" type="button">파일로 저장 (.json + .md)</button><span id="ymsg" class="note" role="status"></span></div>
+  </div>
+</dialog>
+
 <dialog id="mdlg" aria-labelledby="mtitle">
   <div class="dlg">
     <div class="dlg-head"><h2 id="mtitle">내 규칙</h2><button id="mclose" class="ghost" type="button">닫기</button></div>
@@ -780,6 +792,8 @@ li.err .fc-lv{color:var(--bad)} li.warn .fc-lv{color:var(--warn)} li.info .fc-lv
         <label class="chk" for="m-learn"><input id="m-learn" type="checkbox">초안을 고친 뒤 ‘교사 확인 완료’를 누르면, 고친 방식을 배워 다음 초안에 반영</label>
         <p class="note">AI 초안과 최종 문구를 비교해 짧은 표현의 교체·삭제만 기록합니다. 같은 고침이 서로 다른 학생 2명 이상에서 나왔을 때만 규칙으로 쓰이므로, 한 학생에게만 해당하는 내용은 반영되지 않습니다. 학생 이름과 문장 전체는 저장하지 않습니다.</p>
         <div id="m-learned"></div>
+        <h3 style="margin-top:12px">가져온 규칙 (학년도별)</h3>
+        <div id="m-groups"></div>
         <div class="row" style="justify-content:flex-start"><button id="m-learnclear" type="button">학습 기록 모두 지우기</button></div></div>
       <div class="mine-sec"><h3>개인정보</h3>
         <label class="chk" for="m-mask"><input id="m-mask" type="checkbox">AI로 보내기 전에 학생 이름·전화번호·주민번호 모양의 글 가리기 (권장)</label>
@@ -787,8 +801,9 @@ li.err .fc-lv{color:var(--bad)} li.warn .fc-lv{color:var(--warn)} li.info .fc-lv
         <div id="m-pv" class="pv" hidden></div>
         <div class="row" style="justify-content:flex-start;margin-top:6px"><button id="m-wipe" type="button">이 브라우저의 학생 기록 모두 지우기</button><span id="m-wipemsg" class="note"></span></div></div>
       <div class="mine-sec"><h3>규칙 공유</h3>
-        <div class="row" style="justify-content:flex-start"><button id="m-export" type="button">내 규칙 내보내기(.json)</button><button id="m-import" type="button">내 규칙 가져오기</button><input id="m-file" type="file" accept=".json,application/json" hidden><span id="m-sharemsg" class="note" role="status"></span></div>
-        <p class="note">내보내는 파일에는 금지어, 바꿔 쓰기, 학습된 규칙, 이 브라우저에서 고친 작성 지침이 들어가고 학생 정보는 들어가지 않습니다.</p></div>
+        <p id="m-filestat" class="note" role="status"></p>
+        <div class="row" style="justify-content:flex-start"><button id="m-export" type="button">올해 규칙 정리해서 저장…</button><button id="m-import" type="button">작년 규칙 불러오기</button><input id="m-file" type="file" accept=".json,application/json" hidden><span id="m-sharemsg" class="note" role="status"></span></div>
+        <p class="note">규칙은 이 컴퓨터의 파일로 저장해 두면 다음 해나 다른 PC에서도 불러올 수 있습니다. 학생 정보는 들어가지 않습니다. 클라우드 드라이브나 USB에도 한 부 더 두세요.</p></div>
     </div>
     <div class="dlg-foot"><button id="msave" class="primary" type="button">저장</button><span id="mmsg" class="note" role="status"></span></div>
   </div>
@@ -1451,17 +1466,26 @@ $('#f-noneg').addEventListener('change',function(e){var s=cur();if(!s)return;rec
 /* ---------- 내 규칙 · 수정 기록 학습 · 개인정보 가리기 ---------- */
 var MINE_KEY='rw-mine-v1';
 var mine=(function(){var o={};try{o=JSON.parse(localStorage.getItem(MINE_KEY)||'{}')||{}}catch(e){}
-  return {ban:o.ban||[],sub:o.sub||[],mask:o.mask!==false,learnOn:o.learnOn!==false,pairs:o.pairs||{},drops:o.drops||{},len:o.len||{},off:o.off||{}}})();
-function mineSave(){try{localStorage.setItem(MINE_KEY,JSON.stringify(mine))}catch(e){}}
+  return {ban:o.ban||[],sub:o.sub||[],mask:o.mask!==false,learnOn:o.learnOn!==false,pairs:o.pairs||{},drops:o.drops||{},len:o.len||{},off:o.off||{},groups:o.groups||[],lastSaved:o.lastSaved||0,changed:o.changed||0}})();
+function mineSave(keep){if(!keep)mine.changed=Date.now();try{localStorage.setItem(MINE_KEY,JSON.stringify(mine))}catch(e){}mineStat()}
+function mineHas(){return mine.ban.length||mine.sub.length||mine.groups.length||Object.keys(mine.pairs).length||Object.keys(mine.drops).length||!!sjStyle()}
+function mineStat(){
+  var dirty=mineHas()&&mine.changed>mine.lastSaved;
+  var b=$('#mbtn');if(b)b.textContent='내 규칙'+(dirty?' ⚠':'');
+  var e=$('#m-filestat');if(e){var d=mine.lastSaved?new Date(mine.lastSaved):null;
+    e.textContent=d?('규칙 파일 마지막 저장 '+d.getFullYear()+'.'+(d.getMonth()+1)+'.'+d.getDate()+'.'+(dirty?' · 이후 바뀐 내용이 있으니 다시 저장하세요':' · 바뀐 내용 없음')):(mineHas()?'규칙 파일로 저장한 적이 없습니다. 브라우저 기록을 지우면 사라지니 저장해 두세요.':'아직 저장할 규칙이 없습니다.')}
+}
 function uniq(a){var m={};return a.filter(function(x){x=String(x||'').trim();if(!x||m[x])return false;m[x]=1;return true}).map(function(x){return String(x).trim()})}
 function parseBan(v){return uniq(String(v||'').split(/[,\n，]/))}
 function parseSub(v){var o=[],m={};String(v||'').split('\n').forEach(function(l){var x=l.split(/→|->|=>/);if(x.length===2){var a=x[0].trim(),b=x[1].trim();if(a&&b&&!m[a+'\t'+b]){m[a+'\t'+b]=1;o.push({a:a,b:b})}}});return o}
 function learnedPairs(){return Object.keys(mine.pairs).map(function(k){var e=mine.pairs[k];return {k:k,a:e.a,b:e.b,n:e.n,ids:e.ids.length,on:e.ids.length>=2&&!mine.off[k]}})}
 function learnedDrops(){return Object.keys(mine.drops).map(function(k){var e=mine.drops[k];return {k:'-'+k,a:e.a,n:e.n,ids:e.ids.length,on:e.ids.length>=2&&!mine.off['-'+k]}})}
-function activeBan(){return uniq(mine.ban.concat(learnedDrops().filter(function(x){return x.on}).map(function(x){return x.a})))}
-function activeSub(){var m={};return mine.sub.concat(learnedPairs().filter(function(x){return x.on}).map(function(x){return {a:x.a,b:x.b}})).filter(function(x){var k=x.a+'\t'+x.b;if(m[k])return false;m[k]=1;return true})}
+function grpOn(){return mine.groups.filter(function(g){return g.on!==false})}
+function activeBan(){var gb=[];grpOn().forEach(function(g){gb=gb.concat(g.ban||[])});return uniq(mine.ban.concat(gb,learnedDrops().filter(function(x){return x.on}).map(function(x){return x.a})))}
+function activeSub(){var m={},gs=[];grpOn().forEach(function(g){gs=gs.concat(g.sub||[])});return mine.sub.concat(gs,learnedPairs().filter(function(x){return x.on}).map(function(x){return {a:x.a,b:x.b}})).filter(function(x){var k=x.a+'\t'+x.b;if(m[k])return false;m[k]=1;return true})}
 function mineLines(sec){
   var r=[],b=activeBan(),s=activeSub();
+  if(b.length||s.length)r.push('아래 ‘교사 개인 규칙’은 문체와 표현을 다듬는 선호입니다. 기재요령이나 위의 작성 지침과 충돌하면 기재요령과 작성 지침을 따릅니다.');
   if(b.length)r.push('교사 개인 규칙: 다음 표현은 쓰지 않습니다: '+b.map(function(x){return '‘'+x+'’'}).join(', ')+'.');
   if(s.length)r.push('교사 개인 규칙(바꿔 쓰기): '+s.map(function(x){return '‘'+x.a+'’ 대신 ‘'+x.b+'’'}).join(', ')+'를 씁니다.');
   var L=mine.len[sec];
@@ -1536,12 +1560,25 @@ function mineUi(){
     del.addEventListener('click',function(){if(x.k.charAt(0)==='-')delete mine.drops[x.k.slice(1)];else delete mine.pairs[x.k];delete mine.off[x.k];mineSave();mineUi()});
     d.append(cb,sp,n,del);box.appendChild(d);
   });
+  var gb=$('#m-groups');gb.innerHTML='';
+  if(!mine.groups.length)gb.innerHTML='<p class="note">가져온 규칙이 없습니다. 작년 규칙 파일을 불러오면 학년도별로 여기에 나타납니다.</p>';
+  mine.groups.forEach(function(g,gi){
+    var d=document.createElement('div');d.className='learn-row';
+    var cb=document.createElement('input');cb.type='checkbox';cb.checked=g.on!==false;cb.setAttribute('aria-label',g.year+'학년도 규칙 사용');
+    cb.addEventListener('change',function(){g.on=cb.checked;mineSave()});
+    var sp=document.createElement('span');sp.className='t';sp.textContent=g.year+'학년도 규칙 — 금지어 '+(g.ban||[]).length+'개, 바꿔 쓰기 '+(g.sub||[]).length+'개';
+    sp.title=(g.ban||[]).join(', ')+'\n'+(g.sub||[]).map(function(x){return x.a+' → '+x.b}).join('\n');
+    var del=document.createElement('button');del.type='button';del.className='ghost';del.textContent='삭제';
+    del.addEventListener('click',function(){mine.groups.splice(gi,1);mineSave();mineUi()});
+    d.append(cb,sp,del);gb.appendChild(d);
+  });
+  mineStat();
   var L=mine.len[activeSec];
   if(L&&L.n>=3&&Math.abs(L.sum/L.n)>=5){var p=document.createElement('p');p.className='note';p.textContent='현재 영역에서 최종 문구는 AI 초안보다 평균 '+Math.abs(Math.round(L.sum/L.n))+'자 '+(L.sum<0?'짧습니다':'깁니다')+' ('+L.n+'건 기준).';box.appendChild(p)}
 }
 function openMine(){$('#mmsg').textContent='';$('#m-pv').hidden=true;$('#m-wipemsg').textContent='';mineUi();var d=$('#mdlg');if(d.showModal)d.showModal();else d.setAttribute('open','')}
 function closeMine(){var d=$('#mdlg');if(d.close)d.close();else d.removeAttribute('open')}
-$('#mbtn').addEventListener('click',openMine);$('#mclose').addEventListener('click',closeMine);
+$('#mbtn').addEventListener('click',openMine);mineStat();$('#mclose').addEventListener('click',closeMine);
 $('#mdlg').addEventListener('click',function(e){if(e.target===$('#mdlg'))closeMine()});
 $('#msave').addEventListener('click',function(){
   mine.ban=parseBan($('#m-ban').value);mine.sub=parseSub($('#m-sub').value);mine.learnOn=$('#m-learn').checked;mine.mask=$('#m-mask').checked;mineSave();
@@ -1560,22 +1597,102 @@ $('#m-wipe').addEventListener('click',function(e){
   try{localStorage.removeItem(STU_KEY)}catch(x){}
   students=[];sel=null;save();renderList();loadEditor();b.dataset.arm='';b.textContent='이 브라우저의 학생 기록 모두 지우기';$('#m-wipemsg').textContent='지웠습니다. 작업 저장 파일은 따로 삭제해야 합니다.';
 });
-$('#m-export').addEventListener('click',function(){
-  var data={app:'saenggibu-helper-rules',version:1,ban:activeBan(),sub:activeSub(),guide:guideLocal};
-  var blob=new Blob([JSON.stringify(data,null,1)],{type:'application/json'}),a=document.createElement('a');
-  a.href=URL.createObjectURL(blob);a.download='생기부_내규칙.json';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500);
-  $('#m-sharemsg').textContent='내보냈습니다.';
+function dl(name,text,type){var blob=new Blob([text],{type:type}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500)}
+var yItems=[];
+function openYear(){
+  $('#ymsg').textContent='';$('#y-year').value=(typeof schoolYear==='function'?schoolYear():new Date().getFullYear());
+  yItems=[];var box=$('#y-list');box.innerHTML='';
+  function sec(title){var h=document.createElement('h3');h.style.cssText='margin:12px 0 4px;font-size:14px';h.textContent=title;box.appendChild(h)}
+  function add(kind,label,data,on,note){
+    var d=document.createElement('label');d.className='learn-row chk';var cb=document.createElement('input');cb.type='checkbox';cb.checked=on;
+    var sp=document.createElement('span');sp.className='t';sp.textContent=label;d.append(cb,sp);
+    if(note){var n=document.createElement('span');n.className='n';n.textContent=note;d.appendChild(n)}
+    box.appendChild(d);yItems.push({kind:kind,data:data,cb:cb});
+  }
+  sec('금지어');if(!mine.ban.length)box.appendChild(Object.assign(document.createElement('p'),{className:'note',textContent:'없음'}));
+  mine.ban.forEach(function(x){add('ban',x,x,true)});
+  sec('바꿔 쓰기');mine.sub.forEach(function(x){add('sub','‘'+x.a+'’ → ‘'+x.b+'’',x,true)});
+  sec('수정 기록에서 학습된 규칙');
+  var any=0;
+  learnedPairs().forEach(function(x){any=1;add('lpair','‘'+x.a+'’ → ‘'+x.b+'’',x,x.on,x.n+'회 · 학생 '+x.ids+'명'+(x.on?'':' (아직 적용 전)'))});
+  learnedDrops().forEach(function(x){any=1;add('ldrop','‘'+x.a+'’ 삭제',x,x.on,x.n+'회 · 학생 '+x.ids+'명'+(x.on?'':' (아직 적용 전)'))});
+  if(!any)box.appendChild(Object.assign(document.createElement('p'),{className:'note',textContent:'없음'}));
+  if(mine.groups.length){sec('이전에 가져온 규칙');mine.groups.forEach(function(g){add('group',g.year+'학년도 규칙 (금지어 '+(g.ban||[]).length+', 바꿔 쓰기 '+(g.sub||[]).length+')',g,g.on!==false)})}
+  sec('문체와 설정');
+  if(sjStyle())add('style','내 문체 샘플',sjStyle(),true);
+  add('struct','교과세특 구성 방식: '+(SJ_STRUCTS.filter(function(x){return x[0]===sjStruct()})[0]||[0,''])[1],sjStruct(),true);
+  add('neg','부정 관찰 처리: '+(negMode()==='omit'?'반영하지 않음':'순화해 반영'),negMode(),true);
+  var ls=Object.keys(mine.len).filter(function(k){return mine.len[k].n>=3});
+  if(ls.length)add('lenstat','분량 고침 경향 ('+ls.map(function(k){return GUIDE_NAMES[k]||k}).join(', ')+')',mine.len,true);
+  var gk=GUIDE_KEYS.filter(function(k){return typeof guideLocal[k]==='string'&&guideLocal[k].trim()});
+  if(gk.length){sec('이 브라우저에서 고친 작성 지침');gk.forEach(function(k){add('guide',GUIDE_NAMES[k]+' 지침',k,true)})}
+  var d=$('#ydlg');if(d.showModal)d.showModal();else d.setAttribute('open','');
+}
+$('#m-export').addEventListener('click',openYear);
+$('#yclose').addEventListener('click',function(){var d=$('#ydlg');if(d.close)d.close();else d.removeAttribute('open')});
+$('#ysave').addEventListener('click',function(){
+  var year=parseInt($('#y-year').value,10)||new Date().getFullYear();
+  var o={app:'saenggibu-helper-rules',version:2,year:year,savedAt:new Date().toISOString(),ban:[],sub:[],pending:{pairs:[],drops:[]},style:'',struct:'',neg:'',len:{},guide:{}};
+  var md=['# 내 생활기록부 작성 규칙 ('+year+'학년도)','','> 기재요령과 작성 지침이 항상 우선하며, 이 규칙은 문체와 표현을 다듬는 개인 선호입니다. 해가 바뀌면 기재요령 개정 여부를 확인하고 한 번 훑어본 뒤 쓰세요.',''];
+  var bans=[],subs=[],lp=[];
+  yItems.forEach(function(it){
+    if(!it.cb.checked)return;var k=it.kind,x=it.data;
+    if(k==='ban'){o.ban.push(x);bans.push(x)}
+    else if(k==='sub'){o.sub.push({a:x.a,b:x.b});subs.push(x.a+' → '+x.b)}
+    else if(k==='lpair'){if(x.on){o.sub.push({a:x.a,b:x.b});subs.push(x.a+' → '+x.b+' (학습, '+x.n+'회)')}else{o.pending.pairs.push({a:x.a,b:x.b,n:x.n,k:x.ids});lp.push(x.a+' → '+x.b+' (적용 전, '+x.n+'회)')}}
+    else if(k==='ldrop'){if(x.on){o.ban.push(x.a);bans.push(x.a+' (학습, '+x.n+'회)')}else{o.pending.drops.push({a:x.a,n:x.n,k:x.ids});lp.push(x.a+' 삭제 (적용 전, '+x.n+'회)')}}
+    else if(k==='group'){(x.ban||[]).forEach(function(b){o.ban.push(b);bans.push(b+' ('+x.year+'학년도 규칙)')});(x.sub||[]).forEach(function(s){o.sub.push({a:s.a,b:s.b});subs.push(s.a+' → '+s.b+' ('+x.year+'학년도 규칙)')})}
+    else if(k==='style')o.style=x;
+    else if(k==='struct')o.struct=x;
+    else if(k==='neg')o.neg=x;
+    else if(k==='lenstat')o.len=x;
+    else if(k==='guide')o.guide[x]=guideLocal[x];
+  });
+  o.ban=uniq(o.ban);
+  md.push('## 쓰지 않을 표현');bans.length?bans.forEach(function(b){md.push('- '+b)}):md.push('- 없음');md.push('');
+  md.push('## 바꿔 쓰기');subs.length?subs.forEach(function(b){md.push('- '+b)}):md.push('- 없음');md.push('');
+  if(lp.length){md.push('## 아직 적용 전인 학습 후보');lp.forEach(function(b){md.push('- '+b)});md.push('')}
+  if(o.style){md.push('## 내 문체 샘플','',o.style,'')}
+  if(o.struct)md.push('## 교과세특 구성 방식','- '+(SJ_STRUCTS.filter(function(x){return x[0]===o.struct})[0]||[0,o.struct])[1],'');
+  if(o.neg)md.push('## 부정 관찰 처리','- '+(o.neg==='omit'?'반영하지 않음':'순화해 반영'),'');
+  Object.keys(o.len).forEach(function(k){var L=o.len[k];md.push('## 분량 경향 ('+(GUIDE_NAMES[k]||k)+')','- 최종 문구가 AI 초안보다 평균 '+Math.abs(Math.round(L.sum/L.n))+'자 '+(L.sum<0?'짧음':'긺')+' ('+L.n+'건)','')});
+  Object.keys(o.guide).forEach(function(k){md.push('## 고친 작성 지침: '+(GUIDE_NAMES[k]||k),'',o.guide[k],'')});
+  dl('생기부_내규칙_'+year+'학년도.json',JSON.stringify(o,null,1),'application/json');
+  setTimeout(function(){dl('생기부_내규칙_'+year+'학년도.md',md.join('\n'),'text/markdown;charset=utf-8')},400);
+  mine.lastSaved=Date.now();mineSave(true);
+  $('#ymsg').textContent='저장했습니다. 다운로드 폴더의 파일을 안전한 곳에 한 부 더 두세요.';
 });
 $('#m-import').addEventListener('click',function(){$('#m-file').click()});
 $('#m-file').addEventListener('change',function(e){
   var f=e.target.files&&e.target.files[0];if(!f)return;var fr=new FileReader();
   fr.onload=function(){
-    try{var o=JSON.parse(fr.result);if(o.app!=='saenggibu-helper-rules')throw 0;
-      mine.ban=uniq(mine.ban.concat(o.ban||[]));
-      var m={};mine.sub.forEach(function(x){m[x.a+'\t'+x.b]=1});(o.sub||[]).forEach(function(x){if(x&&x.a&&x.b&&!m[x.a+'\t'+x.b]){m[x.a+'\t'+x.b]=1;mine.sub.push({a:x.a,b:x.b})}});
-      var g=o.guide||{},n=0;GUIDE_KEYS.forEach(function(k){if(typeof g[k]==='string'&&g[k].trim()){guideLocal[k]=g[k];guideBaseHash[k]=ghash(guideBase(k));n++}});
-      guideSave();mineSave();mineUi();guideSrcUi();$('#m-sharemsg').textContent='가져왔습니다(금지어·바꿔 쓰기 합침, 작성 지침 '+n+'개 교체).';
-    }catch(x){$('#m-sharemsg').textContent='내 규칙 파일이 아닙니다.'}
+    var msg=$('#m-sharemsg');
+    try{
+      var o=JSON.parse(fr.result);if(o.app!=='saenggibu-helper-rules')throw 0;
+      var year=o.year||'이전',notes=[];
+      var g={year:year,on:true,ban:uniq(o.ban||[]),sub:(o.sub||[]).filter(function(x){return x&&x.a&&x.b}).map(function(x){return {a:x.a,b:x.b}})};
+      if(g.ban.length||g.sub.length){mine.groups=mine.groups.filter(function(x){return String(x.year)!==String(year)});mine.groups.push(g)}
+      // 학습 후보(아직 2명 미만)는 학습 표에 합침
+      var fid=0;
+      ((o.pending||{}).pairs||[]).forEach(function(x){var k=x.a+'→'+x.b,en=mine.pairs[k]||(mine.pairs[k]={a:x.a,b:x.b,n:0,ids:[]});en.n+=x.n||1;for(var i=0;i<(x.k||0);i++)en.ids.push('imp'+year+'-'+(fid++))});
+      ((o.pending||{}).drops||[]).forEach(function(x){var en=mine.drops[x.a]||(mine.drops[x.a]={a:x.a,n:0,ids:[]});en.n+=x.n||1;for(var i=0;i<(x.k||0);i++)en.ids.push('imp'+year+'-'+(fid++))});
+      var L=o.len||{};Object.keys(L).forEach(function(k){var c=mine.len[k]||(mine.len[k]={n:0,sum:0});c.n+=L[k].n||0;c.sum+=L[k].sum||0});
+      try{
+        if(o.style&&!sjStyle())localStorage.setItem(SJ_STYLE_KEY,o.style);
+        if(o.struct&&SJ_STRUCT_TXT[o.struct])localStorage.setItem(SJ_STRUCT_KEY,o.struct);
+        if(o.neg)localStorage.setItem(NEGMODE_KEY,o.neg==='omit'?'omit':'soften');
+      }catch(x){}
+      var gn=0,G=o.guide||{};GUIDE_KEYS.forEach(function(k){if(typeof G[k]==='string'&&G[k].trim()&&!(typeof guideLocal[k]==='string'&&guideLocal[k].trim())){guideLocal[k]=G[k];guideBaseHash[k]=ghash(guideBase(k));gn++}});
+      guideSave();
+      // 새 규칙·지침과 어긋날 수 있는 항목 알림
+      var conf=[];g.sub.forEach(function(x){var hit=BANNED.some(function(k){return k&&x.b.indexOf(k)>=0})||negHits(x.b).length;if(hit)conf.push('‘'+x.a+'’ → ‘'+x.b+'’')});
+      if(conf.length)notes.push('기재 불가·부정 어감 표현이 들어간 바꿔 쓰기 규칙이 있습니다: '+conf.slice(0,3).join(', ')+(conf.length>3?' 외 '+(conf.length-3)+'개':''));
+      if(o.year&&String(o.year)!==String(typeof schoolYear==='function'?schoolYear():''))notes.push(o.year+'학년도 파일입니다. 기재요령이 바뀌었을 수 있으니 가져온 규칙을 한 번 훑어보세요');
+      if(gn<Object.keys(G).length)notes.push('이미 고친 작성 지침이 있는 항목은 덮어쓰지 않았습니다');
+      mineSave();mineUi();guideSrcUi();$('#m-sj-reload')&&0;
+      var st=$('#sj-struct');if(st)st.value=sjStruct();var sy=$('#sj-style');if(sy)sy.value=sjStyle();
+      msg.textContent=year+'학년도 규칙을 가져왔습니다(금지어 '+g.ban.length+'개, 바꿔 쓰기 '+g.sub.length+'개, 작성 지침 '+gn+'개).'+(notes.length?' ※ '+notes.join(' / '):'');
+    }catch(x){msg.textContent='내 규칙 파일이 아닙니다.'}
     e.target.value='';
   };fr.readAsText(f);
 });
@@ -3952,7 +4069,7 @@ ensureBridge();
 applyGrade();
 try{if(localStorage.getItem('saenggibu-guide')==='0')$('#guide').open=false}catch(e){}
 $('#guide').addEventListener('toggle',function(){try{localStorage.setItem('saenggibu-guide',$('#guide').open?'1':'0')}catch(e){}});
-loadGuide();
+mineStat();loadGuide();
 buildSections();
 })();
 </script>
