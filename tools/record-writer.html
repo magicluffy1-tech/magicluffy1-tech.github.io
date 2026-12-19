@@ -78,7 +78,8 @@ h1{font-size:17px;margin:0;font-weight:700;letter-spacing:-.01em}
   .spell-frame{height:75vh}
 }
 .maintop{max-width:900px;margin:0 auto 12px;display:flex;justify-content:flex-end}
-.topbtns{display:inline-flex;gap:8px;margin-left:auto}
+.topbtns{display:inline-flex;gap:8px;margin-left:auto;flex-shrink:0}
+.topbtns button{white-space:nowrap}
 .gtext{width:100%;min-height:260px;font:13px/1.55 ui-monospace,Menlo,Consolas,monospace;resize:vertical}
 .nonegrow{margin-top:6px;font-size:13px}
 .empty p{margin:0 0 6px}
@@ -194,6 +195,36 @@ button.ghost{border-color:transparent;color:var(--muted)}
 .tev{min-width:0}
 .trow.need .tev{border-color:var(--bad)}
 .trow.off .tev,.trow.off .tstar{display:none}
+.mine-sec{border-top:1px solid var(--line,#d9dde3);padding-top:12px;margin-top:14px}
+.mine-sec:first-child{border-top:0;margin-top:0;padding-top:0}
+.mine-sec .row button{flex:none}
+.mine-sec h3{margin:0 0 6px;font-size:15px}
+.mine-sec textarea{width:100%;min-height:64px}
+.learn-row{display:flex;gap:8px;align-items:center;padding:4px 0;font-size:13px;flex-wrap:wrap}
+.learn-row .t{flex:1;min-width:200px}
+.learn-row .n{color:var(--muted);font-size:12px}
+.pv{white-space:pre-wrap;font-size:12px;background:var(--bg2,#f3f5f7);border-radius:8px;padding:10px;max-height:240px;overflow:auto}
+.qrow{padding:5px 0;font-size:13px;border-bottom:1px dashed var(--line,#d9dde3)}
+.qrow button{margin-right:6px}
+.qsum{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.qsum span{border:1px solid var(--line,#d9dde3);border-radius:999px;padding:2px 10px;font-size:13px}
+.qsum span.bad{border-color:#c0392b;color:#c0392b}
+.cards{margin:0 0 14px}
+.cards-head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.cards-head b{font-weight:600}
+.card{border:1px solid var(--line,#d9dde3);border-radius:10px;padding:10px 12px;margin-bottom:8px;background:var(--panel,#fff)}
+.card.off{opacity:.5}
+.card-top{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.card-top select{font-size:13px;padding:3px 6px;width:auto;max-width:48%}
+.card-top input[type=checkbox]{width:auto;margin:0}
+.card-top button{width:auto}
+.card-top .sp{flex:1}
+.card textarea{width:100%;min-height:64px}
+.card .mv{padding:2px 8px}
+.cards-struct{margin-top:8px;font-size:13px}
+.cards-struct textarea{width:100%;min-height:56px;margin-top:4px}
+.cards-struct select{margin:4px 0}
+.grid4.cardmode>.field:not(.full){display:none}
 .grid4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .full{grid-column:1/-1}
 .actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -455,6 +486,7 @@ li.err .fc-lv{color:var(--bad)} li.warn .fc-lv{color:var(--warn)} li.info .fc-lv
         <button id="tpl" type="button">엑셀 양식 받기</button>
         <button id="exp" type="button">결과 내보내기</button>
       </div>
+      <div class="row"><button id="qbtn" type="button" title="작성된 초안의 분량·낙인어·근거 없는 서술과 학급 안 유사 문장을 한꺼번에 점검합니다">초안 품질·유사 점검</button></div>
       <div id="importmsg" role="status"></div>
     </div>
   </aside>
@@ -479,7 +511,7 @@ li.err .fc-lv{color:var(--bad)} li.warn .fc-lv{color:var(--warn)} li.info .fc-lv
         <datalist id="subjlist"><option value="국어"><option value="영어"><option value="수학"><option value="사회"><option value="역사"><option value="도덕"><option value="과학"><option value="기술·가정"><option value="정보"><option value="체육"><option value="음악"><option value="미술"></datalist>
         <span class="note">과목마다 학생 명단과 기록이 따로 저장됩니다. (행동특성·자율·진로 명단과 별개) 과목명이 한 글자라도 다르면 다른 과목으로 저장되니 목록에서 고르세요. 여러 반을 가르치면 학생마다 ‘반’을 넣으세요.</span>
       </div>
-      <span class="topbtns"><button id="gbtn" type="button" title="AI가 초안을 쓸 때 읽는 작성 지침을 보고 고칩니다">작성 지침</button><button id="exbtn" type="button">예시 보기</button></span>
+      <span class="topbtns"><button id="mbtn" type="button" title="내 금지어·바꿔 쓰기·자동 학습·개인정보 설정">내 규칙</button><button id="gbtn" type="button" title="AI가 초안을 쓸 때 읽는 작성 지침을 보고 고칩니다">작성 지침</button><button id="exbtn" type="button">예시 보기</button></span>
     </div>
     <div id="emptyview" class="empty" hidden>
       <p id="empty-msg1">아직 학생이 없습니다. 왼쪽에서 ‘+ 학생 추가’를 누르거나 엑셀 파일을 불러오세요.</p>
@@ -520,6 +552,18 @@ li.err .fc-lv{color:var(--bad)} li.warn .fc-lv{color:var(--warn)} li.info .fc-lv
         <div id="traitsum" class="note"></div>
       </div>
 
+      <div id="cardbox" class="cards" hidden>
+        <div class="cards-head"><b>수업 장면 카드</b><span class="note">필요한 장면만 카드로 적고, 순서·비중을 정하세요. 끄면 이번 초안에서 빠집니다.</span></div>
+        <div id="cardlist"></div>
+        <div class="cards-head"><button id="cardadd" type="button">+ 장면 추가</button></div>
+        <details class="cards-struct">
+          <summary>구성 방식·내 문체 (교과세특 전체에 적용, 이 브라우저에 저장)</summary>
+          <label for="sj-struct">구성 방식</label><br>
+          <select id="sj-struct"></select>
+          <div><label for="sj-style">내 문체 샘플 (선택: 내가 쓴 세특 문장 1~3개)</label>
+          <textarea id="sj-style" placeholder="어미와 문장 길이, 표현 습관만 참고합니다. 샘플의 내용은 쓰지 않습니다."></textarea></div>
+        </details>
+      </div>
       <div class="grid4">
         <div class="field">
           <label for="f-evidence"><span id="lb-evidence"></span><span class="hint" id="hn-evidence"></span></label>
@@ -574,7 +618,7 @@ li.err .fc-lv{color:var(--bad)} li.warn .fc-lv{color:var(--warn)} li.info .fc-lv
           <button id="undo" type="button" style="flex:none" hidden title="AI로 다시 만들기 전 문구와 지금 문구를 서로 바꿉니다">이전 문구로 되돌리기</button>
           <button id="ck" class="ckbtn" type="button" style="flex:none">교사 확인 완료로 표시</button>
         </div>
-        <div class="note">학생 이름은 AI에 전송되지 않습니다. 번호와 위에 입력한 관찰 내용만 전송되므로, 관찰 내용에는 실명 대신 ‘이 학생’처럼 적어 주세요. Gemini는 무료 키이면 입력 내용이 Google의 서비스 개선에 쓰일 수 있고, 구독 모델(Claude·GPT·Gemini)은 각 서비스로 전송되니 개인정보는 넣지 마세요. 2026학년도 기재요령은 AI가 만든 내용을 그대로 입력하는 것을 금지하고 윤문 보조만 허용하며, 허위·과장 여부의 최종 확인을 교사에게 요구합니다. 이 초안은 교사가 직접 관찰한 사실과 대조해 고쳐 쓴 뒤 입력하세요.</div>
+        <div class="note">학생 이름은 AI에 전송되지 않으며, 관찰 내용에 적힌 학생 이름·전화번호·주민번호 모양의 글은 보내기 전에 자동으로 가립니다(‘내 규칙’에서 끄거나 미리볼 수 있음). 그래도 실명 대신 ‘이 학생’처럼 적는 것이 가장 안전합니다. 학생 기록은 이 브라우저에만 저장되므로 공용 PC에서는 쓴 뒤 ‘내 규칙’에서 기록을 지우세요. Gemini는 무료 키이면 입력 내용이 Google의 서비스 개선에 쓰일 수 있고, 구독 모델(Claude·GPT·Gemini)은 각 서비스로 전송되니 개인정보는 넣지 마세요. 2026학년도 기재요령은 AI가 만든 내용을 그대로 입력하는 것을 금지하고 윤문 보조만 허용하며, 허위·과장 여부의 최종 확인을 교사에게 요구합니다. 이 초안은 교사가 직접 관찰한 사실과 대조해 고쳐 쓴 뒤 입력하세요.</div>
       </div>
     </section>
   </main>
@@ -720,6 +764,40 @@ li.err .fc-lv{color:var(--bad)} li.warn .fc-lv{color:var(--warn)} li.info .fc-lv
       <button id="pl-cancel" type="button">취소</button>
       <span id="plmsg" class="note" role="status"></span>
     </div>
+  </div>
+</dialog>
+
+<dialog id="mdlg" aria-labelledby="mtitle">
+  <div class="dlg">
+    <div class="dlg-head"><h2 id="mtitle">내 규칙</h2><button id="mclose" class="ghost" type="button">닫기</button></div>
+    <div class="dlg-body">
+      <p class="note">여기서 정한 규칙은 이 브라우저에 저장되고, AI에게 주는 지침과 초안 점검에 모두 반영됩니다. 파일로 내보내서 동료에게 줄 수도 있습니다.</p>
+      <div class="mine-sec"><h3>내 금지어</h3>
+        <textarea id="m-ban" placeholder="쉼표나 줄바꿈으로 구분. 예: 뛰어난, 모범적인" aria-label="내 금지어"></textarea></div>
+      <div class="mine-sec"><h3>바꿔 쓰기 규칙</h3>
+        <textarea id="m-sub" placeholder="한 줄에 하나. 예: 설명하며 → 설명하고" aria-label="바꿔 쓰기 규칙"></textarea></div>
+      <div class="mine-sec"><h3>수정 기록으로 자동 학습</h3>
+        <label class="chk" for="m-learn"><input id="m-learn" type="checkbox">초안을 고친 뒤 ‘교사 확인 완료’를 누르면, 고친 방식을 배워 다음 초안에 반영</label>
+        <p class="note">AI 초안과 최종 문구를 비교해 짧은 표현의 교체·삭제만 기록합니다. 같은 고침이 서로 다른 학생 2명 이상에서 나왔을 때만 규칙으로 쓰이므로, 한 학생에게만 해당하는 내용은 반영되지 않습니다. 학생 이름과 문장 전체는 저장하지 않습니다.</p>
+        <div id="m-learned"></div>
+        <div class="row" style="justify-content:flex-start"><button id="m-learnclear" type="button">학습 기록 모두 지우기</button></div></div>
+      <div class="mine-sec"><h3>개인정보</h3>
+        <label class="chk" for="m-mask"><input id="m-mask" type="checkbox">AI로 보내기 전에 학생 이름·전화번호·주민번호 모양의 글 가리기 (권장)</label>
+        <div class="row" style="justify-content:flex-start;margin-top:6px"><button id="m-preview" type="button">지금 선택한 학생의 전송 내용 미리보기</button></div>
+        <div id="m-pv" class="pv" hidden></div>
+        <div class="row" style="justify-content:flex-start;margin-top:6px"><button id="m-wipe" type="button">이 브라우저의 학생 기록 모두 지우기</button><span id="m-wipemsg" class="note"></span></div></div>
+      <div class="mine-sec"><h3>규칙 공유</h3>
+        <div class="row" style="justify-content:flex-start"><button id="m-export" type="button">내 규칙 내보내기(.json)</button><button id="m-import" type="button">내 규칙 가져오기</button><input id="m-file" type="file" accept=".json,application/json" hidden><span id="m-sharemsg" class="note" role="status"></span></div>
+        <p class="note">내보내는 파일에는 금지어, 바꿔 쓰기, 학습된 규칙, 이 브라우저에서 고친 작성 지침이 들어가고 학생 정보는 들어가지 않습니다.</p></div>
+    </div>
+    <div class="dlg-foot"><button id="msave" class="primary" type="button">저장</button><span id="mmsg" class="note" role="status"></span></div>
+  </div>
+</dialog>
+
+<dialog id="qdlg" aria-labelledby="qtitle">
+  <div class="dlg">
+    <div class="dlg-head"><h2 id="qtitle">초안 품질·유사 점검</h2><button id="qclose" class="ghost" type="button">닫기</button></div>
+    <div class="dlg-body" id="qbody"></div>
   </div>
 </dialog>
 
@@ -914,7 +992,7 @@ var CFG={
     sample:['상태 변화 단원에서 입자 배열과 열의 출입을 연결해 설명함','물이 얼 때 부피 변화 실험에서 가설을 세우고 시간별로 측정함','실험 결과를 입자 모형 그림으로 모둠원에게 설명함','배움일지로 증발과 끓음에 대한 오개념을 스스로 고침'],
     rules:['성취기준과 성취수준에 근거해 학생 개인의 성취 과정과 특성이 드러나게 서술합니다.','수업 활동의 단순 나열과 성취기준에 있는 지식의 단순 서술은 피하고, 수행 과정(가설, 자료 분석, 오류와 극복)과 교과 역량이 드러난 장면을 구체적으로 서술합니다.','교내외 대회 참여·수상, 방과후학교, 소논문, K-MOOC 등은 쓰지 않습니다.',
       '원점수·석차·등수·성취도(A~E), ‘상위권’ 같은 등급·성적 표현은 직접 쓰지 않고, 성취기준에 도달한 구체적 행동 특성으로 풀어 씁니다.',
-      '성취수준 → 수행 과정과 결과 → 교과 역량 → 학습 태도·오개념 극복·성장 가능성(총평)이 자연스럽게 이어지게 구성합니다. ‘참여함’ 같은 단순 활동 서술어보다 ‘분석함’, ‘설명함’, ‘비교함’, ‘재구성함’, ‘비판적으로 고찰함’처럼 역량이 드러나는 서술어를 쓰되, 관찰 기록에 없는 활동은 만들지 않습니다.',
+      '글의 구성과 비중은 아래 ‘구성 방식’ 지시와 교사가 정한 장면 순서·비중을 따릅니다. ‘참여함’ 같은 단순 활동 서술어보다 ‘분석함’, ‘설명함’, ‘비교함’, ‘재구성함’, ‘비판적으로 고찰함’처럼 역량이 드러나는 서술어를 쓰되, 관찰 기록에 없는 활동은 만들지 않습니다.',
       '보완이 필요한 부분이 기록에 있으면 낙인 없이 현재 도달 수준을 사실대로 쓰고, 실제 관찰된 시도와 노력을 근거로 보완 방향을 연결합니다. 근거 없는 예측은 쓰지 않습니다.',
       '과목이 체육·음악·미술이면 성취수준의 특성, 실기능력, 교과적성, 학습활동 참여도와 태도를 고루 반영합니다.',
       '영재교육·발명교육 이수 내용이 입력에 있으면 구체적 기관명은 빼고 이수한 영역과 내용의 특성만 쓰며, 발명교육은 기술·가정 또는 과학 과목에서만 씁니다.'],
@@ -987,7 +1065,7 @@ var EXS={
 function exList(){return EXS[activeSec]||[]}
 
 /* ---------- 상태 표시 ---------- */
-function hasInput(s){var r=rec(s);return FIELDS.some(function(k){return (r[k]||'').trim()})||(activeSec==='behavior'&&hasTraits(s))||pickedItems(s).length>0||!!(activeSec==='autonomy'&&(rec(s).officer||'').trim())}
+function hasInput(s){var r=rec(s);return FIELDS.some(function(k){return (r[k]||'').trim()})||(r.cards||[]).some(function(c){return c.on!==false&&(c.text||'').trim()})||(activeSec==='behavior'&&hasTraits(s))||pickedItems(s).length>0||!!(activeSec==='autonomy'&&(rec(s).officer||'').trim())}
 function stateOf(s){var r=rec(s);return (r.result||'').trim()?(r.checked?'ok':'done'):(hasInput(s)?'ready':'empty')}
 var STL={ok:'교사 확인',done:'초안 완료',ready:'입력됨',empty:'입력 전'};
 
@@ -1083,6 +1161,8 @@ function loadEditor(){
   $('#f-no').value=s.no;$('#f-name').value=s.name;$('#f-memo').value=r.memo||'';$('#f-noneg').checked=!!r.noneg;
   $('#clsbox').hidden=activeSec!=='subject';$('#idrow').classList.toggle('withcls',activeSec==='subject');$('#f-cls').value=s.cls||'';
   FIELDS.forEach(function(k){$('#f-'+k).value=r[k]||''});
+  $('#cardbox').hidden=activeSec!=='subject';$('.grid4').classList.toggle('cardmode',activeSec==='subject');
+  if(activeSec==='subject')loadCards(s);
   $('#traitbox').hidden=activeSec!=='behavior';
   if(activeSec==='behavior')renderTraits(s);
   $('#f-result').value=r.result||'';
@@ -1118,6 +1198,8 @@ function checkText(s,t){
     for(var q=1;q<pos.length;q++)if(pos[q]<pos[q-1]){w.push({m:'선택한 활동이 날짜순으로 배열되지 않음'});break}
   }
   BANNED.concat((guideRules&&guideRules.extraBanned)||[]).forEach(function(k){if(k&&t.indexOf(k)>=0)w.push({m:'‘'+k+'’ 포함: 기재 가능 여부 확인'})});
+  activeBan().forEach(function(k){if(k&&t.indexOf(k)>=0)w.push({m:'내 규칙: ‘'+k+'’ 포함'})});
+  activeSub().forEach(function(x){if(x.a&&t.indexOf(x.a)>=0)w.push({m:'내 규칙: ‘'+x.a+'’ → ‘'+x.b+'’로 바꿔 쓰기'})});
   claimHits(s,t).forEach(function(k){w.push({m:'기록에 없는 지도·변화 서술 ‘'+k+'’: 입력 메모에 근거가 있는지 확인'})});
   negHits(t).forEach(function(k){w.push({m:'부정적 어감 ‘'+k+'’: 어려움 → 노력 → 변화 흐름으로 순화 검토'})});
   if(/다\s*\./.test(t))w.push({m:'‘~다.’로 끝나는 문장이 있음 (~함, ~임으로 통일)'});
@@ -1194,8 +1276,11 @@ $('#undo').addEventListener('click',function(){
   setStatus('이전 문구로 되돌렸습니다. 한 번 더 누르면 방금 문구로 돌아갑니다.');
 });
 $('#ck').addEventListener('click',function(){
-  var s=cur();if(!s)return;var r=recW(s);r.checked=!r.checked;save();renderList();resUi();
-  setStatus(r.checked?'교사 확인 완료로 표시했습니다.':'교사 확인 표시를 해제했습니다.');
+  var s=cur();if(!s)return;var r=recW(s);r.checked=!r.checked;
+  var learnMsg='';
+  if(r.checked&&r.ai&&r.learned!==r.result){var c=learnFromEdit(s,r.ai,r.result);r.learned=r.result;if(c)learnMsg=' 고친 방식 '+c+'곳을 학습했습니다(같은 고침이 학생 2명 이상이면 다음 초안에 반영).'}
+  save();renderList();resUi();
+  setStatus((r.checked?'교사 확인 완료로 표시했습니다.':'교사 확인 표시를 해제했습니다.')+learnMsg);
 });
 $('#f-subject').addEventListener('input',function(){saveSettings();ensureSel();renderList();loadEditor()});
 
@@ -1363,6 +1448,272 @@ $('#gdown').addEventListener('click',function(){
 $('#g-negmode').addEventListener('change',function(e){try{localStorage.setItem(NEGMODE_KEY,e.target.value)}catch(x){}});
 $('#f-noneg').addEventListener('change',function(e){var s=cur();if(!s)return;recW(s).noneg=e.target.checked;save()});
 
+/* ---------- 내 규칙 · 수정 기록 학습 · 개인정보 가리기 ---------- */
+var MINE_KEY='rw-mine-v1';
+var mine=(function(){var o={};try{o=JSON.parse(localStorage.getItem(MINE_KEY)||'{}')||{}}catch(e){}
+  return {ban:o.ban||[],sub:o.sub||[],mask:o.mask!==false,learnOn:o.learnOn!==false,pairs:o.pairs||{},drops:o.drops||{},len:o.len||{},off:o.off||{}}})();
+function mineSave(){try{localStorage.setItem(MINE_KEY,JSON.stringify(mine))}catch(e){}}
+function uniq(a){var m={};return a.filter(function(x){x=String(x||'').trim();if(!x||m[x])return false;m[x]=1;return true}).map(function(x){return String(x).trim()})}
+function parseBan(v){return uniq(String(v||'').split(/[,\n，]/))}
+function parseSub(v){var o=[],m={};String(v||'').split('\n').forEach(function(l){var x=l.split(/→|->|=>/);if(x.length===2){var a=x[0].trim(),b=x[1].trim();if(a&&b&&!m[a+'\t'+b]){m[a+'\t'+b]=1;o.push({a:a,b:b})}}});return o}
+function learnedPairs(){return Object.keys(mine.pairs).map(function(k){var e=mine.pairs[k];return {k:k,a:e.a,b:e.b,n:e.n,ids:e.ids.length,on:e.ids.length>=2&&!mine.off[k]}})}
+function learnedDrops(){return Object.keys(mine.drops).map(function(k){var e=mine.drops[k];return {k:'-'+k,a:e.a,n:e.n,ids:e.ids.length,on:e.ids.length>=2&&!mine.off['-'+k]}})}
+function activeBan(){return uniq(mine.ban.concat(learnedDrops().filter(function(x){return x.on}).map(function(x){return x.a})))}
+function activeSub(){var m={};return mine.sub.concat(learnedPairs().filter(function(x){return x.on}).map(function(x){return {a:x.a,b:x.b}})).filter(function(x){var k=x.a+'\t'+x.b;if(m[k])return false;m[k]=1;return true})}
+function mineLines(sec){
+  var r=[],b=activeBan(),s=activeSub();
+  if(b.length)r.push('교사 개인 규칙: 다음 표현은 쓰지 않습니다: '+b.map(function(x){return '‘'+x+'’'}).join(', ')+'.');
+  if(s.length)r.push('교사 개인 규칙(바꿔 쓰기): '+s.map(function(x){return '‘'+x.a+'’ 대신 ‘'+x.b+'’'}).join(', ')+'를 씁니다.');
+  var L=mine.len[sec];
+  if(L&&L.n>=3){var avg=Math.round(L.sum/L.n);if(Math.abs(avg)>=15)r.push('이 교사는 보통 AI 초안을 약 '+Math.abs(avg)+'자 '+(avg<0?'줄여':'늘려')+' 고칩니다. 목표 분량 안에서 그 방향으로 맞춰 씁니다.')}
+  return r;
+}
+/* 고친 방식 학습: 단어 단위 비교 */
+function tkn(s){return String(s||'').split(/\s+/).filter(Boolean).map(function(x){return x.replace(/[.,!?·…]+$/,'')}).filter(Boolean)}
+function diffHunks(a,b){
+  var A=tkn(a),B=tkn(b),n=A.length,m=B.length,dp=[],i,j;
+  for(i=0;i<=n;i++){dp.push(new Array(m+1).fill(0))}
+  for(i=n-1;i>=0;i--)for(j=m-1;j>=0;j--)dp[i][j]=A[i]===B[j]?dp[i+1][j+1]+1:Math.max(dp[i+1][j],dp[i][j+1]);
+  var out=[],d=[],ins=[];i=0;j=0;
+  function flush(){if(d.length||ins.length)out.push({d:d,i:ins});d=[];ins=[]}
+  while(i<n||j<m){
+    if(i<n&&j<m&&A[i]===B[j]){flush();i++;j++}
+    else if(j>=m||(i<n&&dp[i+1][j]>=dp[i][j+1])){d.push(A[i]);i++}
+    else{ins.push(B[j]);j++}
+  }
+  flush();return out;
+}
+function learnFromEdit(s,ai,fin){
+  if(!mine.learnOn||!s)return 0;ai=String(ai||'').trim();fin=String(fin||'').trim();if(!ai||!fin||ai===fin)return 0;
+  var c=0;
+  diffHunks(ai,fin).forEach(function(h){
+    if(h.d.length>4||h.i.length>4)return;
+    var a=h.d.join(' '),b=h.i.join(' ');
+    if(a.length<2&&!b)return;
+    if(h.d.length&&h.i.length){
+      if(a===b||a.length<2)return;
+      var k=a+'→'+b,e=mine.pairs[k]||(mine.pairs[k]={a:a,b:b,n:0,ids:[]});
+      e.n++;if(e.ids.indexOf(s.id)<0)e.ids.push(s.id);c++;
+    }else if(h.d.length&&a.length>=2){
+      var e2=mine.drops[a]||(mine.drops[a]={a:a,n:0,ids:[]});
+      e2.n++;if(e2.ids.indexOf(s.id)<0)e2.ids.push(s.id);c++;
+    }
+  });
+  var L=mine.len[activeSec]||(mine.len[activeSec]={n:0,sum:0});L.n++;L.sum+=len(fin)-len(ai);
+  mineSave();return c;
+}
+/* 개인정보 가리기 */
+function escRe(x){return x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}
+function maskText(txt,s){
+  if(!mine.mask)return txt;
+  var names={},cur=s&&s.name?s.name.trim():'';
+  function add(n,own){n=String(n||'').trim();if(n.length<2||!/^[가-힣]{2,4}$/.test(n))return;
+    var vs=[n];if(n.length===3)vs.push(n.slice(1));if(n.length===4)vs.push(n.slice(2));
+    vs.forEach(function(v){if(!names[v]||own)names[v]=own?'이 학생':'다른 학생'})}
+  students.forEach(function(x){add(x.name,false)});if(cur)add(cur,true);
+  var keys=Object.keys(names).sort(function(a,b){return b.length-a.length});
+  var out=txt;
+  var PJ={'은':'은','는':'은','이':'이','가':'이','을':'을','를':'을','과':'과','와':'과','이랑':'이랑','랑':'이랑','의':'의','도':'도','에게':'에게','한테':'에게','에':'에'};
+  if(keys.length)out=out.replace(new RegExp('('+keys.map(escRe).join('|')+')(이랑|에게|한테|은|는|이|가|을|를|과|와|랑|의|도|에)?','g'),function(m,n,pj){return names[n]+(pj?PJ[pj]:'')});
+  out=out.replace(/\d{6}\s*-\s*[1-4]\d{6}/g,'(삭제)').replace(/0\d{1,2}\s*-\s*\d{3,4}\s*-\s*\d{4}/g,'(삭제)').replace(/[\w.+-]+@[\w-]+\.[\w.-]+/g,'(삭제)');
+  return out;
+}
+/* 규칙 화면 */
+function mineUi(){
+  $('#m-ban').value=mine.ban.join(', ');$('#m-sub').value=mine.sub.map(function(x){return x.a+' → '+x.b}).join('\n');
+  $('#m-learn').checked=mine.learnOn;$('#m-mask').checked=mine.mask;
+  var box=$('#m-learned');box.innerHTML='';
+  var rows=learnedPairs().map(function(x){return {k:x.k,t:'‘'+x.a+'’ → ‘'+x.b+'’',n:x.n,ids:x.ids,on:x.on}}).concat(learnedDrops().map(function(x){return {k:x.k,t:'‘'+x.a+'’ 삭제',n:x.n,ids:x.ids,on:x.on}}));
+  rows.sort(function(a,b){return (b.on-a.on)||(b.n-a.n)});
+  if(!rows.length)box.innerHTML='<p class="note">아직 학습된 규칙이 없습니다. 초안을 고치고 ‘교사 확인 완료로 표시’를 누르면 쌓입니다.</p>';
+  rows.slice(0,40).forEach(function(x){
+    var d=document.createElement('div');d.className='learn-row';
+    var cb=document.createElement('input');cb.type='checkbox';cb.checked=x.on;cb.disabled=x.ids<2;cb.setAttribute('aria-label',x.t+' 사용');
+    cb.addEventListener('change',function(){if(cb.checked)delete mine.off[x.k];else mine.off[x.k]=1;mineSave()});
+    var sp=document.createElement('span');sp.className='t';sp.textContent=x.t;
+    var n=document.createElement('span');n.className='n';n.textContent=x.n+'회 · 학생 '+x.ids+'명'+(x.ids<2?' (2명 이상 되면 적용)':'');
+    var del=document.createElement('button');del.type='button';del.className='ghost';del.textContent='삭제';
+    del.addEventListener('click',function(){if(x.k.charAt(0)==='-')delete mine.drops[x.k.slice(1)];else delete mine.pairs[x.k];delete mine.off[x.k];mineSave();mineUi()});
+    d.append(cb,sp,n,del);box.appendChild(d);
+  });
+  var L=mine.len[activeSec];
+  if(L&&L.n>=3&&Math.abs(L.sum/L.n)>=5){var p=document.createElement('p');p.className='note';p.textContent='현재 영역에서 최종 문구는 AI 초안보다 평균 '+Math.abs(Math.round(L.sum/L.n))+'자 '+(L.sum<0?'짧습니다':'깁니다')+' ('+L.n+'건 기준).';box.appendChild(p)}
+}
+function openMine(){$('#mmsg').textContent='';$('#m-pv').hidden=true;$('#m-wipemsg').textContent='';mineUi();var d=$('#mdlg');if(d.showModal)d.showModal();else d.setAttribute('open','')}
+function closeMine(){var d=$('#mdlg');if(d.close)d.close();else d.removeAttribute('open')}
+$('#mbtn').addEventListener('click',openMine);$('#mclose').addEventListener('click',closeMine);
+$('#mdlg').addEventListener('click',function(e){if(e.target===$('#mdlg'))closeMine()});
+$('#msave').addEventListener('click',function(){
+  mine.ban=parseBan($('#m-ban').value);mine.sub=parseSub($('#m-sub').value);mine.learnOn=$('#m-learn').checked;mine.mask=$('#m-mask').checked;mineSave();
+  $('#mmsg').textContent='저장했습니다. 다음 초안부터 적용됩니다.';updateCounter();
+});
+$('#m-learnclear').addEventListener('click',function(){mine.pairs={};mine.drops={};mine.len={};mine.off={};mineSave();mineUi()});
+$('#m-preview').addEventListener('click',function(){
+  var s=cur(),pv=$('#m-pv');pv.hidden=false;
+  if(!s||(activeSec==='subject'&&!subj())){pv.textContent='학생을 먼저 선택해 주세요.';return}
+  var m0=mine.mask;mine.mask=$('#m-mask').checked;var txt=buildPrompt(s);mine.mask=m0;
+  pv.textContent=hasInput(s)?txt:'선택한 학생의 입력 내용이 없습니다.';
+});
+$('#m-wipe').addEventListener('click',function(e){
+  var b=e.currentTarget;
+  if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='한 번 더 누르면 학생 기록이 모두 지워집니다';setTimeout(function(){b.dataset.arm='';b.textContent='이 브라우저의 학생 기록 모두 지우기'},4000);return}
+  try{localStorage.removeItem(STU_KEY)}catch(x){}
+  students=[];sel=null;save();renderList();loadEditor();b.dataset.arm='';b.textContent='이 브라우저의 학생 기록 모두 지우기';$('#m-wipemsg').textContent='지웠습니다. 작업 저장 파일은 따로 삭제해야 합니다.';
+});
+$('#m-export').addEventListener('click',function(){
+  var data={app:'saenggibu-helper-rules',version:1,ban:activeBan(),sub:activeSub(),guide:guideLocal};
+  var blob=new Blob([JSON.stringify(data,null,1)],{type:'application/json'}),a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download='생기부_내규칙.json';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500);
+  $('#m-sharemsg').textContent='내보냈습니다.';
+});
+$('#m-import').addEventListener('click',function(){$('#m-file').click()});
+$('#m-file').addEventListener('change',function(e){
+  var f=e.target.files&&e.target.files[0];if(!f)return;var fr=new FileReader();
+  fr.onload=function(){
+    try{var o=JSON.parse(fr.result);if(o.app!=='saenggibu-helper-rules')throw 0;
+      mine.ban=uniq(mine.ban.concat(o.ban||[]));
+      var m={};mine.sub.forEach(function(x){m[x.a+'\t'+x.b]=1});(o.sub||[]).forEach(function(x){if(x&&x.a&&x.b&&!m[x.a+'\t'+x.b]){m[x.a+'\t'+x.b]=1;mine.sub.push({a:x.a,b:x.b})}});
+      var g=o.guide||{},n=0;GUIDE_KEYS.forEach(function(k){if(typeof g[k]==='string'&&g[k].trim()){guideLocal[k]=g[k];guideBaseHash[k]=ghash(guideBase(k));n++}});
+      guideSave();mineSave();mineUi();guideSrcUi();$('#m-sharemsg').textContent='가져왔습니다(금지어·바꿔 쓰기 합침, 작성 지침 '+n+'개 교체).';
+    }catch(x){$('#m-sharemsg').textContent='내 규칙 파일이 아닙니다.'}
+    e.target.value='';
+  };fr.readAsText(f);
+});
+
+/* ---------- 초안 품질 · 학급 내 유사 문장 점검 ---------- */
+function sents(t){return String(t||'').split(/(?<=[.!?])\s+|\n+/).map(function(x){return x.trim()}).filter(function(x){return x.length>=6})}
+function grams(t,n){var s=String(t||'').replace(/\s+/g,''),o={},c=0;for(var i=0;i+n<=s.length;i++){var g=s.substr(i,n);if(!o[g]){o[g]=1;c++}}return {set:o,n:c}}
+function jac(a,b){if(!a.n||!b.n)return 0;var x=0;Object.keys(a.set).forEach(function(k){if(b.set[k])x++});return x/(a.n+b.n-x)}
+function runQuality(){
+  var list=scope().filter(function(s){return (rec(s).result||'').trim()});
+  var body=$('#qbody');body.innerHTML='';
+  function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+  function jump(s){closeQ();select(s.id)}
+  function label(s){return (activeSec==='subject'&&s.cls?s.cls+'-':'')+(s.no||'–')+'번'+(s.name?' '+s.name:'')}
+  if(!list.length){body.appendChild(el('p','note','작성된 초안이 아직 없습니다. 초안을 만든 뒤 다시 눌러 주세요.'));return}
+  // 1) 학생별 점검
+  var cnt={over:0,under:0,neg:0,claim:0,mine:0,name:0,other:0},flagged=[];
+  list.forEach(function(s){
+    var t=rec(s).result,ws=checkText(s,t);
+    if(ws.length){ws.forEach(function(w){var m=w.m;
+      if(/나이스 입력 불가/.test(m))cnt.over++;else if(/미만/.test(m))cnt.under++;else if(/부정적 어감/.test(m))cnt.neg++;else if(/기록에 없는 지도/.test(m))cnt.claim++;else if(/내 규칙/.test(m))cnt.mine++;else if(/이름이 포함/.test(m))cnt.name++;else cnt.other++});
+      flagged.push({s:s,ws:ws})}
+  });
+  var sum=el('div','qsum');
+  [['초안 '+list.length+'명',0],['지적 있음 '+flagged.length+'명',flagged.length?1:0],['분량 초과 '+cnt.over,cnt.over],['분량 부족 '+cnt.under,0],['낙인 어감 '+cnt.neg,cnt.neg?1:0],['근거 없는 지도·변화 '+cnt.claim,cnt.claim?1:0],['내 규칙 '+cnt.mine,0],['이름 포함 '+cnt.name,cnt.name]].forEach(function(x){var s=el('span',x[1]?'bad':'',x[0]);sum.appendChild(s)});
+  body.appendChild(el('h3',null,'1. 학생별 점검'));body.appendChild(sum);
+  if(!flagged.length)body.appendChild(el('p','note','지적 사항이 없습니다.'));
+  flagged.slice(0,60).forEach(function(f){
+    var d=el('div','qrow');var b=el('button','ghost',label(f.s));b.type='button';b.addEventListener('click',function(){jump(f.s)});d.appendChild(b);
+    d.appendChild(document.createTextNode(' '+f.ws.map(function(w){return w.m}).join(' / ')));body.appendChild(d);
+  });
+  // 2) 유사 문장
+  body.appendChild(el('h3',null,'2. 학급 안 유사 문장'));
+  if(list.length<2){body.appendChild(el('p','note','학생이 2명 이상 작성되어야 비교할 수 있습니다.'));return}
+  var found=0;
+  // 문장 시작 어구 반복
+  var st={},allS=0,endK=0;
+  list.forEach(function(s){var seen={};sents(rec(s).result).forEach(function(x){allS++;if(/기대됨\.?$/.test(x))endK++;var k=x.replace(/\s+/g,'').slice(0,5);if(!seen[k]){seen[k]=1;(st[k]=st[k]||[]).push(s)}})});
+  var need=Math.max(3,Math.ceil(list.length*0.3));
+  Object.keys(st).filter(function(k){return st[k].length>=need}).sort(function(a,b){return st[b].length-st[a].length}).slice(0,6).forEach(function(k){
+    found++;var d=el('div','qrow');d.appendChild(document.createTextNode('같은 시작 ‘'+k+'…’ — '+st[k].length+'명: '));
+    st[k].slice(0,8).forEach(function(s){var b=el('button','ghost',label(s));b.type='button';b.addEventListener('click',function(){jump(s)});d.appendChild(b)});body.appendChild(d)});
+  if(allS>=6&&endK/allS>=0.5){found++;body.appendChild(el('div','qrow','문장 끝이 ‘기대됨’으로 끝나는 비율이 '+Math.round(endK/allS*100)+'%입니다. 어미와 표현을 다양하게 고쳐 주세요.'))}
+  // 비슷한 글 쌍 (4글자 묶음 겹침)
+  var G=list.map(function(s){return grams(rec(s).result,4)}),pairs=[];
+  for(var i=0;i<list.length;i++)for(var j=i+1;j<list.length;j++){var v=jac(G[i],G[j]);if(v>=0.4)pairs.push({a:list[i],b:list[j],v:v})}
+  pairs.sort(function(x,y){return y.v-x.v}).slice(0,10).forEach(function(p){
+    found++;var d=el('div','qrow');d.appendChild(document.createTextNode('전체 글이 비슷함 '+Math.round(p.v*100)+'% — '));
+    [p.a,p.b].forEach(function(s){var b=el('button','ghost',label(s));b.type='button';b.addEventListener('click',function(){jump(s)});d.appendChild(b)});body.appendChild(d)});
+  // 거의 같은 문장
+  var SS=[];list.forEach(function(s){sents(rec(s).result).forEach(function(x){SS.push({s:s,x:x,g:grams(x,3)})})});
+  var sp=[];for(var a=0;a<SS.length&&sp.length<200;a++)for(var b2=a+1;b2<SS.length;b2++){if(SS[a].s.id===SS[b2].s.id)continue;var vv=jac(SS[a].g,SS[b2].g);if(vv>=0.7)sp.push({a:SS[a],b:SS[b2],v:vv})}
+  sp.sort(function(x,y){return y.v-x.v}).slice(0,8).forEach(function(p){
+    found++;var d=el('div','qrow');d.appendChild(document.createTextNode('거의 같은 문장 '+Math.round(p.v*100)+'%: ‘'+p.a.x.slice(0,40)+(p.a.x.length>40?'…':'')+'’ — '));
+    [p.a.s,p.b.s].forEach(function(s){var b=el('button','ghost',label(s));b.type='button';b.addEventListener('click',function(){jump(s)});d.appendChild(b)});body.appendChild(d)});
+  if(!found)body.appendChild(el('p','note','눈에 띄게 반복되는 문장이나 시작 어구는 없습니다.'));
+}
+function openQ(){runQuality();var d=$('#qdlg');if(d.showModal)d.showModal();else d.setAttribute('open','')}
+function closeQ(){var d=$('#qdlg');if(d.close)d.close();else d.removeAttribute('open')}
+$('#qbtn').addEventListener('click',openQ);$('#qclose').addEventListener('click',closeQ);
+$('#qdlg').addEventListener('click',function(e){if(e.target===$('#qdlg'))closeQ()});
+
+/* ---------- 교과세특: 수업 장면 카드 + 구성·문체 ---------- */
+var CARD_TYPES=[['evidence','성취수준·개념 이해'],['learning','수행 과정'],['community','교과 역량 장면'],['growth','태도·성장'],['free','기타 장면']];
+var CARD_W=[['core','핵심 (글의 중심)'],['normal','보통'],['short','짧게 (한 구절)']];
+var SJ_STRUCTS=[['cards','카드 순서대로 (기본)'],['achieve','성취기준 중심'],['time','시간 순서'],['scene','한 장면 깊게'],['change','변화 중심']];
+var SJ_STRUCT_TXT={
+  cards:'교사가 정한 장면 카드의 순서를 그대로 따라 자연스럽게 이어 씁니다. 마지막은 학습 태도나 성장 가능성으로 맺습니다.',
+  achieve:'성취기준에 도달한 수준과 이해의 깊이를 글의 중심에 두고, 장면은 그 근거로 짧게 붙입니다.',
+  time:'학기 중 일어난 순서대로 장면을 이어 서술하고, 앞뒤 장면 사이의 달라진 점이 보이게 합니다(카드 순서가 시간순이 아니어도 시간 흐름이 기록에 있을 때만 재배열).',
+  scene:'가장 비중이 큰 장면 하나를 3~4문장으로 구체적으로 서술하고, 나머지 장면은 한 구절씩만 덧붙입니다.',
+  change:'처음 모습, 과정, 달라진 모습의 흐름으로 쓰되, 변화는 기록에 있는 것만 씁니다.'
+};
+var SJ_STRUCT_KEY='rw-sjstruct',SJ_STYLE_KEY='rw-sjstyle',curCards=[];
+function sjStruct(){try{var v=localStorage.getItem(SJ_STRUCT_KEY);return SJ_STRUCT_TXT[v]?v:'cards'}catch(e){return 'cards'}}
+function sjStyle(){try{return (localStorage.getItem(SJ_STYLE_KEY)||'').trim()}catch(e){return ''}}
+function subjectExtra(){
+  var r=['구성 방식: '+SJ_STRUCT_TXT[sjStruct()]],st=sjStyle();
+  if(st)r.push('교사의 문체 샘플(어미, 문장 길이, 표현 습관만 참고하고 샘플의 내용과 사실은 절대 쓰지 않습니다): '+st.slice(0,600));
+  return r;
+}
+function newCard(type){return {id:uid(),type:type||'free',w:'normal',on:true,text:''}}
+function cardsFromFields(r){
+  var a=[];FIELDS.forEach(function(k){var v=(r[k]||'').trim();if(v){var c=newCard(k);c.text=v;a.push(c)}});
+  return a;
+}
+function loadCards(s){
+  var r=rec(s);
+  curCards=(r.cards&&r.cards.length)?r.cards.map(function(c){return {id:c.id||uid(),type:c.type||'free',w:c.w||'normal',on:c.on!==false,text:c.text||''}}):cardsFromFields(r);
+  if(!curCards.length)curCards=[newCard('evidence')];
+  renderCards();
+}
+function commitCards(){
+  var s=cur();if(!s||activeSec!=='subject')return;
+  var r=recW(s);
+  r.cards=curCards.map(function(c){return {id:c.id,type:c.type,w:c.w,on:c.on,text:c.text}});
+  // 엑셀 내보내기 등 기존 기능을 위해 네 칸에도 같은 내용을 맞춰 둠
+  FIELDS.forEach(function(k){r[k]=curCards.filter(function(c){return c.type===k&&c.text.trim()}).map(function(c){return c.text.trim()}).join('\n');var el=$('#f-'+k);if(el)el.value=r[k]});
+  save();renderList();
+}
+function renderCards(){
+  var box=$('#cardlist');box.innerHTML='';
+  curCards.forEach(function(c,i){
+    var d=document.createElement('div');d.className='card'+(c.on?'':' off');
+    var top=document.createElement('div');top.className='card-top';
+    var on=document.createElement('input');on.type='checkbox';on.checked=c.on;on.title='이번 초안에 넣기';on.setAttribute('aria-label','장면 '+(i+1)+' 초안에 넣기');
+    on.addEventListener('change',function(){c.on=on.checked;d.classList.toggle('off',!c.on);commitCards()});
+    var ty=document.createElement('select');ty.setAttribute('aria-label','장면 '+(i+1)+' 유형');
+    CARD_TYPES.forEach(function(x){var o=document.createElement('option');o.value=x[0];o.textContent=x[1];ty.appendChild(o)});ty.value=c.type;
+    ty.addEventListener('change',function(){c.type=ty.value;commitCards()});
+    var w=document.createElement('select');w.setAttribute('aria-label','장면 '+(i+1)+' 비중');
+    CARD_W.forEach(function(x){var o=document.createElement('option');o.value=x[0];o.textContent=x[1];w.appendChild(o)});w.value=c.w;
+    w.addEventListener('change',function(){c.w=w.value;commitCards()});
+    var sp=document.createElement('span');sp.className='sp';
+    function mk(txt,lab,fn,dis){var b=document.createElement('button');b.type='button';b.className='ghost mv';b.textContent=txt;b.setAttribute('aria-label',lab);b.disabled=!!dis;b.addEventListener('click',fn);return b}
+    top.append(on,ty,w,sp,
+      mk('▲','장면을 위로',function(){var x=curCards.splice(i,1)[0];curCards.splice(i-1,0,x);renderCards();commitCards()},i===0),
+      mk('▼','장면을 아래로',function(){var x=curCards.splice(i,1)[0];curCards.splice(i+1,0,x);renderCards();commitCards()},i===curCards.length-1),
+      mk('삭제','장면 삭제',function(){curCards.splice(i,1);if(!curCards.length)curCards.push(newCard('free'));renderCards();commitCards()}));
+    var ta=document.createElement('textarea');ta.value=c.text;ta.setAttribute('aria-label','장면 '+(i+1)+' 내용');
+    ta.placeholder=({evidence:'예: 상태 변화 단원에서 입자 배열과 열의 출입을 연결해 설명함',learning:'예: 물이 얼 때 부피 변화 실험에서 가설을 세우고 시간별로 측정함',community:'예: 실험 결과를 입자 모형 그림으로 모둠원에게 설명함',growth:'예: 배움일지로 오개념을 스스로 고침',free:'자유롭게 적으세요. 있었던 일을 그대로 적어도 됩니다.'})[c.type];
+    ta.addEventListener('input',function(){c.text=ta.value;commitCards()});
+    d.append(top,ta);box.appendChild(d);
+  });
+}
+function cardPrompt(r){
+  var a=(r.cards||[]).filter(function(c){return c.on!==false&&(c.text||'').trim()});
+  var lab={};CARD_TYPES.forEach(function(x){lab[x[0]]=x[1]});
+  var wt={core:'비중: 핵심 — 글의 중심으로 구체적으로',normal:'비중: 보통',short:'비중: 짧게 — 한 구절로'};
+  return a.map(function(c,i){return '● 장면 '+(i+1)+' ['+(lab[c.type]||'기타 장면')+' / '+(wt[c.w]||wt.normal)+']\n'+c.text.trim()});
+}
+$('#cardadd').addEventListener('click',function(){curCards.push(newCard('free'));renderCards();commitCards();var l=$('#cardlist').querySelectorAll('textarea');if(l.length)l[l.length-1].focus()});
+(function(){
+  var sel=$('#sj-struct');SJ_STRUCTS.forEach(function(x){var o=document.createElement('option');o.value=x[0];o.textContent=x[1];sel.appendChild(o)});
+  sel.value=sjStruct();sel.addEventListener('change',function(){try{localStorage.setItem(SJ_STRUCT_KEY,sel.value)}catch(e){}});
+  var st=$('#sj-style');st.value=sjStyle();st.addEventListener('input',function(){try{localStorage.setItem(SJ_STYLE_KEY,st.value)}catch(e){}});
+})();
+
 var NEG_LIST_RULE='부정적·단정적 어감의 어휘는 쓰지 않습니다. ‘마찰을 빚음’, ‘다툼’, ‘싸움’, ‘산만함’, ‘집중력이 부족함’, ‘고집이 셈’, ‘이기적임’, ‘무기력함’, ‘게으름’, ‘불성실함’, ‘반항적임’, ‘버릇없음’, ‘무례함’, ‘짜증을 냄’, ‘말썽’, ‘문제 행동’ 같은 낙인 어휘는 교사가 관찰 기록에 그대로 적었더라도 본문에 옮겨 쓰지 않습니다.';
 function negRules(mode){
   var r=[NEG_LIST_RULE];
@@ -1406,6 +1757,8 @@ function sysBase(sec){
     '- 출력은 완성된 본문만 쓰고, 제목, 설명, 따옴표, 번호, 특수문자, 글자 수 표기는 붙이지 않습니다.'
   ];
   c.rules.forEach(function(x){r.push('- '+x)});
+  if(sec==='subject')subjectExtra().forEach(function(x){r.push('- '+x)});
+  mineLines(sec).forEach(function(x){r.push('- '+x)});
   // 행동특성은 지침 파일에 부정 관찰 변환 규칙이 있으므로 낙인어 목록만 덧붙이고, ‘반영하지 않음’ 설정일 때만 앱 규칙을 더함
   (sec==='behavior'&&negMode()!=='omit'?[NEG_LIST_RULE]:negRules(negMode())).forEach(function(x){r.push('- '+x)});
   r.push('');
@@ -1431,7 +1784,8 @@ function buildPrompt(s){
   var c=CFG[activeSec],r=rec(s),b=band(activeSec);
   var p=['[학생 번호 '+(s.no||'미지정')+']'];
   if(activeSec==='subject')p.push('[과목: '+subj()+']');
-  FIELDS.forEach(function(k){var v=(r[k]||'').trim();if(v)p.push('● '+c.labels[k]+'\n'+v)});
+  if(activeSec==='subject'&&r.cards)cardPrompt(r).forEach(function(x){p.push(x)});
+  else FIELDS.forEach(function(k){var v=(r[k]||'').trim();if(v)p.push('● '+c.labels[k]+'\n'+v)});
   if(activeSec==='behavior'&&hasTraits(s)){
     var act=trActive(s),lines=act.map(function(t){var v=tr(s,t.k);return '- '+(v.st?'[대표] ':'')+t.n+' — '+LVN[v.lv]+' / 근거: '+((v.ev||'').trim()||'(교사가 적지 않음)')});
     p.push('● 행동 영역별 관찰 척도 (교사 선택, 두드러짐 또는 성장 중인 항목만)\n'+lines.join('\n')+
@@ -1448,7 +1802,7 @@ function buildPrompt(s){
   if((r.memo||'').trim())p.push('● 교사 추가 메모\n'+r.memo.trim());
   if(r.noneg&&negMode()!=='omit')p.push('※ 이 학생은 기록 속 부정적·어려움 관련 내용을 본문에 쓰지 않고, 기록 속 강점·긍정적 태도와 성장 방향 위주로 씁니다. 기록에 없는 긍정 내용은 만들지 않습니다.');
   p.push('위 기록만 근거로 ‘'+c.title+'’을 공백 포함 '+b.lo+'~'+b.hi+'자 목표로 작성해 주세요(기록이 적으면 더 짧아도 됩니다).');
-  return p.join('\n\n');
+  return maskText(p.join('\n\n'),s);
 }
 /* ---------- 활동 계획표 (자율활동·진로활동) ---------- */
 function loadPlan(){try{var o=JSON.parse(localStorage.getItem(PLAN_KEY)||'null');if(o&&o.items)plan=o}catch(e){}}
@@ -2106,7 +2460,7 @@ $('#gen').addEventListener('click',async function(){
   setBusy(true);setStatus('초안을 작성하는 중…');
   try{
     var t=await makeDraft(s);
-    var rw=recW(s);if((rw.result||'').trim())rw.prev=rw.result;rw.result=t;rw.checked=false;save();
+    var rw=recW(s);if((rw.result||'').trim())rw.prev=rw.result;rw.result=t;rw.ai=t;rw.checked=false;save();
     $('#f-result').value=t;updateCounter();
     renderList();
     var tn=len(t);
@@ -2166,7 +2520,7 @@ $('#gen').addEventListener('click',async function(){
     var ok=0,fail=0,fatal='',total=targets.length,halt=false;
 
     function put(s,t){
-      recW(s).result=t;ok++;save();
+      recW(s).result=t;recW(s).ai=t;ok++;save();
       if(sel===s.id){$('#f-result').value=t;updateCounter()}
       renderList();
       setStatus(ok+' / '+total+'명 작성 중…');
@@ -2243,7 +2597,7 @@ $('#polish-go').addEventListener('click',async function(){
   setBusy(true);setStatus('다듬는 중…');
   try{
     var t=await polishOne(s,ins),l=LIM[activeSec];
-    var rw=recW(s);rw.prev=rw.result;rw.result=t;rw.checked=false;save();
+    var rw=recW(s);rw.prev=rw.result;rw.result=t;rw.ai=t;rw.checked=false;save();
     $('#f-result').value=t;updateCounter();renderList();
     if(bytes(t)>l.max*3)setStatus('다듬었지만 나이스 기준 '+fmt(l.max*3)+'Byte를 넘습니다('+fmt(bytes(t))+'Byte). 직접 줄이거나 ‘더 간결하게’를 눌러 주세요.',true);
     else if(len(t)<l.min)setStatus('다듬었지만 '+l.min+'자에 못 미칩니다. ‘더 구체적으로’를 눌러 보세요.',true);
@@ -2272,7 +2626,7 @@ $('#polish-all').addEventListener('click',async function(){
     var s=targets[i];
     try{
       var t=await polishOne(s,ins),rw=recW(s);
-      rw.prev=rw.result;rw.result=t;rw.checked=false;ok++;save();
+      rw.prev=rw.result;rw.result=t;rw.ai=t;rw.checked=false;ok++;save();
       if(sel===s.id){$('#f-result').value=t;updateCounter()}
       renderList();setStatus(ok+' / '+total+'명 다듬는 중…');
     }catch(e){
@@ -2383,6 +2737,7 @@ function importFile(file){
         if(!s){s=blank(o.no,o.name);if(sbn){s.sub=sbn;s.cls=o.cls||''}students.push(s);added++}else updated++;
         var r=recW(s,activeSec,activeSec==='subject'?(o.subject||subj()):null);
         FIELDS.concat(['memo','result']).forEach(function(k){if(o[k])r[k]=o[k]});
+        if(r.cards&&FIELDS.some(function(k){return o[k]}))delete r.cards;   // 엑셀로 네 칸을 다시 받으면 장면 카드는 그 내용으로 새로 만듦
         if(activeSec==='behavior')applyTraitRow(s,o);
         if(!first)first=s;
       });
