@@ -135,7 +135,7 @@
     var t0 = Date.now(), name = NAMES[eng];
     var tick = setInterval(function () { var m = name + ' 응답 대기 ' + Math.round((Date.now() - t0) / 1000) + '초'; if (o.onProgress) o.onProgress(m); tell(m); }, 1000);
     try {
-      var r = await brFetch('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ provider: eng, system: system, format: json ? 'json' : 'text', contents: [{ role: 'user', parts: [{ text: String(o.prompt || '') }] }] }) }, 200000, outer);
+      var r = await brFetch('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ provider: eng, system: system, format: json ? 'json' : 'text', contents: [{ role: 'user', parts: [{ text: String(o.prompt || '') }].concat((o.files || []).map(function (f) { return { inline_data: { mime_type: f.mime, data: f.data } }; })) }] }) }, 200000, outer);
       var d = await r.json().catch(function () { return null; });
       if (r.status === 401) { bridge = { alive: false, expired: true, running: true, providers: {} }; throw mkErr('bridge-exp', '연결이 만료되었습니다. ' + BAT + '을 다시 실행하고 AI 엔진 칸의 [연결하기]를 눌러 주세요.'); }
       if (!r.ok || !d || !d.ok) {
@@ -202,6 +202,14 @@
     isCli: function () { return eng !== 'gemini'; },
     name: function () { return NAMES[eng]; },
     problem: problem,
+    /* 이 구독 모델이 사진·PDF를 읽을 수 있는지(연결 도우미가 새 버전일 때만 알려 줌). mime 예: 'image/png', 'application/pdf' */
+    canSee: function (mime) {
+      if (eng === 'gemini') return true;
+      var v = (bridge.providers[eng] && bridge.providers[eng].vision) || '';
+      mime = String(mime || '').toLowerCase();
+      if (mime === 'application/pdf') return v === 'image+pdf';
+      return /^image\/(png|jpe?g|webp|gif)$/.test(mime) && (v === 'image' || v === 'image+pdf');
+    },
     ready: function () { return eng !== 'gemini' && !problem(); },
     call: call,
     check: check,
