@@ -210,6 +210,40 @@
       if (mime === 'application/pdf') return v === 'image+pdf';
       return /^image\/(png|jpe?g|webp|gif)$/.test(mime) && (v === 'image' || v === 'image+pdf');
     },
+    /* PDF를 쪽마다 PNG 사진으로 바꾼다(PDF를 못 읽는 구독 모델용). 브라우저에서 처리하며 pdf.js를 처음 한 번 내려받는다. */
+    pdfToImages: function (b64, opt) {
+      opt = opt || {};
+      var V = '3.11.174', base = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/' + V + '/';
+      function load() {
+        if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+        return new Promise(function (res, rej) {
+          var s = document.createElement('script'); s.src = base + 'pdf.min.js';
+          s.onload = function () { window.pdfjsLib ? res(window.pdfjsLib) : rej(new Error('pdf.js 로드 실패')); };
+          s.onerror = function () { rej(new Error('PDF를 사진으로 바꾸는 도구(pdf.js)를 내려받지 못했습니다. 인터넷 연결을 확인해 주세요.')); };
+          document.head.appendChild(s);
+        });
+      }
+      return load().then(function (lib) {
+        lib.GlobalWorkerOptions.workerSrc = base + 'pdf.worker.min.js';
+        var bin = atob(b64), u8 = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+        return lib.getDocument({ data: u8 }).promise;
+      }).then(function (doc) {
+        var max = opt.maxPages || 20, n = Math.min(doc.numPages, max), out = [], p = Promise.resolve();
+        if (doc.numPages > max) throw new Error('PDF가 ' + doc.numPages + '쪽입니다. 구독 모델로는 ' + max + '쪽까지만 보낼 수 있어요. 쪽을 나눠 올려 주세요.');
+        function page(k) {
+          return doc.getPage(k).then(function (pg) {
+            var vp = pg.getViewport({ scale: opt.scale || 1.6 }), cv = document.createElement('canvas');
+            cv.width = Math.round(vp.width); cv.height = Math.round(vp.height);
+            return pg.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise.then(function () {
+              out.push({ mime: 'image/png', data: cv.toDataURL('image/png').split(',')[1] });
+            });
+          });
+        }
+        for (var k = 1; k <= n; k++) (function (kk) { p = p.then(function () { return page(kk); }); })(k);
+        return p.then(function () { return out; });
+      });
+    },
     ready: function () { return eng !== 'gemini' && !problem(); },
     call: call,
     check: check,
