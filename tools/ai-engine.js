@@ -210,9 +210,39 @@
       if (mime === 'application/pdf') return v === 'image+pdf';
       return /^image\/(png|jpe?g|webp|gif)$/.test(mime) && (v === 'image' || v === 'image+pdf');
     },
-    /* PDF를 쪽마다 PNG 사진으로 바꾼다(PDF를 못 읽는 구독 모델용). 브라우저에서 처리하며 pdf.js를 처음 한 번 내려받는다. */
-    pdfToImages: function (b64, opt) {
-      opt = opt || {};
+    /* PDF 본문 글자를 뽑는다(글자가 들어 있는 PDF용). 반환: { text, pages, perPage } — 스캔본이면 perPage가 아주 작다 */
+    pdfToText: function (b64) {
+      return AIEngine._pdfDoc(b64).then(function (doc) {
+        var out = [], p = Promise.resolve();
+        function page(k) {
+          return doc.getPage(k).then(function (pg) { return pg.getTextContent({ disableCombineTextItems: true }); }).then(function (tc) {
+            var rows = [], y = null, row = null;
+            tc.items.forEach(function (it) {
+              if (!it.str) return;
+              var yy = Math.round(it.transform[5]), h = Math.abs(it.transform[3]) || 10;
+              if (y === null || Math.abs(yy - y) > h * 0.6) { row = []; rows.push(row); }
+              y = yy; row.push({ s: it.str, x: it.transform[4] });
+            });
+            /* 글자마다 따로 오는 PDF는 띄어쓰기 글자가 없고 간격만 넓다 → 글자 간격의 중앙값보다 1.3배 넓으면 띄어쓰기로 본다 */
+            var lines = rows.map(function (r) {
+              var dxs = [];
+              for (var i = 1; i < r.length; i++) if (r[i - 1].s.length === 1 && r[i].s.length === 1) dxs.push(r[i].x - r[i - 1].x);
+              dxs.sort(function (a, b) { return a - b; });
+              var med = dxs.length ? dxs[Math.floor(dxs.length / 2)] : 0, s = '';
+              for (var j = 0; j < r.length; j++) {
+                if (j && med > 0 && r[j - 1].s.length === 1 && r[j].s.length === 1 && r[j].x - r[j - 1].x > med * 1.3 && !/\s$/.test(s) && !/^\s/.test(r[j].s)) s += ' ';
+                s += r[j].s;
+              }
+              return s;
+            });
+            out.push('[' + k + '쪽]\n' + lines.filter(function (l) { return l.trim(); }).join('\n').replace(/[ \t]+/g, ' ').trim());
+          });
+        }
+        for (var k = 1; k <= doc.numPages; k++) (function (kk) { p = p.then(function () { return page(kk); }); })(k);
+        return p.then(function () { var txt = out.join('\n\n'); return { text: txt, pages: doc.numPages, perPage: txt.replace(/\[\d+쪽\]|\s/g, '').length / doc.numPages }; });
+      });
+    },
+    _pdfDoc: function (b64) {
       var V = '3.11.174', base = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/' + V + '/';
       function load() {
         if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
@@ -228,7 +258,12 @@
         var bin = atob(b64), u8 = new Uint8Array(bin.length);
         for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
         return lib.getDocument({ data: u8 }).promise;
-      }).then(function (doc) {
+      });
+    },
+    /* PDF를 쪽마다 PNG 사진으로 바꾼다(PDF를 못 읽는 구독 모델용). 브라우저에서 처리하며 pdf.js를 처음 한 번 내려받는다. */
+    pdfToImages: function (b64, opt) {
+      opt = opt || {};
+      return AIEngine._pdfDoc(b64).then(function (doc) {
         var max = opt.maxPages || 20, n = Math.min(doc.numPages, max), out = [], p = Promise.resolve();
         if (doc.numPages > max) throw new Error('PDF가 ' + doc.numPages + '쪽입니다. 구독 모델로는 ' + max + '쪽까지만 보낼 수 있어요. 쪽을 나눠 올려 주세요.');
         function page(k) {
