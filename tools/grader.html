@@ -589,6 +589,7 @@ $('#btnAnalyze').onclick = async () => {
     content.push({ type: 'text', text: (t ? `채점할 회차·주제: ${t}\n` : '채점할 회차·주제: 지정 없음 — 원안지의 제목과 일치하는 항목을 사용하세요.\n') + (n ? `교사 메모: ${n}\n` : '') + (f.model.length ? '교사 모범·예시 답안 문서가 첨부되어 있습니다. reference와 model_notes에 정리하세요.\n' : '') + 'JSON으로 출력하세요.' });
     const { json } = await callGemini({ system: RUBRIC_SYSTEM, parts: content, schema: RUBRIC_TOOL.input_schema, maxTokens: 16000, onRetry: m => { st.textContent = m; } });
     if (!json) throw new Error('모델이 기준을 반환하지 않았습니다. 다시 시도하세요.');
+    if (!Array.isArray(json.elements) || !json.elements.length) throw new Error('채점 요소를 한 개도 찾지 못했습니다. ' + (AIEngine.isCli() ? '구독 모델이 첨부 파일을 읽지 못했을 수 있어요. 연결 도우미를 최신 버전으로 바꿨는지 확인하고, 그래도 안 되면 Gemini API로 바꿔 다시 시도하세요.' : '문서를 다시 확인하고 시도하세요.') + (json.uncertain_points && json.uncertain_points.length ? ' (모델 메모: ' + json.uncertain_points.slice(0, 2).join(' / ').slice(0, 200) + ')' : ''));
     S.rubric = normalizeRubric(json); persistRubric(); renderRubric();
     st.className = 'status ok'; st.textContent = `분석 완료: 채점 요소 ${S.rubric.elements.length}개. 아래 내용이 맞는지 확인하세요.`;
   } catch (e) { st.className = 'status err'; st.textContent = e.message; }
