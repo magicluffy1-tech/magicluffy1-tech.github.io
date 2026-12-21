@@ -470,14 +470,14 @@ async function callGemini({ system, parts, schema, maxTokens, onRetry, textPdf }
     if (bin && AIEngine.ready() && files.every(f => AIEngine.canSee(f.mime))) {
       const prompt = parts.filter(p => p.type === 'text' || p.text).map(p => p.text).join('\n\n');
       if (onRetry) onRetry(AIEngine.name() + '이(가) 사진·PDF를 읽는 중…');
-      if (schema) { const json = await AIEngine.call({ system, prompt, files, json: true, schema, onProgress: m => { if (onRetry) onRetry(m); } }); return { json, text: JSON.stringify(json), model: AIEngine.name() }; }
+      if (schema) { const jtxt = await AIEngine.call({ system, prompt, files, json: true, schema, onProgress: m => { if (onRetry) onRetry(m); } }); let json; try { json = JSON.parse(jtxt); } catch (e) { throw new Error('구독 모델이 JSON 형식이 아닌 답을 돌려주었습니다. 다시 시도해 주세요. (' + String(jtxt).slice(0, 120) + ')'); } return { json, text: jtxt, model: AIEngine.name() }; }
       const text = await AIEngine.call({ system, prompt, files, json: false, onProgress: m => { if (onRetry) onRetry(m); } });
       return { json: null, text, model: AIEngine.name() };
     }
     if (!bin) {
       if (!AIEngine.ready()) throw new Error(AIEngine.problem() || '구독 연결을 확인해 주세요.');
       const prompt = parts.filter(p => p.type === 'text' || p.text).map(p => p.text).join('\n\n');
-      if (schema) { const json = await AIEngine.call({ system, prompt, json: true, schema, onProgress: m => { if (onRetry) onRetry(m); } }); return { json, text: JSON.stringify(json), model: AIEngine.name() }; }
+      if (schema) { const jtxt = await AIEngine.call({ system, prompt, json: true, schema, onProgress: m => { if (onRetry) onRetry(m); } }); let json; try { json = JSON.parse(jtxt); } catch (e) { throw new Error('구독 모델이 JSON 형식이 아닌 답을 돌려주었습니다. 다시 시도해 주세요. (' + String(jtxt).slice(0, 120) + ')'); } return { json, text: jtxt, model: AIEngine.name() }; }
       const text = await AIEngine.call({ system, prompt, json: false, onProgress: m => { if (onRetry) onRetry(m); } });
       return { json: null, text, model: AIEngine.name() };
     }
