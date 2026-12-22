@@ -253,7 +253,7 @@ function openTopic(t) {
   $('chat').textContent = '';
   $('text').value = $('learned').value = $('next').value = '';
   $('text').placeholder = '모둠에서 먼저 이야기하고 적어 보세요';
-  bubble('안녕, 나는 마루비야. 답은 알려 주지 않아. 네가 물으면 답을 찾아갈 다음 질문을 건넬게.', 'bot');
+  bubble('안녕, 나는 마루비야. 네가 답을 찾아갈 수 있게 단서를 하나씩 건넬게. 모르는 사실은 물어봐도 돼. 결론은 네가 내리는 거야.', 'bot');
   bubble('주제를 읽고 떠오른 것부터 말해 줘. 무엇이 궁금해?', 'bot');
   refresh();
   comeBack();
@@ -262,7 +262,7 @@ async function send() {
   if ($('send').disabled) return;
   const text = $('text').value.trim();
   busy = true; mood('think');
-  const mine = bubble(text, 'me'), wait = bubble('어떤 질문을 건넬까…', 'bot wait');
+  const mine = bubble(text, 'me'), wait = bubble('어떤 단서를 건넬까…', 'bot wait');
   $('text').value = '';
   refresh();
   try {
@@ -280,7 +280,7 @@ async function send() {
     bubble(r.reply, 'bot' + (r.care ? ' care' : ''));
     if (r.text) bubble('전화번호나 이메일은 자동으로 가렸어요. 이름도 쓰지 말아 주세요.', 'fail');
     ended = r.left <= 0;
-    $('status').textContent = ended ? '대화가 끝났어요. 질문 노트를 써 보세요.' : r.mode === 'ask' ? '이번엔 우리가 물어볼 차례예요. 아래 틀을 눌러 시작해도 돼요.' : MORE;
+    $('status').textContent = ended ? '대화가 끝났어요. 질문 노트를 써 보세요.' : r.mode === 'ask' ? '이번엔 우리가 물어볼 차례예요. 아래 틀을 눌러 시작해도 돼요.' : r.mode === 'rest' ? '쉬었다가 언제든 이어서 해도 돼요. 질문 노트만 써도 좋아요.' : MORE;
     $('text').placeholder = '떠오른 생각이나 질문을 적어 보세요';
     if (!said[1] && !topic.photo) $('case').open = false;
   } catch (e) {

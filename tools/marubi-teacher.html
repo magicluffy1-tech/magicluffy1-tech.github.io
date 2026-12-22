@@ -120,6 +120,7 @@ function draw(){
     const c=el('section','group'+(g.alert?' alert':''));c.append(el('h2','',g.group));
     c.append(el('p','note',g.unit+' · '+g.stepName));
     
+    if(g.tired)c.append(el('p','error','지쳐 보여요. 한번 들러 주세요'));
     if(g.alert)c.append(el('p','error','선생님 확인이 필요한 말이 있어요'));
     const n=el('p','nums');['질문','생각','막힘','주문'].forEach(k=>n.append(el('span','k'+k,k+' '+g.count[k])));c.append(n);
     const q=g.turns.filter(t=>t.kind==='질문').map(t=>t.text);
@@ -142,7 +143,7 @@ let saved=[];
 let lessons=[];
 async function info(){const r=await call('teacherInfo'),now=r.version>=4;lessons=r.lessons||[];saved=[];const seen={};
   lessons.forEach(l=>{const k=l.subject+l.title+l.period;if(!seen[k]){seen[k]=1;saved.push(l)}});
-  $('oldServer').hidden=r.version>=6;$('oldWhat').textContent=now?'지금은 마루비가 예전 방식으로 되묻기만 해요.':'그전에는 수업 열기와 사진 올리기를 쓸 수 없어요.';$('topic').querySelector('.main').disabled=!now;
+  $('oldServer').hidden=r.version>=7;$('oldWhat').textContent=now?'지금은 마루비가 예전 방식으로 되묻기만 해요.':'그전에는 수업 열기와 사진 올리기를 쓸 수 없어요.';$('topic').querySelector('.main').disabled=!now;
   $('aiNow').textContent=r.ai?({claude:'Claude',openai:'OpenAI',gemini:'Gemini 시험용'}[r.ai.provider])+' 연결됨 · 키 끝자리 '+r.ai.last4+(r.ai.model?' · '+r.ai.model:'')+(r.ai.provider==='gemini'?' · 학생은 들어올 수 없어요':''):'아직 연결하지 않았어요';
   $('delKey').hidden=!r.ai;if(r.ai){$('prov').value=r.ai.provider;$('gnote').hidden=r.ai.provider!=='gemini'}
   if(!$('tsub').length){$('tsub').add(new Option('고르기',''));r.subjects.forEach(s=>$('tsub').add(new Option(s,s)))}
