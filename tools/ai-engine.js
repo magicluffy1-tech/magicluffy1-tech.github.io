@@ -135,7 +135,7 @@
     var t0 = Date.now(), name = NAMES[eng];
     var tick = setInterval(function () { var m = name + ' 응답 대기 ' + Math.round((Date.now() - t0) / 1000) + '초'; if (o.onProgress) o.onProgress(m); tell(m); }, 1000);
     try {
-      var r = await brFetch('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ provider: eng, system: system, format: json ? 'json' : 'text', contents: [{ role: 'user', parts: [{ text: String(o.prompt || '') }].concat((o.files || []).map(function (f) { return { inline_data: { mime_type: f.mime, data: f.data } }; })) }] }) }, 200000, outer);
+      var r = await brFetch('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ provider: eng, system: system, format: json ? 'json' : 'text', contents: [{ role: 'user', parts: [{ text: String(o.prompt || '') }].concat((o.files || []).map(function (f) { return { inline_data: { mime_type: f.mime, data: f.data } }; })) }] }) }, 380000, outer);
       var d = await r.json().catch(function () { return null; });
       if (r.status === 401) { bridge = { alive: false, expired: true, running: true, providers: {} }; throw mkErr('bridge-exp', '연결이 만료되었습니다. ' + BAT + '을 다시 실행하고 AI 엔진 칸의 [연결하기]를 눌러 주세요.'); }
       if (!r.ok || !d || !d.ok) {
@@ -264,14 +264,24 @@
     pdfToImages: function (b64, opt) {
       opt = opt || {};
       return AIEngine._pdfDoc(b64).then(function (doc) {
-        var max = opt.maxPages || 20, n = Math.min(doc.numPages, max), out = [], p = Promise.resolve();
-        if (doc.numPages > max) throw new Error('PDF가 ' + doc.numPages + '쪽입니다. 구독 모델로는 ' + max + '쪽까지만 보낼 수 있어요. 쪽을 나눠 올려 주세요.');
+        var max = opt.maxPages || 20, n = doc.numPages, out = [], p = Promise.resolve(), jpeg = opt.format === 'jpeg';
+        if (n > max) throw new Error('PDF가 ' + n + '쪽입니다. 구독 모델로는 ' + max + '쪽까지만 보낼 수 있어요. 쪽을 나눠 올려 주세요.');
+        function blank(cv) { // 거의 흰 면(뒷면 등)인지: 작게 줄여 어두운 점 비율을 본다
+          var s = document.createElement('canvas'); s.width = 120; s.height = Math.max(1, Math.round(120 * cv.height / cv.width));
+          var g = s.getContext('2d'); g.drawImage(cv, 0, 0, s.width, s.height);
+          var d = g.getImageData(0, 0, s.width, s.height).data, dark = 0;
+          for (var i = 0; i < d.length; i += 4) if ((d[i] + d[i + 1] + d[i + 2]) / 3 < 170) dark++;
+          return dark / (s.width * s.height) < 0.002;
+        }
         function page(k) {
           return doc.getPage(k).then(function (pg) {
             var vp = pg.getViewport({ scale: opt.scale || 1.6 }), cv = document.createElement('canvas');
             cv.width = Math.round(vp.width); cv.height = Math.round(vp.height);
-            return pg.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise.then(function () {
-              out.push({ mime: 'image/png', data: cv.toDataURL('image/png').split(',')[1] });
+            var g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height);
+            return pg.render({ canvasContext: g, viewport: vp }).promise.then(function () {
+              if (opt.skipBlank && blank(cv)) return;
+              out.push(jpeg ? { mime: 'image/jpeg', data: cv.toDataURL('image/jpeg', opt.quality || 0.82).split(',')[1], page: k }
+                            : { mime: 'image/png', data: cv.toDataURL('image/png').split(',')[1], page: k });
             });
           });
         }
