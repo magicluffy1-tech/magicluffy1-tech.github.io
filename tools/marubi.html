@@ -59,6 +59,9 @@ label,legend{font-weight:700}.soft{color:var(--soft);font-size:15px}.bad{color:v
 #wait{position:fixed;inset:0;background:radial-gradient(circle at 18% 22%,#fef0bfcc 0,transparent 42%) fixed,radial-gradient(circle at 84% 16%,#bae6fdb3 0,transparent 46%) fixed,radial-gradient(circle at 12% 88%,#99f6e499 0,transparent 48%) fixed,radial-gradient(circle at 90% 92%,#c7e9ff99 0,transparent 44%) fixed,linear-gradient(135deg,#f0f9ff,#f7fbfd) fixed;display:grid;place-content:center;justify-items:center;gap:12px;text-align:center;padding:24px}
 #wait .body{height:min(46vh,380px)}#wait strong{font:800 clamp(24px,4vw,34px)/1.35 var(--say)}
 .again{align-self:center;font-size:15px;color:var(--soft);background:#ffffffb3;border-radius:999px;padding:4px 16px}.two2{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+#caseBody{display:flex;gap:14px;align-items:flex-start}#caseBody p{flex:1 1 200px}#pic{padding:0;min-height:0;border-radius:14px;background:none;flex:0 1 auto;max-width:46%;overflow:hidden}#pic img{display:block;max-width:100%;max-height:26vh;border-radius:14px}#pic.only{max-width:100%;margin:auto}#pic.only img{max-height:34vh}
+#big{background:none;width:auto;max-width:96vw;overflow:visible}#big[open]{display:grid;gap:10px;justify-items:center}#big img{max-width:96vw;max-height:82vh;border-radius:16px;background:#fff}
+@media(max-width:560px){#caseBody{flex-direction:column;gap:8px}#caseBody p{flex:none}#pic{max-width:100%}#pic img,#pic.only img{max-height:20vh}.under .soft{font-size:13px}}
 /* 노트 */
 dialog{border:0;padding:0;border-radius:24px;width:min(600px,94vw);max-height:94vh;margin:auto;color:var(--ink);background:#fff}dialog::backdrop{background:#1d2b3a73}
 .notehead{background:var(--sun);padding:17px 24px}.notehead h2{font:800 23px/1.3 var(--say)}
@@ -89,7 +92,7 @@ dialog{border:0;padding:0;border-radius:24px;width:min(600px,94vw);max-height:94
 <div id="app" hidden>
  <section id="side">
   <div class="name"><span class="maru" aria-hidden="true"></span>마루비 질문 톡<span id="who"></span></div>
-  <details id="case" open><summary id="caseTitle"></summary><p id="caseDesc"></p></details>
+  <details id="case" open><summary id="caseTitle"></summary><div id="caseBody"><button id="pic" hidden aria-label="사진 크게 보기"><img id="picImg" alt="오늘의 주제 사진"></button><p id="caseDesc"></p></div></details>
   <div id="quest"><h2 id="questLabel"></h2><p id="anchor"></p><button id="swap" hidden>앞 질문으로 돌아가기</button></div>
   <ul id="path" aria-label="내가 던진 질문"></ul>
   </section>
@@ -105,6 +108,7 @@ dialog{border:0;padding:0;border-radius:24px;width:min(600px,94vw);max-height:94
  <div id="wait" hidden><span class="body" aria-hidden="true"></span><strong>선생님이 주제를 올리면<br>바로 시작해요</strong><p>화면을 켜 둔 채 모둠 친구들과 기다려 주세요.</p></div>
 </div>
 
+<dialog id="big"><img id="bigImg" alt="오늘의 주제 사진"><button id="bigClose">닫기</button></dialog>
 <dialog id="noteBox"><div class="notehead"><h2>우리 모둠 질문 노트</h2></div><div class="notebody">
  <h3>우리가 던진 질문</h3><ul id="noteQ"></ul><h3>우리가 떠올린 생각</h3><ul id="noteT"></ul>
  <label for="learned">스스로 알아낸 것</label><textarea id="learned" rows="2" maxlength="500" placeholder="우리 모둠의 말로 적어 보세요"></textarea>
@@ -206,6 +210,16 @@ function saved(v) {
   try { if (v === undefined) return localStorage.getItem(slot()); v ? localStorage.setItem(slot(), v) : localStorage.removeItem(slot()); } catch (e) {}
   return '';
 }
+async function showPhoto(t) {
+  $('pic').hidden = true; $('picImg').removeAttribute('src');
+  if (!t.photo) return;
+  $('pic').className = t.desc ? '' : 'only';
+  try {
+    const src = await server('photo', $('code').value, t.photo);
+    if (topic !== t || !/^data:image\/(jpeg|png|webp);base64,/.test(src)) return;
+    $('picImg').src = $('bigImg').src = src; $('pic').hidden = false;
+  } catch (e) { $('caseDesc').textContent = (t.desc ? t.desc + '\n\n' : '') + '사진을 불러오지 못했어요. 새로고침해 주세요.'; }
+}
 async function comeBack() {
   const id = saved(), mine = topic;
   if (!id) return;
@@ -242,7 +256,7 @@ function openTopic(t) {
   if (!t) return;
   session = newId(); said = []; ended = false;
   showGoal({}); showPath(); mood(''); $('frames').hidden = true;
-  $('caseTitle').textContent = t.title; $('caseDesc').textContent = t.desc; $('case').open = true;
+  $('caseTitle').textContent = t.title; $('caseDesc').textContent = t.desc; $('case').open = true; showPhoto(t);
   $('chat').textContent = '';
   $('text').value = $('learned').value = $('next').value = '';
   $('text').placeholder = '모둠에서 먼저 이야기하고 적어 보세요';
@@ -275,7 +289,7 @@ async function send() {
     ended = r.left <= 0;
     $('status').textContent = ended ? '대화가 끝났어요. 질문 노트를 써 보세요.' : r.mode === 'ask' ? '이번엔 우리가 물어볼 차례예요. 아래 틀을 눌러 시작해도 돼요.' : MORE;
     $('text').placeholder = '떠오른 생각이나 질문을 적어 보세요';
-    if (!said[1]) $('case').open = false;
+    if (!said[1] && !topic.photo) $('case').open = false;
   } catch (e) {
     wait.remove(); mine.remove(); mood('');
     bubble(plain(e), 'fail');
@@ -337,6 +351,8 @@ $('text').onkeydown = e => {
 };
 $('send').onclick = send;
 $('newBtn').onclick = newTalk;
+$('pic').onclick = () => $('big').showModal();
+$('bigClose').onclick = () => $('big').close();
 $('frames').onclick = e => {
   if (e.target.tagName !== 'BUTTON' || ended) return;
   $('text').value = e.target.textContent; refresh(); $('text').focus();
