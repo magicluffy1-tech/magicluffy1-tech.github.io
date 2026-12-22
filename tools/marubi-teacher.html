@@ -19,6 +19,12 @@ label,legend{font-weight:700}.soft{color:var(--soft);font-size:15px}.bad{color:v
 body{font-size:16px}textarea{resize:vertical}.note{color:var(--soft);font-size:15px}.error{color:var(--rose);font-weight:700}#set .error{color:var(--deep)}
 #gate{max-width:400px;margin:12vh auto;padding:30px;background:#fff;border-radius:28px;display:grid;gap:14px}#gate h1{font:800 30px var(--say)}
 .keep{display:flex;align-items:center;gap:9px;font-weight:400;cursor:pointer;min-height:44px}.keep input{width:22px;height:22px;min-height:0;flex:none;accent-color:#0f6f86}
+#app{max-width:1180px;margin:0 auto}
+#prev{background:#ffffffb8;border:1px solid #fff;border-radius:24px;padding:22px;display:grid;gap:12px;position:sticky;top:16px;box-shadow:0 12px 30px #0284c71a}
+#prev .scr{background:#f8fcfe;border:1.5px solid var(--line);border-radius:20px;padding:16px 18px;display:grid;gap:8px}#prev .scr strong{font-size:18px}#prev .scr p{white-space:pre-wrap}
+#prev .say{background:#fff;border-radius:18px 18px 18px 5px;padding:10px 14px;box-shadow:0 4px 16px #0284c717;justify-self:start}
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(50px,1fr));gap:7px}.chips label{position:relative}.chips input{position:absolute;inset:0;opacity:0;min-height:0;cursor:pointer}
+.chips span{display:grid;place-items:center;min-height:46px;border:1.5px solid var(--line);border-radius:13px;font-weight:700}.chips input:checked+span{background:linear-gradient(135deg,#ffd777,#fbbf4a);border-color:#f0a92b}.chips input:focus-visible+span{outline:3px solid var(--ink);outline-offset:2px}
 #top{padding:14px 22px 0;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}#top h1{font:800 25px var(--say);margin-right:auto}#top .note{color:var(--ink)}
 #tabs{flex-basis:100%;display:flex;gap:4px;overflow-x:auto}#tabs button{background:none;color:var(--ink);font:800 17px var(--say);white-space:nowrap}#tabs [aria-selected=true]{background:var(--go);color:#fff}
 #filter{display:flex;flex-wrap:wrap;gap:8px;padding:18px 22px 0}#filter>*{width:auto;min-width:130px}
@@ -27,7 +33,7 @@ body{font-size:16px}textarea{resize:vertical}.note{color:var(--soft);font-size:1
 .group h2{font:800 22px var(--say)}.group h3{font-size:14px;color:var(--soft)}.group .q{font:800 23px/1.35 var(--say);color:var(--blue)}.group .got{background:var(--sunny);border-radius:16px;padding:10px 14px}.group button{margin-top:auto}
 .nums{display:flex;flex-wrap:wrap;gap:6px}.nums span{border-radius:999px;padding:2px 11px;font-size:14px;font-weight:700}.nums span{background:#eef4f6;color:#40525f}.nums .k질문{background:#c8f1ea;color:#0b5058}.nums .k주문{background:#ffedcc;color:#8a4b00}
 .erase{justify-self:end;min-height:44px;padding:5px 13px;font-size:14px;color:var(--rose)}
-#set{max-width:720px;padding:20px 22px;display:grid;gap:16px}#set form{background:#fff;border-radius:24px;padding:22px;display:grid;gap:10px}#set h2{font:800 24px var(--say)}.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#set{padding:20px 22px 40px;display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));align-items:start}#set form{background:#fff;border-radius:24px;padding:22px;display:grid;gap:10px}#set h2{font:800 24px var(--say)}.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 #empty{padding:60px 20px;text-align:center;font:800 22px/1.5 var(--say)}
 dialog{border:0;border-radius:28px;padding:24px;width:min(740px,94vw);max-height:90vh;margin:auto;color:var(--ink)}dialog::backdrop{background:#1d2b3a73}dialog h2{font:800 24px var(--say)}
 #talk{display:grid;gap:14px;margin:14px 0}.turn{display:grid;gap:5px}.turn b{justify-self:end;color:var(--soft);font-size:14px}.turn b.주문,.turn b.확인필요{color:var(--rose)}
@@ -42,12 +48,13 @@ dialog{border:0;border-radius:28px;padding:24px;width:min(740px,94vw);max-height
 <div id="set">
 <form id="topic"><h2>오늘의 주제 올리기</h2><p class="note" id="live"></p>
  <label for="saved">올려 둔 주제 불러오기</label><select id="saved"></select>
- <div class="pair"><div><label for="tcls">반</label><input id="tcls" placeholder="예: 2-3, 2-4"></div><div><label for="tsub">교과</label><select id="tsub"></select></div></div>
- <p class="note">반을 비우면 모든 반에 올라갑니다.</p>
+ <div class="pair"><div><label for="tgrade">학년</label><select id="tgrade"><option value="">모든 반</option><option value="1">1학년</option><option value="2">2학년</option><option value="3">3학년</option></select></div><div><label for="tsub">교과</label><select id="tsub"></select></div></div>
+ <div id="tclsBox" hidden><b>반 (여러 개 고를 수 있어요)</b><div class="chips" id="tcls"></div></div>
  <label for="ttitle">주제</label><input id="ttitle" maxlength="80" required>
  <label for="tdesc">학생에게 보여 줄 상황</label><textarea id="tdesc" rows="4" maxlength="500" required></textarea>
  <label for="tcore">이 시간에 닿았으면 하는 생각 (학생에게 안 보임)</label><textarea id="tcore" rows="2" maxlength="400" placeholder="비워 두어도 됩니다"></textarea>
  <button class="main">학생 화면에 올리기</button><p class="error" id="tmsg" role="status"></p></form>
+<section id="prev"><h2>학생에게 이렇게 보여요</h2><div class="scr"><strong id="ptitle"></strong><p id="pdesc"></p></div><p class="say">주제를 읽고 떠오른 것부터 말해 줘. 무엇이 궁금해?</p><button type="button" id="tryit2">학생처럼 써 보기</button><p class="note" id="tryNote"></p></section>
 <form id="ai" autocomplete="off"><h2>AI 연결</h2><p id="aiNow" style="font-weight:700"></p>
  <label for="prov">회사</label><select id="prov"><option value="claude">Claude</option><option value="openai">OpenAI</option><option value="gemini">Gemini (선생님 시험용)</option></select><p class="note" id="gnote" hidden>선생님만 시험할 수 있고 학생은 들어올 수 없습니다. <a href="marubi.html" target="_blank">학생 화면</a>을 열어 <b>입장 코드 자리에 선생님 코드</b>를 넣으세요. 모델 이름을 비우면 알맞은 모델을 알아서 고릅니다. 무료 사용분은 구글이 제품 개선에 쓸 수 있으니 실제 학생 이야기는 적지 마세요.</p>
  <label for="key">API 키</label><input id="key" type="password" autocomplete="new-password" spellcheck="false">
@@ -114,7 +121,7 @@ function sure_(label,job){const b=el('button','plain erase',label);let on;b.oncl
   clearTimeout(on);on=0;b.disabled=true;b.textContent='지우는 중…';try{await job()}catch(x){b.textContent=plain(x);b.disabled=false}};return b}
 const plain=e=>String(e.message||e).replace(/^(Error|Exception):\s*/,'');
 let saved=[];
-async function info(){const r=await call('teacherInfo');saved=r.saved;live=r.live;
+async function info(){const r=await call('teacherInfo');saved=r.saved;live=r.live;$('tryit').disabled=$('tryit2').disabled=!live.length;$('tryNote').textContent=live.length?'새 탭에서 지금 올라가 있는 주제로 열립니다.':'주제를 먼저 올리면 누를 수 있어요.';
   $('aiNow').textContent=r.ai?({claude:'Claude',openai:'OpenAI',gemini:'Gemini 시험용'}[r.ai.provider])+' 연결됨 · 키 끝자리 '+r.ai.last4+(r.ai.model?' · '+r.ai.model:'')+(r.ai.provider==='gemini'?' · 학생은 들어올 수 없어요':''):'아직 연결하지 않았어요';
   $('delKey').hidden=!r.ai;if(r.ai){$('prov').value=r.ai.provider;$('gnote').hidden=r.ai.provider!=='gemini'}$('ccode').value=r.classCode;
   if(!$('tsub').length)r.subjects.forEach(s=>$('tsub').add(new Option(s,s)));
@@ -122,19 +129,24 @@ async function info(){const r=await call('teacherInfo');saved=r.saved;live=r.liv
   $('live').textContent=r.live.length?'지금 학생 화면: '+r.live.map(l=>l.cls+' '+l.title).join(' / '):'아직 올린 주제가 없어요.'}
 const form=(id,msg,job)=>$(id).onsubmit=async e=>{e.preventDefault();const b=$(id).querySelector('.main,button');b.disabled=true;$(msg).textContent='잠시만요…';
   try{$(msg).textContent=await job()}catch(x){$(msg).textContent=plain(x)}b.disabled=false};
-form('topic','tmsg',async()=>{const c=await call('publishTopic',{cls:$('tcls').value,subject:$('tsub').value,title:$('ttitle').value,desc:$('tdesc').value,core:$('tcore').value});await info();return c.join(', ')+'에 올렸어요. 학생 화면에는 30초 안에 나타납니다.'});
+for(let i=1;i<=15;i++){const l=el('label'),b=el('input');b.type='checkbox';b.value=i;b.setAttribute('aria-label',i+'반');l.append(b,el('span','',i));$('tcls').append(l)}
+$('tgrade').onchange=()=>{$('tclsBox').hidden=!$('tgrade').value};
+function picked(){const g=$('tgrade').value;if(!g)return '';const c=[...$('tcls').querySelectorAll('input:checked')].map(b=>g+'-'+b.value);if(!c.length)throw new Error('올릴 반을 하나 이상 골라 주세요.');return c.join(',')}
+const preview=()=>{$('ptitle').textContent=$('ttitle').value||'주제가 여기에 보여요';$('pdesc').textContent=$('tdesc').value||'상황이 여기에 보여요'};
+$('ttitle').oninput=$('tdesc').oninput=preview;preview();
+form('topic','tmsg',async()=>{const c=await call('publishTopic',{cls:picked(),subject:$('tsub').value,title:$('ttitle').value,desc:$('tdesc').value,core:$('tcore').value});await info();return c.join(', ')+'에 올렸어요. 이제 "학생처럼 써 보기"를 눌러 보세요.'});
 form('ai','amsg',async()=>{const key=$('key').value;$('key').value='';await call('saveKey',{provider:$('prov').value,key,model:$('model').value});await info();return '연결을 확인하고 저장했어요.'});
 form('cc','cmsg',async()=>{await call('saveClassCode',$('ccode').value);return '바꿨어요. 이미 들어온 학생도 새 코드로 다시 들어와야 해요.'});
-$('saved').onchange=()=>{const t=saved[$('saved').value]||{subject:$('tsub').value,title:'',desc:'',core:''};$('tsub').value=t.subject;$('ttitle').value=t.title;$('tdesc').value=t.desc;$('tcore').value=t.core};
+$('saved').onchange=()=>{const t=saved[$('saved').value]||{subject:$('tsub').value,title:'',desc:'',core:''};$('tsub').value=t.subject;$('ttitle').value=t.title;$('tdesc').value=t.desc;$('tcore').value=t.core;preview()};
 $('prov').onchange=()=>{$('gnote').hidden=$('prov').value!=='gemini'};
 // 선생님 코드를 주소에 남기지 않고 새 탭에 한 번만 건넨다
-let live=[];$('tryit').onclick=()=>{const c=(live.find(l=>/^\d-\d+$/.test(l.cls))||{cls:'2-3'}).cls;
+let live=[];$('tryit').onclick=$('tryit2').onclick=()=>{const c=(live.find(l=>/^\d-\d+$/.test(l.cls))||{cls:'2-3'}).cls;
   try{sessionStorage.setItem('marubi_try',JSON.stringify({code:$('code').value,cls:c}))}catch(e){}
   window.open('marubi.html','_blank');try{sessionStorage.removeItem('marubi_try')}catch(e){}};
 let sure;$('delKey').onclick=async()=>{if(!sure){sure=setTimeout(()=>{sure=0;$('delKey').textContent='연결 끊기'},4000);$('delKey').textContent='한 번 더 누르면 끊어요';return}
   clearTimeout(sure);sure=0;$('delKey').textContent='연결 끊기';try{await call('removeKey');await info();$('amsg').textContent='연결을 끊었어요.'}catch(x){$('amsg').textContent=plain(x)}};
 function view(v){document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));
-  $('filter').hidden=$('list').hidden=v!=='see';$('empty').style.display=v==='see'?'':'none';$('set').hidden=v==='see';$('topic').hidden=v!=='topic';$('ai').hidden=$('cc').hidden=v!=='ai'}
+  $('filter').hidden=$('list').hidden=v!=='see';$('empty').style.display=v==='see'?'':'none';$('set').hidden=v==='see';$('topic').hidden=$('prev').hidden=v!=='topic';$('ai').hidden=$('cc').hidden=v!=='ai'}
 $('tabs').onclick=e=>{if(e.target.dataset.v)view(e.target.dataset.v)};view('see');
 const again=()=>refresh().catch(e=>{$('time').textContent=plain(e)});
 // 선생님이 원할 때만 이 브라우저에 코드를 30일 동안 둔다
