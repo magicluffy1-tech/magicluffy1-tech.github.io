@@ -2346,6 +2346,7 @@
         const gone = a.filter((x) => !b.includes(x)), came = b.filter((x) => !a.includes(x));
         if (gone.length || came.length) out.push(k + ' 변경(' + (gone.join(', ') || '없음') + ' → ' + (came.join(', ') || '없음') + ')');
       });
+      if (/\|/.test(newT) && !/\|/.test(oldT)) out.push('세로선(|) 기호가 들어갔습니다');
       return out.length ? '지시하지 않은 ' + out.join(' · ') : '';
     }
     const SCHEMA = { type: 'object', properties: { items: { type: 'array', items: { type: 'object', properties: { i: { type: 'integer' }, text: { type: 'string' } }, required: ['i', 'text'] } } }, required: ['items'] };
@@ -2384,6 +2385,57 @@
         document.body.append(bg); ok.focus();
       });
     }
+
+    /* ---- “표로 만들어 줘”: 고른 문단들을 진짜 표(한글 저장 때도 표)로 바꾼다 ---- */
+    const TABLE_ASK = /표\s*(로|형태|만들|작성|정리)|표를\s*(만들|넣|추가)/;
+    const TSCHEMA = { type: 'object', properties: { header: { type: 'array', items: { type: 'string' } }, rows: { type: 'array', items: { type: 'array', items: { type: 'string' } } } }, required: ['header', 'rows'] };
+    function buildTable(header, rows) {
+      const tbl = document.createElement('table'); tbl.className = 't';
+      const cell = (tag, txt, left) => { const c = document.createElement(tag); if (left) c.className = 'left'; c.textContent = txt; return c; };
+      const tr0 = document.createElement('tr'); header.forEach((x) => tr0.append(cell('th', x, false))); tbl.append(tr0);
+      rows.forEach((r) => { const tr = document.createElement('tr'); r.forEach((x) => tr.append(cell('td', x, true))); tbl.append(tr); });
+      return tbl;
+    }
+    async function tableFlow(instruction, sc, payload) {
+      if (rwOn()) { stMsg('지난 문서 고쳐 쓰기 모드는 원본의 구성을 그대로 지키기 때문에 새 표를 만들 수 없습니다. 표가 필요하면 “양식 틀만 쓰기”나 기본 양식에서 시켜 주세요.', true); return; }
+      if (!sc.picked) { stMsg('표로 만들 문단을 먼저 드래그해서 골라 주세요. (예: “가. 일시”부터 “바. 제출 기한”까지)', true); return; }
+      const els = sc.list.map((u) => u.ref), par = els[0].parentElement;
+      if (els.some((e) => e.parentElement !== par) || els.some((e) => e.tagName === 'TD' || e.tagName === 'TH')) { stMsg('같은 본문 안에 이어진 문단들만 표로 바꿀 수 있습니다. 표나 회신서 안의 글은 고르지 마세요.', true); return; }
+      const prompt = '당신은 한국 중학교 가정통신문을 다듬는 도우미입니다.\n아래 문단들을 하나의 표로 정리하세요.\n\n[선생님의 지시]\n' + instruction + '\n\n[규칙]\n' +
+        '- 글의 내용(날짜, 시각, 금액, 장소, 이름)은 한 글자도 바꾸지 말고 그대로 옮기세요. 없는 내용을 지어내지 마세요.\n' +
+        '- 열은 2~4개로, 모든 행의 칸 수를 머리글과 같게 하세요. 항목 이름과 내용이 짝이면 머리글은 "구분", "내용"처럼 쓰세요.\n' +
+        '- "가. 나." 같은 번호는 표에 넣지 마세요. 마크다운과 세로선(|) 기호는 쓰지 마세요. 칸 안에서는 줄바꿈하지 마세요.\n\n' +
+        '[문단들]\n' + JSON.stringify(payload) + '\n\n반드시 JSON으로만 답하세요: {"header":["..",".."],"rows":[["..",".."]]}';
+      const out = await callAi(prompt, TSCHEMA);
+      const s = out.text.indexOf('{'), e = out.text.lastIndexOf('}');
+      let o; try { o = JSON.parse(out.text.slice(s, e + 1)); } catch (err) { throw new Error('AI 답변 형식이 올바르지 않습니다. 다시 시도해 주세요.'); }
+      const clean = (v) => String(v == null ? '' : v).replace(/\s+/g, ' ').replace(/\|/g, ' ').trim();
+      const header = (Array.isArray(o.header) ? o.header : []).map(clean), n = header.length;
+      const rows = (Array.isArray(o.rows) ? o.rows : []).map((r) => (Array.isArray(r) ? r : []).map(clean)).filter((r) => r.some(Boolean));
+      if (n < 2 || n > 4 || !rows.length || rows.some((r) => r.length !== n)) throw new Error('AI가 표 모양을 맞게 만들지 못했습니다. 다시 시도해 주세요.');
+      const before = payload.map((x) => x.text).join(' '), after = header.concat(...rows).join(' ');
+      const warn = protectIssue(before, after, instruction);
+      const preview = buildTable(header, rows);
+      stMsg('비교 창에서 확인해 주세요.');
+      const ok = await new Promise((resolve) => {
+        const bg = h('div', { class: 'modal-bg' }), close = (v) => { bg.remove(); resolve(v); };
+        const yes = h('button', { type: 'button', class: 'primary' }, '표로 바꾸기'), no = h('button', { type: 'button' }, '취소');
+        yes.addEventListener('click', () => close(true)); no.addEventListener('click', () => close(false));
+        bg.append(h('div', { class: 'modal aimod', role: 'dialog', 'aria-modal': 'true' }, h('h3', null, '표로 바꾼 모습 — ' + sc.list.length + '개 문단 → ' + rows.length + '행'),
+          h('div', { class: 'chg' }, h('div', { class: 'old' }, before)), preview,
+          warn ? h('div', { class: 'warn' }, '⚠ ' + warn + ' — 내용을 확인하세요.') : null, h('div', { class: 'btns' }, yes, no)));
+        bg.addEventListener('click', (ev) => { if (ev.target === bg) close(false); });
+        document.body.append(bg); yes.focus();
+      });
+      if (!ok) { stMsg('적용하지 않았습니다.'); return; }
+      const tbl = buildTable(header, rows);
+      par.insertBefore(tbl, els[0]);
+      const anchor = els[els.length - 1].nextSibling;
+      els.forEach((x) => x.remove());
+      undoStack.push([{ table: true, tbl: tbl, els: els, par: par, anchor: anchor }]); undoBtn.hidden = false; dirty = true;
+      stMsg('표로 바꿨습니다. 마음에 안 들면 [AI 수정 되돌리기]를 누르세요. 한글로 저장하면 표 그대로 저장됩니다.');
+      inst.value = ''; lastRange = null; updScope();
+    }
     async function runAi() {
       const instruction = inst.value.trim();
       if (!instruction) { stMsg('어떻게 고칠지 적어 주세요. 예) 더 공손하게', true); inst.focus(); return; }
@@ -2397,13 +2449,14 @@
       }
       go.disabled = true; go.textContent = '고치는 중…'; stMsg('AI가 ' + list.length + '개 문단을 보고 고치는 중입니다. 보통 10~30초 걸립니다.');
       try {
+        if (TABLE_ASK.test(instruction)) { await tableFlow(instruction, sc, payload); return; }
         const prompt = '당신은 한국 중학교 가정통신문을 고쳐 쓰는 도우미입니다.\n아래 JSON 배열은 문서의 문단들입니다. [{"i": 번호, "text": 글}]\n\n[선생님의 수정 지시]\n' + instruction + '\n\n[규칙]\n' +
           '- 지시에 필요한 문단만 고치고, 고치지 않을 문단은 결과에서 빼세요.\n' +
           '- 지시하지 않은 내용은 바꾸지 마세요. 특히 날짜, 요일, 시각, 금액, 전화번호, 학교명, 이름은 지시에 있을 때만 바꾸세요.\n' +
           '- [확인 필요] 표시가 있으면 그대로 두세요.\n' +
           '- 말투는 학교 공문의 정중한 문체(~합니다, ~바랍니다)를 지키고, 없는 사실을 지어내지 마세요.\n' +
           '- 번호(가. 나. 1) 등)와 "일시:" 같은 항목 이름이 있으면 그대로 유지하세요.\n' +
-          '- 표의 칸 이름이나 짧은 항목 이름은 지시가 없으면 그대로 두세요.\n- 각 문단은 원래 줄바꿈 형태를 유지하세요.\n\n' +
+          '- 글만 고칩니다. 표, 마크다운, 세로선(|) 같은 기호를 만들어 넣지 마세요.\n- 표의 칸 이름이나 짧은 항목 이름은 지시가 없으면 그대로 두세요.\n- 각 문단은 원래 줄바꿈 형태를 유지하세요.\n\n' +
           '[문단들]\n' + JSON.stringify(payload) + '\n\n' +
           '반드시 JSON으로만 답하세요: {"items":[{"i":번호,"text":"고친 글"}]}';
         const out = await callAi(prompt, SCHEMA);
@@ -2438,6 +2491,7 @@
     undoBtn.addEventListener('click', () => {
       const snap = undoStack.pop(); if (!snap) return;
       snap.forEach((x) => {
+        if (x.table) { x.els.forEach((e2) => x.par.insertBefore(e2, x.tbl)); x.tbl.remove(); return; }
         if (x.rw) { if (x.had) RW.edits.set(x.id, x.val); else RW.edits.delete(x.id); }
         else if (x.el.isConnected) x.el.innerHTML = x.html;
       });
