@@ -3204,9 +3204,12 @@
   /* 선택한 모델부터 시도하고, 모델이 없거나(404) 한도(429)·서버 오류면 다음 모델로 넘어간다 */
   async function callAi(prompt, schema, images) {
     if (schema === undefined) schema = AI_SCHEMA;
-    if (AIEngine.isCli()) {            // 구독 모델: 이 PC의 연결 도우미 경유(이미지·PDF 첨부는 불가)
-      if (images && images.length) throw new Error(AIEngine.IMG_MSG);
-      return { text: await AIEngine.call({ prompt: prompt, schema: schema, json: true }), model: AIEngine.name() };
+    if (AIEngine.isCli()) {            // 구독 모델: 이 PC의 연결 도우미 경유(사진은 도우미가 임시 파일로 CLI에 넘김)
+      const files = (images || []).map((im) => ({ mime: im.mime, data: im.b64 }));
+      if (files.length && !(AIEngine.ready() && files.every((f) => AIEngine.canSee(f.mime)))) {
+        throw new Error('이 구독 모델·연결 도우미로는 사진을 읽을 수 없습니다. 연결 도우미를 최신 버전으로 바꾸거나(Claude·GPT/Codex·Gemini 구독 모두 사진 가능), AI 엔진을 Gemini API로 바꾸거나 사진을 빼 주세요.');
+      }
+      return { text: await AIEngine.call({ prompt: prompt, schema: schema, json: true, files: files }), model: AIEngine.name() };
     }
     const prov = $('aiProvider').value;
     const key = $('aiKey').value.trim();
