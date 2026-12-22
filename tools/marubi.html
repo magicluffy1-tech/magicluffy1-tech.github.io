@@ -53,6 +53,8 @@ label,legend{font-weight:700}.soft{color:var(--soft);font-size:15px}.bad{color:v
 .kind{align-self:flex-end;font-size:14px;color:var(--soft);margin-top:-7px;padding:0 4px}.k주문{color:#8a4b00;font-weight:700;background:#ffedcc;border-radius:999px;padding:2px 11px}
 #foot{background:#fff;padding:10px 16px 14px;display:grid;gap:8px;border-top:1px solid var(--line)}
 #first{display:grid;gap:7px}#first b{font:800 19px/1.3 var(--say)}#first label{font-size:16px}#first textarea{font-size:17px}#app.start #quest,#app.start #path,#app.start #chat,#app.start .under{display:none}#app.start #foot{flex:1;min-height:0;overflow-y:auto;align-content:start;padding:18px 18px 22px}#first p{font-size:15px}#app:not(.start) #pic img{max-height:19vh}#foot{max-height:100%}#first[hidden],.write[hidden]{display:none}
+#lived,#plainFirst{display:grid;gap:9px}#lived[hidden],#plainFirst[hidden]{display:none}#first fieldset{border:0;padding:0;display:grid;gap:7px}#first legend{font-weight:700;font-size:16px;padding:0;margin-bottom:3px}#exps{display:grid;gap:7px}#exps input{font-size:17px}#first .start{justify-content:flex-start}@media(max-width:560px){#who{font-size:13px;text-align:right;min-width:0}}.start button{min-height:44px;font-size:15px;padding:6px 14px}#expHint{padding:10px 14px 10px 32px;background:#e6f5fc;border-radius:14px;font-size:16px}#expHint[hidden]{display:none}
+.chips2{display:flex;flex-wrap:wrap;gap:8px}.chips2 label,#checks label{position:relative;cursor:pointer}.chips2 input{position:absolute;opacity:0;width:100%;height:100%;min-height:0;margin:0}.chips2 span{display:block;border:1.5px solid var(--line);border-radius:999px;padding:8px 16px;font-size:16px;font-weight:600}.chips2 input:checked+span{background:linear-gradient(120deg,#ffd77a,#ffbf47);border-color:#f5ae2e}.chips2 input:focus-visible+span{outline:3px solid #0f6f86;outline-offset:2px}
 #checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}#checks label{position:relative;cursor:pointer}#checks input{position:absolute;opacity:0;width:100%;height:100%;min-height:0;margin:0}#checks span{display:block;text-align:center;border:1.5px solid var(--line);border-radius:14px;padding:10px 6px;font-size:16px;font-weight:600}#checks input:checked+span{background:linear-gradient(120deg,#ffd77a,#ffbf47);border-color:#f5ae2e}#checks input:focus-visible+span{outline:3px solid #0f6f86;outline-offset:2px}
 #noteFirst{white-space:pre-wrap;background:#e6f5fc;border-radius:14px;padding:10px 14px}
 #frames{display:flex;flex-wrap:wrap;gap:8px}#frames button{background:var(--sunny);color:var(--ink);font-size:16px}
@@ -100,9 +102,17 @@ dialog{border:0;padding:0;border-radius:24px;width:min(600px,94vw);max-height:94
   <main id="chat" aria-live="polite"></main>
   <footer id="foot">
    <div id="frames" hidden><button>왜 ~일까?</button><button>만약 ~라면?</button><button>~와 ~는 무엇이 다를까?</button></div>
-   <form id="first"><b>먼저 우리끼리 이야기해요</b><p class="soft">두 칸을 적으면 마루비가 단서를 건네요. 결론은 여러분이 내립니다.</p>
+   <form id="first"><b>먼저 우리끼리 이야기해요</b>
+    <div id="lived" hidden>
+     <fieldset><legend>1. 오늘 주제를 보고 떠오른 경험</legend><p class="soft">한 사람씩 돌아가며 이야기하고, 짧게 적어요. 이름은 쓰지 않아요.</p><div id="exps"></div>
+      <div class="two2 start"><button type="button" class="plain" id="moreExp">친구 경험 더하기</button><button type="button" class="plain" id="noExp">경험이 안 떠올라요</button></div>
+      <ul id="expHint" hidden><li>직접 가 보거나 만져 본 것이 있나요?</li><li>영상이나 책에서 본 것도 괜찮아요.</li><li>똑같지 않아도, 비슷한 느낌이 들었던 때를 떠올려 봐요.</li><li>지금 이 교실에서 보이고 느껴지는 것부터 시작해도 돼요.</li></ul></fieldset>
+     <fieldset><legend>2. 그때 마음이 어땠나요?</legend><div id="feels" class="chips2"></div></fieldset>
+     <label for="quest1">3. 그래서 생긴 질문</label><textarea id="quest1" rows="2" maxlength="120" placeholder="왜 ~일까? / 만약 ~라면?"></textarea>
+    </div>
+    <div id="plainFirst"><p class="soft">두 칸을 적으면 마루비가 단서를 건네요. 결론은 여러분이 내립니다.</p>
     <label for="think">우리 모둠의 처음 생각이나 궁금한 것</label><textarea id="think" rows="2" maxlength="180" placeholder="예: ~하면 ~할 것 같다 / 왜 ~일까?"></textarea>
-    <label for="why">왜 그렇게 생각했나요?</label><textarea id="why" rows="2" maxlength="180" placeholder="본 것, 겪은 것, 이미 알고 있는 것을 적어요"></textarea>
+    <label for="why">왜 그렇게 생각했나요?</label><textarea id="why" rows="2" maxlength="180" placeholder="본 것, 겪은 것, 이미 알고 있는 것을 적어요"></textarea></div>
     <button id="firstBtn">마루비와 이야기 시작</button><p class="bad" id="firstMsg" role="alert"></p></form>
    <div class="write"><textarea id="text" rows="2" maxlength="400" aria-label="내 말"></textarea><button id="send">보내기</button></div>
    <div class="under"><span class="soft" id="status"></span><span class="two2"><button class="plain" id="newBtn" hidden>새 대화</button><button class="plain" id="noteBtn" disabled>질문 노트</button></span></div>
@@ -183,7 +193,7 @@ function showGoal(r) {
   $('swap').hidden = !r.canSwap;
 }
 function showPath() {
-  const q = said.filter(s => s.kind === '질문').map(s => ({ text: s.text.split('\n까닭: ')[0] }));
+  const q = said.filter(s => s.kind === '질문').map(s => ({ text: s.text.split(FIRST)[0] }));
   $('path').replaceChildren(...(q.length > 1 ? q.slice(-4).map(s => el('li', '', s.text)) : []));
 }
 function bubble(text, kind) {
@@ -197,13 +207,29 @@ function bubble(text, kind) {
   return b;
 }
 const filled = id => ($(id).value.match(/[가-힣a-zA-Z0-9]/g) || []).length >= 4;
+const FIRST = /\n(?:까닭|경험): /;
+const lived = () => topic && topic.start === '경험';
+const exps = () => [...document.querySelectorAll('#exps input')].map(x => x.value.trim()).filter(Boolean);
+const feel = () => (document.querySelector('[name=feel]:checked') || {}).value || '';
+function addExp() {
+  const n = $('exps').children.length + 1, x = el('input');
+  x.maxLength = 80; x.setAttribute('aria-label', '경험 ' + n); x.oninput = refresh;
+  x.placeholder = n === 1 ? '언제 어디서 무엇을 보거나 느꼈나요?' : '다른 친구의 경험';
+  $('exps').append(x); $('moreExp').hidden = n >= 4;
+  return x;
+}
+['이상했다', '놀랐다', '신기했다', '불편했다', '더 알고 싶었다'].forEach(t => {
+  const l = el('label'), r = el('input');
+  r.type = 'radio'; r.name = 'feel'; r.value = t; r.onchange = () => refresh();
+  l.append(r, el('span', '', t)); $('feels').append(l);
+});
 const write = document.querySelector('.write');
 function refresh() {
   const t = $('text').value.trim(), first = !said.length;
   $('send').disabled = busy || ended || !t;
   $('app').classList.toggle('start', first && !busy && !cared);
   $('first').hidden = !first || busy || cared; write.hidden = first;
-  $('firstBtn').disabled = busy || !filled('think') || !filled('why');
+  $('firstBtn').disabled = busy || (lived() ? exps().join('').length < 4 || !feel() || !filled('quest1') : !filled('think') || !filled('why'));
   $('swap').disabled = busy;
   $('text').disabled = ended;
   $('noteBtn').disabled = first; $('newBtn').hidden = first && !cared; $('newBtn').disabled = busy;
@@ -262,17 +288,20 @@ function openTopic(t) {
   showGoal({}); showPath(); mood(''); $('frames').hidden = true;
   $('caseTitle').textContent = t.title; $('caseDesc').textContent = t.desc; $('case').open = true; showPhoto(t);
   $('chat').textContent = '';
-  for (const id of ['text', 'learned', 'next', 'where', 'think', 'why']) $(id).value = '';
+  for (const id of ['text', 'learned', 'next', 'where', 'think', 'why', 'quest1']) $(id).value = '';
+  $('exps').textContent = ''; addExp(); $('expHint').hidden = true; document.querySelectorAll('[name=feel]').forEach(c => c.checked = false);
+  $('lived').hidden = !lived(); $('plainFirst').hidden = lived();
+  document.querySelector('label[for=learned]').textContent = lived() ? '우리 경험을 이제 다시 설명한다면' : '스스로 알아낸 것';
   document.querySelectorAll('[name=check]').forEach(c => c.checked = false); $('whereBox').hidden = true;
   $('text').placeholder = '모둠에서 먼저 이야기하고 적어 보세요';
   bubble('안녕, 나는 마루비야. 네가 답을 찾아갈 수 있게 단서를 하나씩 건넬게. 모르는 사실은 물어봐도 돼. 결론은 네가 내리는 거야.', 'bot');
-  bubble('먼저 모둠 친구들과 이야기해 봐. 너희 생각이 정리되면 나에게 보여 줘.', 'bot');
+  bubble(lived() ? '너희가 겪은 일에서 시작하자. 떠오른 경험과 거기서 생긴 질문을 들려줘.' : '먼저 모둠 친구들과 이야기해 봐. 너희 생각이 정리되면 나에게 보여 줘.', 'bot');
   refresh();
   comeBack();
 }
 async function send(card) {
   if (!card && $('send').disabled) return;
-  const text = card ? card.think + '\n까닭: ' + card.why : $('text').value.trim();
+  const text = card ? card.think + (card.lived ? '\n경험: ' : '\n까닭: ') + card.why : $('text').value.trim();
   busy = true; mood('think'); $('firstMsg').textContent = '';
   const mine = bubble(text, 'me'), wait = bubble('어떤 단서를 건넬까…', 'bot wait');
   $('text').value = '';
@@ -346,10 +375,12 @@ $('text').onkeydown = e => {
   if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); send(); }
 };
 $('send').onclick = () => send();
-$('think').oninput = $('why').oninput = refresh;
+$('think').oninput = $('why').oninput = $('quest1').oninput = refresh;
+$('moreExp').onclick = () => addExp().focus();
+$('noExp').onclick = () => { $('expHint').hidden = !$('expHint').hidden; };
 $('first').onsubmit = e => {
   e.preventDefault();
-  if (!$('firstBtn').disabled) send({ think: $('think').value.trim(), why: $('why').value.trim() });
+  if (!$('firstBtn').disabled) send(lived() ? { think: $('quest1').value.trim(), why: '(' + feel() + ') ' + exps().join(' / '), lived: true } : { think: $('think').value.trim(), why: $('why').value.trim() });
 };
 ['생각과 같았다', '생각과 달랐다', '아직 확인 못 했다'].forEach((t, i) => {
   const l = el('label'), r = el('input');
@@ -357,7 +388,7 @@ $('first').onsubmit = e => {
   l.append(r, el('span', '', t)); $('checks').append(l);
 });
 const check = () => (document.querySelector('[name=check]:checked') || {}).value || '';
-const firstNote = () => said[0] && said[0].text.includes('\n까닭: ') ? said[0].text : '';
+const firstNote = () => said[0] && FIRST.test(said[0].text) ? said[0].text : '';
 $('newBtn').onclick = newTalk;
 $('pic').onclick = () => $('big').showModal();
 $('bigClose').onclick = () => $('big').close();
@@ -367,20 +398,20 @@ $('frames').onclick = e => {
   const at = $('text').value.indexOf('~'); $('text').setSelectionRange(at, at + 1);
 };
 
-const pick = k => said.filter(s => s.kind === k).map(s => s.text.split('\n까닭: ')[0]);
+const pick = k => said.filter(s => s.kind === k).map(s => s.text.split(FIRST)[0]);
 $('noteBtn').onclick = () => {
   for (const [id, k] of [['noteQ', '질문'], ['noteT', '생각']]) {
     const list = pick(k);
     $(id).replaceChildren(...(list.length ? list : ['아직 없어요']).map(t => el('li', '', t)));
   }
-  $('noteFirst').textContent = firstNote(); $('noteFirstBox').hidden = !firstNote();
+  $('noteFirst').textContent = firstNote(); $('noteFirstBox').querySelector('h3').textContent = lived() ? '우리의 경험에서 나온 질문' : '처음 생각'; $('noteFirstBox').hidden = !firstNote();
   $('noteMsg').textContent = ''; $('copy').textContent = '복사';
   $('noteBox').showModal();
 };
 $('copy').onclick = () => {
   const t = el('textarea');
-  t.value = topic.title + (firstNote() ? '\n\n처음 생각\n' + firstNote() : '') + '\n\n우리가 던진 질문\n' + pick('질문').join('\n') + '\n\n우리가 떠올린 생각\n' + pick('생각').join('\n') +
-    '\n\n스스로 알아낸 것\n' + $('learned').value + '\n\n확인하기\n' + check() + (check() && $('where').value && !$('whereBox').hidden ? ' - ' + $('where').value : '') + '\n\n더 파고들 질문\n' + $('next').value;
+  t.value = topic.title + (firstNote() ? (lived() ? '\n\n우리의 경험에서 나온 질문\n' : '\n\n처음 생각\n') + firstNote() : '') + '\n\n우리가 던진 질문\n' + pick('질문').join('\n') + '\n\n우리가 떠올린 생각\n' + pick('생각').join('\n') +
+    '\n\n' + document.querySelector('label[for=learned]').textContent + '\n' + $('learned').value + '\n\n확인하기\n' + check() + (check() && $('where').value && !$('whereBox').hidden ? ' - ' + $('where').value : '') + '\n\n더 파고들 질문\n' + $('next').value;
   $('noteBox').append(t); t.select();
   $('copy').textContent = document.execCommand('copy') ? '복사했어요' : '복사 안 됨';
   t.remove();
@@ -388,7 +419,7 @@ $('copy').onclick = () => {
 $('submitNote').onclick = async () => {
   const learned = $('learned').value.trim(), nextQ = $('next').value.trim();
   const where = $('whereBox').hidden ? '' : $('where').value.trim();
-  const lack = !learned ? '스스로 알아낸 것을 적어 주세요.' : !check() ? '확인하기에서 하나를 골라 주세요.' : !$('whereBox').hidden && !where ? '무엇을 어디서 확인했는지 적어 주세요.' : !nextQ ? '더 파고들 질문을 적어 주세요.' : '';
+  const lack = !learned ? (lived() ? '우리 경험을 다시 설명해 주세요.' : '스스로 알아낸 것을 적어 주세요.') : !check() ? '확인하기에서 하나를 골라 주세요.' : !$('whereBox').hidden && !where ? '무엇을 어디서 확인했는지 적어 주세요.' : !nextQ ? '더 파고들 질문을 적어 주세요.' : '';
   if (lack) { $('noteMsg').textContent = lack; return; }
   $('submitNote').disabled = true; $('noteMsg').textContent = '보내는 중…';
   try {

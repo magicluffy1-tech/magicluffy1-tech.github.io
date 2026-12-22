@@ -30,6 +30,8 @@ body{font-size:16px}textarea{resize:vertical}.note{color:var(--soft);font-size:1
 #made{display:grid;gap:8px}#codes{display:grid;gap:8px}.code{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:10px 16px}.code b{font-size:26px;letter-spacing:.06em;color:var(--blue);margin-left:auto}
 #stdList,#stdPicked{display:grid;gap:7px}#stdBox{display:grid;gap:8px}#stdList{max-height:300px;overflow:auto;border:1.5px solid var(--line);border-radius:14px;padding:8px}#stdList label{display:grid;grid-template-columns:24px 1fr;gap:8px;font-weight:400;font-size:15px;line-height:1.5;cursor:pointer;padding:5px;border-radius:10px;margin:0}#stdList label:hover{background:#e6f5fc}#stdList input{width:20px;height:20px;min-height:0;margin:2px 0 0;accent-color:#0f6f86}#stdList b,#stdPicked b{color:var(--blue)}
 #stdPicked div{display:flex;gap:8px;align-items:flex-start;background:#e6f5fc;border-radius:14px;padding:9px 12px;font-size:15px}#stdPicked p{flex:1;margin:0}#stdPicked button{min-height:32px;padding:2px 10px;font-size:14px}
+#startBox{border:0;padding:0;display:grid;gap:2px}#startBox legend{font-weight:700;padding:0}#startBox .keep{font-weight:400}
+#wall{width:min(1100px,96vw)}#wallList{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));margin:14px 0}#wallList div{background:#eef9fb;border-radius:20px;padding:16px 18px}#wallList button{min-height:36px;padding:3px 12px;font-size:14px;margin-top:8px}#wallList b{color:var(--soft);font-size:16px}#wallList .wq{font-size:24px;font-weight:800;line-height:1.35;color:var(--blue);margin:4px 0 8px}#wallList .we{font-size:18px;margin:3px 0}
 #tune{border:1.5px solid var(--line);border-radius:16px;padding:4px 14px}#tune summary{cursor:pointer;font-weight:700;padding:9px 0;color:var(--blue)}#tune>div{display:grid;gap:8px;padding-bottom:12px}
 #test{padding:20px 22px 40px;display:grid;gap:12px}#test[hidden]{display:none}#test h2{font-size:24px}#testBar{display:flex;flex-wrap:wrap;gap:9px}#testBar select{flex:1 1 260px;max-width:560px}#testMsg{font-weight:700;color:var(--blue)}
 #testList{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr))}.case{background:#fff;border-radius:20px;padding:16px 18px;display:grid;gap:8px;align-content:start;box-shadow:0 8px 22px #0284c714}.case h3{font-size:18px;color:var(--ink)}.case .you{justify-self:end;background:#c8f1ea;border-radius:16px 16px 4px 16px;padding:8px 13px;white-space:pre-wrap}.case .bot{background:#f0f7fb;border-radius:16px 16px 16px 4px;padding:9px 13px;white-space:pre-wrap}.case .mark{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.case .mark button{min-height:42px;min-width:52px;padding:4px 14px;background:#fff;color:var(--ink);border:1.5px solid var(--line)}.case .mark button[aria-pressed=true]{background:#0f6f86;color:#fff;border-color:#0f6f86}
@@ -59,7 +61,7 @@ dialog{border:0;border-radius:28px;padding:24px;width:min(740px,94vw);max-height
 <form id="gate"><h1>선생님 화면</h1><label for="code">선생님 코드</label><input id="code" type="password" required autocomplete="off"><label class="keep"><input id="keep" type="checkbox"> 이 컴퓨터에서 30일 동안 기억하기</label><p class="note">교실 컴퓨터처럼 함께 쓰는 곳에서는 체크하지 마세요.</p><p class="error" id="err" role="alert"></p><button class="main">열기</button></form>
 <div id="app" hidden>
 <div id="top"><h1><span class="maru" aria-hidden="true"></span>마루비 질문 톡</h1><span class="note" id="time"></span><button id="out" class="plain">나가기</button><div id="tabs" role="tablist"><button role="tab" data-v="see">모둠 보기</button><button role="tab" data-v="topic">수업 열기</button><button role="tab" data-v="test">마루비 시험</button><button role="tab" data-v="ai">AI 연결</button></div></div>
-<div id="filter"><input id="date" type="date" aria-label="날짜"><select id="cls" aria-label="반"></select><select id="unit" aria-label="주제"></select><button class="plain" id="reload">새로고침</button></div>
+<div id="filter"><input id="date" type="date" aria-label="날짜"><select id="cls" aria-label="반"></select><select id="unit" aria-label="주제"></select><button class="plain" id="reload">새로고침</button><button id="wallBtn">경험과 질문 모아 보기</button></div>
 <p id="oldServer" hidden><b>서버를 새 버전으로 바꿔야 해요.</b> Apps Script의 Code.gs를 받은 새 파일로 바꾸고, setup을 실행한 뒤, 배포 관리에서 새 버전으로 배포해 주세요. <span id="oldWhat"></span></p>
 <div id="set">
 <form id="topic"><div class="card"><h2>어느 수업</h2>
@@ -78,7 +80,8 @@ dialog{border:0;border-radius:28px;padding:24px;width:min(740px,94vw);max-height
  <div id="photoBox"><input type="file" id="file" accept="image/*" hidden><button type="button" class="plain" id="pickPhoto">사진 고르기</button><p class="note" id="phNote">파일을 고르거나, 여기로 끌어 놓거나, 캡처한 그림을 Ctrl+V로 붙여 넣으세요. 학생 얼굴이나 이름이 보이는 사진은 쓰지 마세요.</p>
  <div id="phMore" hidden><label for="tnote">사진 설명 (마루비만 봅니다)</label><textarea id="tnote" rows="3" maxlength="400" placeholder="마루비는 이 설명으로 사진을 이해합니다"></textarea><div class="pair"><button type="button" class="plain" id="askPhoto">AI로 설명 쓰기</button><button type="button" class="plain" id="dropPhoto">사진 빼기</button></div></div></div>
  <label for="tcore">이 시간에 닿았으면 하는 생각 (학생에게 안 보임)</label><textarea id="tcore" rows="2" maxlength="400" placeholder="예: 열은 전도, 대류, 복사로 이동한다"></textarea><p class="note">적어 두면 학생들이 스스로 어디까지 닿았는지 모둠 카드에 ○ △ ×로 보여 줍니다.</p>
-  <details id="tune"><summary>마루비 조절</summary><div>
+  <fieldset id="startBox"><legend>수업의 시작</legend><label class="keep"><input type="radio" name="start" value="경험" checked> 경험에서 시작 (떠오른 경험 → 느낌 → 질문)</label><label class="keep"><input type="radio" name="start" value="생각"> 생각에서 시작 (처음 생각 → 까닭)</label></fieldset>
+ <details id="tune"><summary>마루비 조절</summary><div>
  <div class="pair"><div><label for="role">역할</label><select id="role"><option>질문 키우기</option><option>반대편에서 따지기</option><option>근거 찾기</option></select></div><div><label for="help">도움 정도</label><select id="help"><option>적게</option><option selected>보통</option><option>많이</option></select></div></div>
  <p class="note" id="roleNote"></p>
  <label for="subs">작은 질문 (한 줄에 하나, 세 개까지)</label><textarea id="subs" rows="3" maxlength="300" placeholder="예: 여름에 뜨거워지는 곳은 어디일까?&#10;지붕이 있으면 그 열은 어디로 갈까?"></textarea>
@@ -88,7 +91,7 @@ dialog{border:0;border-radius:28px;padding:24px;width:min(740px,94vw);max-height
  <label for="facts">수업 내용 (선택)</label><textarea id="facts" rows="4" maxlength="1500" placeholder="교과서 핵심 내용을 직접 정리해 적으면, 마루비가 사실을 여기에서 먼저 고릅니다"></textarea>
  </div></details>
  <button class="main">수업 열고 입장 코드 받기</button><p class="error" id="tmsg" role="status"></p></div></form>
-<section id="prev"><h2>학생에게 이렇게 보여요</h2><div class="scr"><strong id="ptitle"></strong><img id="pimg" alt="올릴 사진" hidden><p id="pdesc"></p></div><p class="say">먼저 모둠의 처음 생각과 까닭을 적어야 대화가 열립니다.</p><div id="made" hidden><h2>입장 코드</h2><div id="codes"></div></div></section>
+<section id="prev"><h2>학생에게 이렇게 보여요</h2><div class="scr"><strong id="ptitle"></strong><img id="pimg" alt="올릴 사진" hidden><p id="pdesc"></p></div><p class="say">모둠이 경험(또는 처음 생각)을 먼저 적어야 대화가 열립니다.</p><div id="made" hidden><h2>입장 코드</h2><div id="codes"></div></div></section>
 <form id="ai" autocomplete="off"><h2>AI 연결</h2><p id="aiNow" style="font-weight:700"></p>
  <label for="prov">회사</label><select id="prov"><option value="claude">Claude</option><option value="openai">OpenAI</option><option value="gemini">Gemini (선생님 시험용)</option></select><p class="note" id="gnote" hidden>선생님만 쓸 수 있고 학생은 들어올 수 없습니다. 다른 선생님과는 <b>수업 열기 → 다른 선생님들과 시연하기</b>로 함께 써 보세요. <b>수업 열기</b>에서 수업 카드의 <b>학생처럼 써 보기</b>를 누르세요. 모델 이름을 비우면 알맞은 모델을 알아서 고릅니다. 무료 사용분은 구글이 제품 개선에 쓸 수 있으니 실제 학생 이야기는 적지 마세요.</p>
  <label for="key">API 키</label><input id="key" type="password" autocomplete="new-password" spellcheck="false">
@@ -100,6 +103,7 @@ dialog{border:0;border-radius:28px;padding:24px;width:min(740px,94vw);max-height
  <div id="testBar"><select id="testLesson" aria-label="시험할 수업"></select><button id="testGo">시험 시작</button><button class="plain" id="testCopy" hidden>결과 복사</button><button class="plain" id="testSave" hidden>시트에 저장</button></div>
  <p id="testMsg" role="status"></p><div id="testList"></div></section><section id="lessons"><h2>열어 둔 수업</h2><div id="lessonList"></div></section><div id="list"></div><p id="empty" hidden>아직 들어온 질문이 없어요.<br>수업을 열고 학생들에게 입장 코드를 알려 주세요.</p></div>
 <dialog id="show"><p id="showWhat"></p><p id="showCode"></p><p>hanultari.kr 에서 <b>마루비 질문 톡</b>을 열고 이 숫자를 넣으세요</p><button class="plain" id="showClose">닫기</button></dialog>
+<dialog id="wall"><h2>우리의 경험에서 나온 질문</h2><p class="note" id="wallNote"></p><div id="wallList"></div><button class="plain" id="wallClose">닫기</button></dialog>
 <dialog id="box"><h2 id="boxTitle"></h2><div id="talk"></div><button class="plain" id="close">닫기</button></dialog>
 <script src="marubi-config.js"></script>
 <script>
@@ -132,9 +136,10 @@ async function refresh(){
     options('cls',data.map(g=>g.cls),'모든 반');options('unit',data.map(g=>g.unit),'모든 주제');draw()}
   finally{loading=false}}
 function options(id,v,all){const now=$(id).value;$(id).textContent='';$(id).add(new Option(all,''));[...new Set(v)].sort().forEach(x=>$(id).add(new Option(x,x)));if([...$(id).options].some(o=>o.value===now))$(id).value=now}
+const shown=()=>data.filter(g=>(!$('cls').value||g.cls===$('cls').value)&&(!$('unit').value||g.unit===$('unit').value));
 function draw(){
   $('list').textContent='';
-  const show=data.filter(g=>(!$('cls').value||g.cls===$('cls').value)&&(!$('unit').value||g.unit===$('unit').value));
+  const show=shown();
   $('empty').hidden=show.length>0;
   show.forEach(g=>{
     const c=el('section','group'+(g.alert?' alert':''));c.append(el('h2','',g.group));
@@ -143,14 +148,21 @@ function draw(){
     if(g.tired)c.append(el('p','error','지쳐 보여요. 한번 들러 주세요'));
     if(g.alert)c.append(el('p','error','선생님 확인이 필요한 말이 있어요'));
     const n=el('p','nums');['질문','생각','막힘','주문'].forEach(k=>n.append(el('span','k'+k,k+' '+g.count[k])));c.append(n);
-    const f=(g.turns[0]||{}).text||'';if(f.includes('\n까닭: ')){const p=el('p','',f);p.style.whiteSpace='pre-wrap';c.append(el('h3','','처음 생각'),p)}
-    const q=g.turns.filter(t=>t.kind==='질문').map(t=>t.text.split('\n까닭: ')[0]);
+    const f=(opening(g)||{}).text||'';if(FIRST.test(f)){const p=el('p','',f);p.style.whiteSpace='pre-wrap';c.append(el('h3','',f.includes('\n경험: ')?'경험에서 나온 질문':'처음 생각'),p)}
+    const q=g.turns.filter(t=>t.kind==='질문').map(t=>t.text.split(FIRST)[0]);
     if(!q.length)c.append(el('p','note','아직 질문이 없어요.'));
     else{c.append(el('h3','',q.length>1?'지금 질문':'첫 질문'),el('p','q',q[q.length-1]));if(q.length>1)c.append(el('h3','','첫 질문'),el('p','',q[0]))}
     if(g.touched){const d=el('div');d.append(el('h3','','닿은 생각 (AI가 본 참고)'),el('p','',g.touched));c.append(d)}
     if(g.learned){const d=el('div','got');d.append(el('h3','','얻어간 것'),el('p','',g.learned));if(g.check)d.append(el('h3','','확인하기'),el('p','',g.check+(g.where?' · '+g.where:'')));d.append(el('h3','','더 파고들 질문'),el('p','',g.next));c.append(d)}
     else c.append(el('p','note','질문 노트를 아직 보내지 않았어요.'));
     const b=el('button','plain','대화 전체 보기');b.onclick=()=>open_(g);c.append(b);$('list').append(c)})}
+const FIRST=/\n(?:까닭|경험): /;
+// 위험 신호로 표시된 말과 지운 말은 모아 보기와 카드에 절대 쓰지 않는다
+const SAFE=['질문','생각','막힘','주문'],opening=g=>g.turns.filter(t=>!t.erased&&SAFE.includes(t.kind)&&FIRST.test(t.text)).pop();
+// 수업을 여는 화면: 모둠들의 경험과 질문을 TV에 띄운다. 모둠 이름만 보이고 대화 내용은 보이지 않는다
+$('wallBtn').onclick=()=>{const list=shown().map(g=>({g,t:opening(g)})).filter(x=>x.t);$('wallNote').textContent=list.length?'무엇이 닮았고, 무엇이 다른가요? 함께 풀어 볼 질문을 골라 봅시다.':'아직 들어온 경험이 없어요.';
+  $('wallList').replaceChildren(...list.map(({g,t})=>{const [q,e]=t.text.split(FIRST),d=el('div'),x=el('button','plain','이 카드 빼기');x.onclick=()=>d.remove();d.append(el('b','',g.group.replace('교사시연','교사 시연')),el('p','wq',q),...e.split(' / ').map(x=>el('p','we',x)),x);return d}));$('wall').showModal()};
+$('wallClose').onclick=()=>$('wall').close();
 function open_(g){$('boxTitle').textContent=g.group+' · '+g.unit;$('talk').textContent='';
   g.turns.forEach(t=>{const d=el('div','turn');d.append(el('b',t.kind,t.time+' '+t.kind));d.append(el('p','',t.text));d.append(el('p','bot',t.reply));
     if(!t.erased)d.append(sure_('이 내용 지우기',async()=>{await call('eraseTurn',t.id);await refresh();const n=data.find(x=>x.group===g.group&&x.topicId===g.topicId);n?open_(n):$('box').close()}));$('talk').append(d)});$('talk').append(sure_('이 모둠 기록 모두 지우기',async()=>{await call('eraseGroup',$('date').value,g.group,g.topicId);$('box').close();await refresh()}));
@@ -164,7 +176,7 @@ let saved=[];
 let lessons=[];
 async function info(){const r=await call('teacherInfo'),now=r.version>=4;lessons=r.lessons||[];saved=[];const seen={};
   lessons.forEach(l=>{const k=l.subject+l.title+l.period;if(!seen[k]){seen[k]=1;saved.push(l)}});
-  $('oldServer').hidden=r.version>=9;$('oldWhat').textContent=now?'지금은 성취기준과 마루비 조절이 대화에 반영되지 않고, 마루비 시험도 쓸 수 없어요.':'그전에는 수업 열기와 사진 올리기를 쓸 수 없어요.';$('topic').querySelector('.main').disabled=!now;
+  $('oldServer').hidden=r.version>=10;$('oldWhat').textContent=now?'지금은 경험에서 시작하기와 새 기능 일부를 쓸 수 없어요.':'그전에는 수업 열기와 사진 올리기를 쓸 수 없어요.';$('topic').querySelector('.main').disabled=!now;
   $('aiNow').textContent=r.ai?({claude:'Claude',openai:'OpenAI',gemini:'Gemini 시험용'}[r.ai.provider])+' 연결됨 · 키 끝자리 '+r.ai.last4+(r.ai.model?' · '+r.ai.model:'')+(r.ai.provider==='gemini'?' · 학생은 들어올 수 없어요':''):'아직 연결하지 않았어요';
   $('delKey').hidden=!r.ai;if(r.ai){$('prov').value=r.ai.provider;$('gnote').hidden=r.ai.provider!=='gemini'}
   if(!$('tsub').length){$('tsub').add(new Option('고르기',''));r.subjects.forEach(s=>$('tsub').add(new Option(s,s)))}
@@ -200,10 +212,10 @@ $('dropPhoto').onclick=()=>{setShot('');$('phNote').textContent='사진을 뺐�
 $('askPhoto').onclick=async()=>{const b=$('askPhoto');b.disabled=true;$('phNote').textContent='AI가 사진을 보는 중…';try{$('tnote').value=await call('describePhoto',shot.src);$('phNote').textContent='초안이에요. 틀린 곳은 고쳐 주세요.'}catch(e){$('phNote').textContent=plain(e)}b.disabled=false};
 const preview=()=>{$('ptitle').textContent=$('ttitle').value||'주제가 여기에 보여요';$('pdesc').textContent=$('tdesc').value||(shot.src?'':'상황이나 사진이 여기에 보여요')};
 $('ttitle').oninput=$('tdesc').oninput=preview;preview();
-form('topic','tmsg',async()=>{const c=await call('openLesson',{demo:$('demo').checked,classes:$('demo').checked?[]:picked(),period:$('tper').value,subject:$('tsub').value,title:$('ttitle').value,desc:$('tdesc').value,core:$('tcore').value,std:stds.map(x=>'['+x[0]+'] '+x[1]+(x[2]?' (해설: '+x[2]+')':'')).join('\n'),facts:$('facts').value,role:$('role').value,help:$('help').value,ban:$('ban').value,subs:$('subs').value,note:$('tnote').value,photo:shot.src&&!shot.id?shot.src:'',photoId:shot.id});await info();
+form('topic','tmsg',async()=>{const c=await call('openLesson',{demo:$('demo').checked,classes:$('demo').checked?[]:picked(),period:$('tper').value,subject:$('tsub').value,title:$('ttitle').value,desc:$('tdesc').value,core:$('tcore').value,std:stds.map(x=>'['+x[0]+'] '+x[1]+(x[2]?' (해설: '+x[2]+')':'')).join('\n'),facts:$('facts').value,role:$('role').value,help:$('help').value,ban:$('ban').value,subs:$('subs').value,start:document.querySelector('[name=start]:checked').value,note:$('tnote').value,photo:shot.src&&!shot.id?shot.src:'',photoId:shot.id});await info();
   $('made').hidden=false;$('codes').replaceChildren(...c.map(m=>{const d=el('div','code');d.append(el('span','',kind(m.cls)+' '+$('tsub').value+' '+$('tper').value+'차시'),el('b','',m.code));return d}));return '수업을 열었어요. 입장 코드는 오른쪽과 아래 목록에 있어요.'});
 form('ai','amsg',async()=>{const key=$('key').value;$('key').value='';await call('saveKey',{provider:$('prov').value,key,model:$('model').value});await info();return '연결을 확인하고 저장했어요.'});
-$('saved').onchange=()=>{const t=saved[$('saved').value]||{subject:'',title:'',desc:'',core:'',period:1};$('tsub').value=t.subject;$('tper').value=t.period;$('made').hidden=true;$('ttitle').value=t.title;$('tdesc').value=t.desc;$('tcore').value=t.core;$('facts').value=t.facts||'';$('role').value=t.role||'질문 키우기';$('help').value=t.help||'보통';$('ban').value=t.ban||'';$('subs').value=t.subs||'';$('tune').open=!!(t.facts||t.ban||t.subs||(t.role&&t.role!=='질문 키우기')||(t.help&&t.help!=='보통'));roleNote();
+$('saved').onchange=()=>{const t=saved[$('saved').value]||{subject:'',title:'',desc:'',core:'',period:1};$('tsub').value=t.subject;$('tper').value=t.period;$('made').hidden=true;$('ttitle').value=t.title;$('tdesc').value=t.desc;$('tcore').value=t.core;$('facts').value=t.facts||'';$('role').value=t.role||'질문 키우기';$('help').value=t.help||'보통';$('ban').value=t.ban||'';$('subs').value=t.subs||'';document.querySelector('[name=start][value='+(t.start==='생각'?'생각':'경험')+']').checked=true;$('tune').open=!!(t.facts||t.ban||t.subs||(t.role&&t.role!=='질문 키우기')||(t.help&&t.help!=='보통'));roleNote();
   stds=(t.std||'').split('\n').filter(Boolean).map(x=>{const m=x.match(/^\[(.+?)\] (.*?)(?: \(해설: (.*)\))?$/);return m?[m[1],m[2],m[3]||'']:null}).filter(Boolean);showStd();setShot('');if(t.photo){const p=t.photo;$('phNote').textContent='사진을 불러오는 중…';call('photo',p).then(src=>{if((saved[$('saved').value]||{}).photo===p){setShot(src,p,t.note);$('phNote').textContent='지난번 사진이에요.'}}).catch(e=>{$('phNote').textContent=plain(e)})}};
 // 성취기준: 2022 개정 교육과정 고시 원문
 let stds=[],book=null;
