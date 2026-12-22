@@ -48,6 +48,8 @@ td.amt{text-align:right;white-space:nowrap}
 .total{font-weight:700;text-align:right;margin-top:10px}
 .scroll{overflow-x:auto}
 .aie{margin:0 0 6px}
+.autobox button.on{background:#e6f2ec;border-color:#6aa88a;color:#1f6b46}
+.autobox{margin:8px 0 10px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .warnbox{background:#fff4e0;border:1px solid #f0d9ab;border-radius:8px;padding:8px 12px;font-size:13px;color:#7a4a05;margin-top:10px}
 </style>
 </head>
@@ -74,6 +76,7 @@ td.amt{text-align:right;white-space:nowrap}
 <section class="card">
   <h2>1. 스크린샷 올리기</h2>
   <p class="sub">여기에 끌어다 놓거나, 클릭해서 파일을 고르거나, 캡처한 뒤 <b>Ctrl+V</b>로 붙여넣으세요. 여러 장 가능합니다.</p>
+  <div class="autobox"><button id="btnWatch">캡처 자동 받기 켜기</button> <label style="font-weight:400"><input type="checkbox" id="autoRun" checked> 받으면 바로 품목 읽기</label> <span class="hint" id="watchSt">켜 두면 Win+Shift+S로 캡처한 뒤 이 창으로 돌아오는 순간 자동으로 올라옵니다.</span></div>
   <div class="drop" id="drop" tabindex="0">이미지를 끌어다 놓거나 클릭 · Ctrl+V 로 붙여넣기</div>
   <input type="file" id="files" accept="image/*" multiple hidden>
   <div class="thumbs" id="thumbs"></div>
@@ -83,7 +86,7 @@ td.amt{text-align:right;white-space:nowrap}
 
 <section class="card">
   <h2>2. 품목내역</h2>
-  <p class="sub">표는 직접 고칠 수 있어요. 예상단가·수량을 바꾸면 금액이 다시 계산됩니다.</p>
+  <p class="sub">표는 직접 고칠 수 있어요. 예상단가·수량을 바꾸면 금액이 다시 계산됩니다. 엑셀은 학교장터 품목내역 양식 그대로 저장되어 바로 올릴 수 있어요. (배송비도 한 줄로 들어갑니다)</p>
   <div class="row" style="margin-bottom:10px"><div><label for="title">제목 <span class="hint">(기안문 제목 그대로, 예: 미술 실습재료 구입)</span></label><input type="text" id="title" placeholder="예: 미술 실습재료 구입"></div></div>
   <div class="scroll"><table id="tbl"><thead><tr><th>순번</th><th>내용</th><th>규격</th><th>수량</th><th>단위</th><th>예상단가</th><th>예상금액</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
   <div class="total" id="total">합계: 0원</div>
@@ -99,6 +102,7 @@ td.amt{text-align:right;white-space:nowrap}
 </section>
 
 </main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="ai-engine.js"></script>
 <script>
@@ -107,7 +111,7 @@ td.amt{text-align:right;white-space:nowrap}
 var $ = function (s) { return document.querySelector(s); };
 var imgs = [];        // {name, mime, b64, url}
 var rows = [];        // {name, spec, qty, unit, unit_price}
-var busy = false;
+var busy = false, autoPending = false, autoTimer = null;
 
 function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} return null; }
 function won(n) { return (Math.round(n) || 0).toLocaleString('ko-KR'); }
@@ -177,7 +181,7 @@ var PROMPT = '다음 이미지는 온라인 쇼핑몰의 장바구니 또는 주
   '- amount: 해당 항목에 표시된 금액(원), 숫자만 (쉼표/원 표시 제외)\n\n' +
   '규칙:\n' +
   '- 할인금액, 쿠폰, 합계/총 주문금액 같은 항목은 제외하세요.\n' +
-  '- "배송비"가 0원보다 크게 화면에 표시되어 있다면, 상품 항목들 뒤에 별도의 한 줄로 추가하세요: name은 "배송비", spec은 "", qty는 1, unit은 "건", amount는 배송비 금액.\n' +
+  '- "배송비"(배송료·택배비 포함)가 0원보다 크게 화면에 표시되어 있다면, 그 화면의 상품 항목들 뒤에 별도의 한 줄로 추가하세요(이미지마다 배송비가 있으면 각각 추가): name은 "배송비", spec은 "", qty는 1, unit은 "건", amount는 배송비 금액.\n' +
   '- 배송비가 0원이거나 화면에 없다면 배송비 항목은 아예 포함하지 마세요.\n' +
   '- 여러 장의 이미지가 주어지면 모든 이미지의 항목을 순서대로 하나의 배열로 합치세요.\n\n' +
   '예시 형식: [\n  {"name": "모나미 네임펜F 12색 세트", "spec": "", "qty": 8, "unit": "개", "amount": 100000},\n  {"name": "배송비", "spec": "", "qty": 1, "unit": "건", "amount": 3000}\n]';
@@ -238,7 +242,8 @@ async function extract() {
   return parseItems(await callGeminiApi(key, model, parts));
 }
 
-$('#btnAnalyze').onclick = async function () {
+$('#btnAnalyze').onclick = analyze;
+async function analyze() {
   if (busy || !imgs.length) return;
   busy = true; refresh(); setSt('분석 중이에요… 잠시만 기다려 주세요.');
   try {
@@ -253,7 +258,57 @@ $('#btnAnalyze').onclick = async function () {
     else setSt('화면에서 품목을 찾지 못했어요. 상품과 금액이 보이게 다시 캡처해 주세요.', 'err');
   } catch (e) { setSt('분석 실패: ' + (e && e.message || e), 'err'); }
   busy = false; refresh();
+  if (autoPending && imgs.length) scheduleAuto();
+}
+
+
+/* ---------- 캡처 자동 받기 (클립보드 감시) ---------- */
+var watching = false, lastSig = '', watchTimer = null, reading = false;
+function scheduleAuto() {
+  if (!$('#autoRun').checked) return;
+  autoPending = true; clearTimeout(autoTimer);
+  autoTimer = setTimeout(function () { if (busy) return; autoPending = false; analyze(); }, 1800);
+}
+async function sigOf(blob) {
+  var b = new Uint8Array(await blob.arrayBuffer()), h = 2166136261 >>> 0, step = Math.max(1, Math.floor(b.length / 4000));
+  for (var i = 0; i < b.length; i += step) { h ^= b[i]; h = Math.imul(h, 16777619) >>> 0; }
+  return blob.type + ':' + b.length + ':' + h;
+}
+async function pollClipboard(first) {
+  if (!watching || reading) return;
+  if (!document.hasFocus()) return;
+  reading = true;
+  try {
+    var items = await navigator.clipboard.read(), blob = null;
+    for (var i = 0; i < items.length && !blob; i++) {
+      var ty = items[i].types.filter(function (x) { return /^image\//.test(x); })[0];
+      if (ty) blob = await items[i].getType(ty);
+    }
+    if (!blob) return;
+    var sig = await sigOf(blob);
+    if (sig === lastSig) return;
+    lastSig = sig;
+    if (first) return;                       // 켠 순간 이미 들어 있던 캡처는 건너뜀
+    var f = new File([blob], '캡처 ' + new Date().toLocaleTimeString('ko-KR') + '.png', { type: blob.type });
+    await addFiles([f]);
+    setSt('캡처를 받았어요.' + ($('#autoRun').checked ? ' 곧 품목을 읽습니다…' : ' [품의내역 작성]을 눌러 주세요.'), 'ok');
+    scheduleAuto();
+  } catch (e) {
+    if (e && e.name === 'NotAllowedError' && /permission|denied/i.test(e.message || '')) { stopWatch(); $('#watchSt').textContent = '클립보드 읽기가 허용되지 않았어요. 주소창 왼쪽 자물쇠에서 허용해 주세요.'; }
+  } finally { reading = false; }
+}
+function stopWatch() { watching = false; clearInterval(watchTimer); $('#btnWatch').textContent = '캡처 자동 받기 켜기'; $('#btnWatch').classList.remove('on'); }
+$('#btnWatch').onclick = async function () {
+  if (watching) { stopWatch(); $('#watchSt').textContent = '자동 받기를 껐어요.'; return; }
+  if (!navigator.clipboard || !navigator.clipboard.read) { $('#watchSt').textContent = '이 브라우저는 자동 받기를 지원하지 않아요. Chrome·Edge에서 열어 주세요. (Ctrl+V는 그대로 됩니다)'; return; }
+  try { await navigator.clipboard.read(); } catch (e) { if (e && e.name === 'NotAllowedError') { $('#watchSt').textContent = '클립보드 읽기를 허용해 주세요. (주소창 알림에서 “허용”)'; return; } }
+  watching = true; lastSig = ''; $('#btnWatch').textContent = '캡처 자동 받기 끄기'; $('#btnWatch').classList.add('on');
+  await pollClipboard(true);
+  $('#watchSt').textContent = '켜짐 — 캡처(Win+Shift+S)한 뒤 이 창으로 돌아오면 자동으로 올라옵니다.';
+  watchTimer = setInterval(function () { pollClipboard(false); }, 1200);
 };
+window.addEventListener('focus', function () { setTimeout(function () { pollClipboard(false); }, 150); });
+document.addEventListener('visibilitychange', function () { if (!document.hidden) setTimeout(function () { pollClipboard(false); }, 250); });
 
 /* ---------- 표 ---------- */
 function renderRows() {
@@ -277,20 +332,53 @@ $('#btnAdd').onclick = function () { rows.push({ name: '', spec: '', qty: 1, uni
 
 /* ---------- 엑셀 ---------- */
 function stamp() { var d = new Date(), p = function (n) { return String(n).padStart(2, '0'); }; return d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()); }
-$('#btnXlsx').onclick = function () {
+function plainRows() { return rows.map(function (r, i) { return { n: i + 1, name: r.name, spec: r.spec, qty: num(r.qty), unit: r.unit, price: num(r.unit_price), amt: num(r.qty) * num(r.unit_price) }; }); }
+function saveBlob(blob, name) { var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000); }
+// 학교장터(S2B) 품목내역 양식과 같은 모양: 1행 제목, 3행 머리글, 4행부터 품목 / C열(S2B물품번호)·I열(수수료)은 비워 두고 숨김
+async function buildS2B(data) {
+  var wb = new ExcelJS.Workbook(), ws = wb.addWorksheet('Sheet1');
+  var W = [7.25, 66.875, 0, 11.75, 17.75, 13.375, 22.25, 24.625, 0.125];
+  W.forEach(function (w, i) { ws.getColumn(i + 1).width = w; });
+  ws.getColumn(3).width = 0.1; ws.getColumn(3).hidden = true;
+  var line = { style: 'thin', color: { argb: 'FFA4A4A5' } }, box = { left: line, right: line, top: line, bottom: line };
+  var dark = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF59595B' } };
+  var hf = { name: 'Dotum', size: 9, bold: true, color: { argb: 'FFFFFFFF' } }, nf = { name: 'Dotum', size: 9, color: { argb: 'FF000000' } };
+  ws.mergeCells('A1:I1'); ws.mergeCells('A2:I2');
+  var c1 = ws.getCell('A1'); c1.value = '품목내역';
+  for (var c = 1; c <= 9; c++) { var a = ws.getCell(1, c); a.font = hf; a.fill = dark; a.border = box; a.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true }; ws.getCell(2, c).border = box; }
+  ['순번', '* 내용', 'S2B물품번호', '규격', '수량', '단위', '예상단가', '* 예상금액', '수수료'].forEach(function (h, i) {
+    var a = ws.getCell(3, i + 1); a.value = h; a.font = hf; a.fill = dark; a.border = box; a.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
+  });
+  data.forEach(function (d, k) {
+    var r = 4 + k, vals = [d.n, d.name, null, d.spec, d.qty, d.unit, d.price, d.amt, null];
+    vals.forEach(function (v, i) {
+      var a = ws.getCell(r, i + 1); if (v !== null && v !== '') a.value = v;
+      a.font = nf; a.border = box;
+      a.alignment = { horizontal: i === 1 || i === 3 ? 'left' : (i >= 4 && i !== 5 ? 'right' : 'center'), vertical: 'middle', wrapText: i === 1 };
+      if (i === 4 || i === 6 || i === 7) a.numFmt = '#,##0';
+    });
+  });
+  return new Blob([await wb.xlsx.writeBuffer()], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+}
+function buildS2BPlain(data) { // ExcelJS를 못 불러왔을 때: 서식 없이 같은 칸 배치
+  var aoa = [['품목내역'], [''], ['순번', '* 내용', 'S2B물품번호', '규격', '수량', '단위', '예상단가', '* 예상금액', '수수료']];
+  data.forEach(function (d) { aoa.push([d.n, d.name, '', d.spec, d.qty, d.unit, d.price, d.amt, '']); });
+  var ws = XLSX.utils.aoa_to_sheet(aoa); ws['!cols'] = [7.25, 66.875, 0.1, 11.75, 17.75, 13.375, 22.25, 24.625, 0.125].map(function (w) { return { wch: w }; });
+  ws['!merges'] = [{ s: { r: 0, c: 0 }, e: { r: 0, c: 8 } }, { s: { r: 1, c: 0 }, e: { r: 1, c: 8 } }];
+  var wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Sheet1');
+  return new Blob([XLSX.write(wb, { bookType: 'xlsx', type: 'array' })], { type: 'application/octet-stream' });
+}
+$('#btnXlsx').onclick = async function () {
   if (!rows.length) { alert('표에 항목이 없어요.'); return; }
-  var aoa = [['순번', '내용', '규격', '수량', '단위', '예상단가', '예상금액']];
-  rows.forEach(function (r, i) { aoa.push([i + 1, r.name, r.spec, num(r.qty), r.unit, num(r.unit_price), num(r.qty) * num(r.unit_price)]); });
-  aoa.push(['', '합계', '', '', '', '', updTotal()]);
-  if (!window.XLSX) { // 라이브러리가 없으면 CSV로
-    var csv = '\ufeff' + aoa.map(function (r) { return r.map(function (v) { return '"' + String(v).replace(/"/g, '""') + '"'; }).join(','); }).join('\r\n');
-    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = '품목내역_' + stamp() + '.csv'; a.click();
-    setSt('엑셀 라이브러리를 불러오지 못해 CSV로 저장했어요.', 'err'); return;
-  }
-  var ws = XLSX.utils.aoa_to_sheet(aoa); ws['!cols'] = [6, 36, 22, 8, 8, 12, 14].map(function (w) { return { wch: w }; });
-  var wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, '품목내역');
-  XLSX.writeFile(wb, '품목내역_' + stamp() + '.xlsx');
-  setSt('엑셀 파일을 저장했어요.', 'ok');
+  var data = plainRows(), name = '품목내역_' + stamp() + '.xlsx';
+  try {
+    if (window.ExcelJS) { saveBlob(await buildS2B(data), name); setSt('학교장터 양식 그대로 엑셀을 저장했어요.', 'ok'); }
+    else if (window.XLSX) { saveBlob(buildS2BPlain(data), name); setSt('서식 라이브러리를 못 불러와 간단한 양식으로 저장했어요. 칸 배치는 같습니다.', 'ok'); }
+    else {
+      var csv = '\ufeff' + data.map(function (d) { return [d.n, d.name, '', d.spec, d.qty, d.unit, d.price, d.amt, ''].map(function (v) { return '"' + String(v).replace(/"/g, '""') + '"'; }).join(','); }).join('\r\n');
+      saveBlob(new Blob([csv], { type: 'text/csv' }), name.replace('.xlsx', '.csv')); setSt('엑셀 라이브러리를 불러오지 못해 CSV로 저장했어요.', 'err');
+    }
+  } catch (e) { setSt('엑셀 저장 실패: ' + (e && e.message || e), 'err'); }
 };
 
 /* ---------- 공문 초안 ---------- */
