@@ -202,6 +202,7 @@ footer{max-width:1100px;margin:0 auto;padding:0 20px 40px;color:var(--muted);fon
       <button id="btnTestGrade">첫 구간만 시험 채점</button>
       <button class="primary" id="btnGrade">전체 채점 (이어서 하기)</button>
       <button id="btnStop" disabled>중단</button>
+      <button id="btnRetryFail" title="오류가 난 구간과 학생을 하나도 찾지 못한 구간만 다시 채점합니다">실패·빈 구간만 다시 채점</button>
       <button id="btnReset">결과 초기화</button>
     </div>
     <div class="hint" style="margin-top:6px">먼저 시험 채점으로 기준이 맞게 적용되는지 확인한 뒤 전체 채점을 하는 것을 권장합니다. 실패한 구간은 전체 채점을 다시 누르면 그 부분만 재시도합니다.</div>
@@ -230,6 +231,7 @@ footer{max-width:1100px;margin:0 auto;padding:0 20px 40px;color:var(--muted);fon
     <div id="viewTable">
       <p class="sub">O/X 칸을 누르면 판정을 바꿀 수 있고 점수는 자동으로 다시 계산됩니다. 이름을 눌러 근거를 확인하세요. 주황색 테두리는 모델이 판정에 확신하지 못한 요소입니다.</p>
       <div id="summary" class="hint"></div>
+      <div class="btns" style="margin:6px 0 8px"><button id="btnRegrade" title="판독 불확실·판정 애매가 있는 학생의 구간만 다시 채점합니다. 직접 O/X를 고친 학생은 제외합니다.">검토 필요 학생 다시 채점</button><span class="hint" id="regradeNote"></span></div>
       <div class="scroll" id="results"><div class="hint">아직 결과가 없습니다.</div></div>
       <div class="btns"><button class="primary" id="btnXlsx">엑셀(.xlsx) 다운로드</button><button id="btnCsv">CSV 다운로드</button><button class="js-save">작업 저장(파일)</button><button class="js-load">작업 불러오기</button></div>
     </div>
@@ -746,6 +748,7 @@ async function gradeUnit(u, transcribe){
   return (json.students || []).length;
 }
 function renderProgress(){
+  if (typeof updRegradeUi === 'function') updRegradeUi();
   const cls = { '대기': '', '처리 중': 'run', '완료': 'done', '오류': 'err' };
   $('#progress').innerHTML = S.units.map(u => `<div style="padding:3px 0"><span class="chip ${cls[u.status]}">${u.status}</span> ${esc(u.label)} <span class="hint">${esc(u.msg || '')}</span></div>`).join('');
 }
@@ -795,6 +798,38 @@ async function runGrading(testOnly){
   } finally { ['#btnGrade', '#btnTestGrade', '#btnAnalyze'].forEach(s => $(s).disabled = false); $('#btnStop').disabled = true; renderResults(); }
 }
 $('#btnGrade').onclick = () => runGrading(false);
+/* ---------- 다시 채점 ---------- */
+const recUnitKey = r => (r.fileKey || '') + '|' + (r.startPage || 1);
+const hasManual = r => Object.values(r.els || {}).some(x => x && x.manual);
+const needRegrade = r => !hasManual(r) && (Object.values(r.els || {}).some(x => x && x.uncertain) || (r.flags || []).some(f => /판독 불확실/.test(f)) || (r.answer_text || '').includes('[판독 불확실]'));
+function failedUnits(){ return S.units.filter(u => u.status === '오류' || (u.status === '완료' && /^0명|학생 답안을 찾지 못함/.test(u.msg || ''))); }
+function updRegradeUi(){
+  const nf = failedUnits().length, nr = S.rubric ? S.results.filter(needRegrade).length : 0;
+  $('#btnRetryFail').textContent = '실패·빈 구간만 다시 채점' + (nf ? ' (' + nf + '구간)' : '');
+  $('#btnRegrade').textContent = '검토 필요 학생 다시 채점' + (nr ? ' (' + nr + '명)' : ''); $('#btnRegrade').disabled = !nr;
+}
+$('#btnRetryFail').onclick = () => {
+  const fu = failedUnits(); if (!fu.length) return alert('실패했거나 비어 있는 구간이 없습니다. (채점이 안 된 학생이 있다면 “전체 채점 (이어서 하기)”를 눌러 보세요.)');
+  fu.forEach(u => { if (u.status === '완료') { u.status = '대기'; u.msg = ''; S.built.delete(u.fileKey); } });
+  runGrading(false);
+};
+async function regrade(recs){
+  if (!recs.length) return alert('다시 채점할 학생이 없습니다.');
+  if (recs.some(r => !S.files.ans.some(f => fileKey(f) === r.fileKey))) return alert('원본 답안 파일이 올라와 있지 않아 다시 채점할 수 없습니다. 위 “학생 답안”에 같은 PDF를 다시 올린 뒤 눌러 주세요.');
+  const keys = new Set(recs.map(recUnitKey)), group = S.results.filter(r => keys.has(recUnitKey(r))), extra = group.length - recs.length;
+  if (!confirm(recs.length + '명을 다시 채점합니다.' + (extra > 0 ? '\n(같은 구간의 다른 학생 ' + extra + '명도 함께 다시 채점됩니다.)' : '') + '\n이 학생들의 기존 결과는 지워지고 새 결과로 바뀝니다. 계속할까요?')) return;
+  const perReq = Math.max(0, Number($('#perReq').value) || 0), perStu = Math.max(1, Number($('#perStudent').value) || 4), chunk = perReq * perStu;
+  S.results = S.results.filter(r => !keys.has(recUnitKey(r)));
+  keys.forEach(k => {
+    const i = k.lastIndexOf('|'), fk = k.slice(0, i), sp = Number(k.slice(i + 1)) || 1;
+    const u = S.units.find(x => x.fileKey === fk && (x.page || 0) === sp) || S.units.find(x => x.key === fk + '#' + (chunk ? Math.floor((sp - 1) / chunk) : 0));
+    if (u) { u.status = '대기'; u.msg = ''; }
+    S.built.delete(fk);
+  });
+  renderResults(); touch();
+  await runGrading(false);
+}
+$('#btnRegrade').onclick = () => regrade(S.results.filter(needRegrade));
 $('#btnTestGrade').onclick = () => runGrading(true);
 $('#btnStop').onclick = () => { S.cancel = true; $('#btnStop').disabled = true; };
 $('#btnReset').onclick = () => { if (confirm('채점 결과와 진행 상태를 모두 지울까요?\n(업로드한 파일 목록은 유지되며, 자동 저장된 데이터도 삭제됩니다. 파일로 저장하지 않았다면 복구할 수 없습니다.)')) { S.results = []; S.units = []; S.built = new Set(); S.usage = { i: 0, o: 0 }; S.dirty = false; try { localStorage.removeItem('pg_work'); } catch (e) {} setSaveStatus(''); renderProgress(); renderResults(); } };
@@ -804,7 +839,7 @@ const num = v => { const n = parseInt(v, 10); return isNaN(n) ? 9999 : n; };
 function sortedResults(){ return S.results.slice().sort((a, b) => num(a.grade) - num(b.grade) || num(a.class) - num(b.class) || num(a.number) - num(b.number) || a.name.localeCompare(b.name, 'ko')); }
 function renderResults(){
   const r = S.rubric, box = $('#results');
-  if (!S.results.length || !r) { box.innerHTML = '<div class="hint">아직 결과가 없습니다.</div>'; $('#summary').textContent = ''; if (!$('#viewReport').hidden) renderReport(); return; }
+  if (!S.results.length || !r) { box.innerHTML = '<div class="hint">아직 결과가 없습니다.</div>'; $('#summary').textContent = ''; updRegradeUi(); if (!$('#viewReport').hidden) renderReport(); return; }
   S.sims = findSimilar(S.results);
   if (!$('#viewReport').hidden) renderReport();
   const rows = sortedResults(); let review = 0;
@@ -816,6 +851,7 @@ function renderResults(){
       <td class="c">${sc.count}</td><td class="c"><b>${sc.score == null ? '?' : sc.score}</b></td><td class="flag">${esc(rv.join('; '))}</td></tr>`;
   }).join('');
   box.innerHTML = `<table><tr><th class="c">학년</th><th class="c">반</th><th class="c">번호</th><th>이름</th>${r.elements.map(e => `<th class="c">${esc(e.id)}</th>`).join('')}<th class="c">충족</th><th class="c">점수</th><th>검토필요</th></tr>${body}</table>`;
+  updRegradeUi();
   $('#summary').textContent = `${S.results.length}명 · 검토필요 ${review}명 · 사용 토큰 입력 ${S.usage.i.toLocaleString()} / 출력 ${S.usage.o.toLocaleString()}`;
 }
 $('#results').addEventListener('click', e => {
@@ -880,12 +916,13 @@ function openDetail(uid){
               : '<div class="hint">전사가 없습니다(“답안 전사 포함”을 껐거나 모델이 전사하지 않음). 오른쪽의 요소별 발췌만 확인할 수 있습니다.</div>'}</div>
       <div><h4>요소별 판정</h4><table>${r.elements.map((e, i) => { const x = rec.els[e.id]; return `<tr><td style="width:64px" class="c"><span class="sw c${i % 6}">${esc(e.id)}</span><br><button class="small" data-tg2="${esc(e.id)}" style="margin-top:4px">${x.met ? 'O → X' : 'X → O'}</button></td><td><div><span class="chip ${x.met ? 'done' : 'err'}">${x.met ? '충족' : '미충족'}</span> ${x.manual ? '<span class="chip">교사 수정</span>' : ''} ${x.uncertain && !x.manual ? '<span class="chip" style="background:#fff4e0;color:#b45309">판정 애매</span>' : ''} ${tr && tr.missing[e.id] ? '<span class="chip" style="background:#fff4e0;color:#b45309">전사에서 근거 위치를 못 찾음</span>' : ''} ${esc(e.criterion)}</div>${x.excerpt ? `<div class="ex">${esc(x.excerpt)}</div>` : ''}<div class="hint">${esc(x.reason)}</div></td></tr>`; }).join('')}</table></div>
     </div>
-    <div class="btns"><button id="dlgDel">이 학생 삭제</button><button class="primary" id="dlgClose">닫기</button></div>`;
+    <div class="btns"><button id="dlgRegrade">이 학생 다시 채점</button><button id="dlgDel">이 학생 삭제</button><button class="primary" id="dlgClose">닫기</button></div>`;
   const dlg = $('#dlg'); if (!dlg.open) dlg.showModal();
   $('#dlgClose').onclick = () => dlg.close();
   $('#dlgPrev').onclick = () => openDetail(list[pos - 1].uid);
   $('#dlgNext').onclick = () => openDetail(list[pos + 1].uid);
   $('#openOrig').onclick = () => openOriginal(rec, rec.startPage || 1);
+  $('#dlgRegrade').onclick = () => { if (hasManual(rec) && !confirm('직접 고친 O/X가 있습니다. 다시 채점하면 사라집니다. 계속할까요?')) return; dlg.close(); regrade([rec]); };
   $('#dlgDel').onclick = () => { if (confirm('이 학생 결과를 삭제할까요?')) { S.results = S.results.filter(x => x.uid !== uid); dlg.close(); renderResults(); touch(); } };
   $('#dlgBody').oninput = ev => { const k = ev.target.dataset.f; if (k) { rec[k] = ev.target.value.trim(); renderResults(); touch(); } };
   $('#dlgBody').onclick = ev => {
