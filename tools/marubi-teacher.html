@@ -91,7 +91,7 @@ dialog{border:0;border-radius:28px;padding:24px;width:min(740px,94vw);max-height
  <label for="facts">수업 내용 (선택)</label><textarea id="facts" rows="4" maxlength="1500" placeholder="교과서 핵심 내용을 직접 정리해 적으면, 마루비가 사실을 여기에서 먼저 고릅니다"></textarea>
  </div></details>
  <button class="main">수업 열고 입장 코드 받기</button><p class="error" id="tmsg" role="status"></p></div></form>
-<section id="prev"><h2>학생에게 이렇게 보여요</h2><div class="scr"><strong id="ptitle"></strong><img id="pimg" alt="올릴 사진" hidden><p id="pdesc"></p></div><p class="say">이 장면 보니까 떠오르는 일 있어?</p><div id="made" hidden><h2>입장 코드</h2><div id="codes"></div></div></section>
+<section id="prev"><h2>학생에게 이렇게 보여요</h2><div class="scr"><strong id="ptitle"></strong><img id="pimg" alt="올릴 사진" hidden><p id="pdesc"></p></div><p class="say">이 사진 보니까 떠오르는 일이 있어요?</p><div id="made" hidden><h2>입장 코드</h2><div id="codes"></div></div></section>
 <form id="ai" autocomplete="off"><h2>AI 연결</h2><p id="aiNow" style="font-weight:700"></p>
  <label for="prov">회사</label><select id="prov"><option value="claude">Claude</option><option value="openai">OpenAI</option><option value="gemini">Gemini (선생님 시험용)</option></select><p class="note" id="gnote" hidden>선생님만 쓸 수 있고 학생은 들어올 수 없습니다. 다른 선생님과는 <b>수업 열기 → 다른 선생님들과 시연하기</b>로 함께 써 보세요. <b>수업 열기</b>에서 수업 카드의 <b>학생처럼 써 보기</b>를 누르세요. 모델 이름을 비우면 알맞은 모델을 알아서 고릅니다. 무료 사용분은 구글이 제품 개선에 쓸 수 있으니 실제 학생 이야기는 적지 마세요.</p>
  <label for="key">API 키</label><input id="key" type="password" autocomplete="new-password" spellcheck="false">
@@ -187,7 +187,7 @@ let saved=[];
 let lessons=[];
 async function info(){const r=await call('teacherInfo'),now=r.version>=4;lessons=r.lessons||[];saved=[];const seen={};
   lessons.forEach(l=>{const k=l.subject+l.title+l.period;if(!seen[k]){seen[k]=1;saved.push(l)}});
-  $('oldServer').hidden=r.version>=11;$('oldWhat').textContent=now?'지금은 겪은 이야기로 열기를 쓸 수 없어요.':'그전에는 수업 열기와 사진 올리기를 쓸 수 없어요.';$('topic').querySelector('.main').disabled=!now;
+  $('oldServer').hidden=r.version>=12;$('oldWhat').textContent=now?'지금은 마루비가 반말을 쓰고, 겪은 이야기로 열기를 쓸 수 없어요.':'그전에는 수업 열기와 사진 올리기를 쓸 수 없어요.';$('topic').querySelector('.main').disabled=!now;
   $('aiNow').textContent=r.ai?({claude:'Claude',openai:'OpenAI',gemini:'Gemini 시험용'}[r.ai.provider])+' 연결됨 · 키 끝자리 '+r.ai.last4+(r.ai.model?' · '+r.ai.model:'')+(r.ai.provider==='gemini'?' · 학생은 들어올 수 없어요':''):'아직 연결하지 않았어요';
   $('delKey').hidden=!r.ai;if(r.ai){$('prov').value=r.ai.provider;$('gnote').hidden=r.ai.provider!=='gemini'}
   if(!$('tsub').length){$('tsub').add(new Option('고르기',''));r.subjects.forEach(s=>$('tsub').add(new Option(s,s)))}

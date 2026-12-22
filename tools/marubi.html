@@ -273,11 +273,11 @@ function openTopic(t) {
   document.querySelectorAll('[name=check]').forEach(c => c.checked = false); $('whereBox').hidden = true;
   $('text').placeholder = '모둠에서 먼저 이야기하고 적어 보세요';
   if (lived()) {
-    bubble('안녕, 나는 마루비야.', 'bot');
-    bubble((t.photo ? '이 사진' : '이 이야기') + ' 보니까 떠오르는 일 있어? 직접 겪은 것도 좋고, 어디서 본 것도 좋아. 옆 친구 얘기도 들어 보고 편하게 들려줘.', 'bot');
+    bubble('안녕하세요, 저는 마루비예요.', 'bot');
+    bubble((t.photo ? '이 사진' : '이 이야기') + ' 보니까 떠오르는 일이 있어요? 직접 겪은 것도 좋고, 어디서 본 것도 좋아요. 옆 친구 이야기도 들어 보고 편하게 들려주세요.', 'bot');
     $('text').placeholder = '떠오른 일을 편하게 적어 봐요';
-  } else bubble('안녕, 나는 마루비야. 네가 답을 찾아갈 수 있게 단서를 하나씩 건넬게. 모르는 사실은 물어봐도 돼. 결론은 네가 내리는 거야.', 'bot');
-  if (!lived()) bubble('먼저 모둠 친구들과 이야기해 봐. 너희 생각이 정리되면 나에게 보여 줘.', 'bot');
+  } else bubble('안녕하세요, 저는 마루비예요. 답을 찾아갈 수 있게 단서를 하나씩 건넬게요. 모르는 사실은 물어봐도 돼요. 결론은 여러분이 내리는 거예요.', 'bot');
+  if (!lived()) bubble('먼저 모둠 친구들과 이야기해 보세요. 생각이 정리되면 저에게 보여 주세요.', 'bot');
   refresh();
   comeBack();
 }
@@ -285,7 +285,7 @@ async function send(card) {
   if (!card && $('send').disabled) return;
   const text = card ? card.think + '\n까닭: ' + card.why : $('text').value.trim();
   busy = true; mood('think'); $('firstMsg').textContent = '';
-  const mine = bubble(text, 'me'), wait = bubble('어떤 단서를 건넬까…', 'bot wait');
+  const mine = bubble(text, 'me'), wait = bubble('곰곰이 생각하고 있어요…', 'bot wait');
   $('text').value = '';
   refresh();
   try {
