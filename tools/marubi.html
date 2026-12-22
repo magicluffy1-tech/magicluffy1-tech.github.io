@@ -125,7 +125,7 @@ window.google = { script: { get run() {
       try { d = JSON.parse(await res.text()); } catch (e) { throw new Error('서버가 바쁘거나 배포 설정이 맞지 않아요. 조금 뒤에 다시 해 주세요.'); }
       if (d.err) throw new Error(d.err);
       ok(d.val);
-    } catch (e) { no(e instanceof TypeError ? new Error('인터넷 연결을 확인하고 다시 해 주세요.') : e); }
+    } catch (e) { no(e instanceof TypeError ? new Error('서버와 연결되지 않았어요. 인터넷이 된다면 Apps Script를 새 버전으로 배포했는지 확인해 주세요.') : e); }
   };
   const p = new Proxy({}, { get: (_, k) => k === 'withSuccessHandler' ? f => (ok = f, p) : k === 'withFailureHandler' ? f => (no = f, p) : (...a) => { ask(k, a); } });
   return p;
