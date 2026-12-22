@@ -123,11 +123,12 @@ function draw(){
     if(g.tired)c.append(el('p','error','지쳐 보여요. 한번 들러 주세요'));
     if(g.alert)c.append(el('p','error','선생님 확인이 필요한 말이 있어요'));
     const n=el('p','nums');['질문','생각','막힘','주문'].forEach(k=>n.append(el('span','k'+k,k+' '+g.count[k])));c.append(n);
-    const q=g.turns.filter(t=>t.kind==='질문').map(t=>t.text);
+    const f=(g.turns[0]||{}).text||'';if(f.includes('\n까닭: ')){const p=el('p','',f);p.style.whiteSpace='pre-wrap';c.append(el('h3','','처음 생각'),p)}
+    const q=g.turns.filter(t=>t.kind==='질문').map(t=>t.text.split('\n까닭: ')[0]);
     if(!q.length)c.append(el('p','note','아직 질문이 없어요.'));
     else{c.append(el('h3','',q.length>1?'지금 질문':'첫 질문'),el('p','q',q[q.length-1]));if(q.length>1)c.append(el('h3','','첫 질문'),el('p','',q[0]))}
     if(g.touched){const d=el('div');d.append(el('h3','','닿은 생각 (AI가 본 참고)'),el('p','',g.touched));c.append(d)}
-    if(g.learned){const d=el('div','got');d.append(el('h3','','얻어간 것'),el('p','',g.learned),el('h3','','더 파고들 질문'),el('p','',g.next));c.append(d)}
+    if(g.learned){const d=el('div','got');d.append(el('h3','','얻어간 것'),el('p','',g.learned));if(g.check)d.append(el('h3','','확인하기'),el('p','',g.check+(g.where?' · '+g.where:'')));d.append(el('h3','','더 파고들 질문'),el('p','',g.next));c.append(d)}
     else c.append(el('p','note','질문 노트를 아직 보내지 않았어요.'));
     const b=el('button','plain','대화 전체 보기');b.onclick=()=>open_(g);c.append(b);$('list').append(c)})}
 function open_(g){$('boxTitle').textContent=g.group+' · '+g.unit;$('talk').textContent='';
@@ -143,7 +144,7 @@ let saved=[];
 let lessons=[];
 async function info(){const r=await call('teacherInfo'),now=r.version>=4;lessons=r.lessons||[];saved=[];const seen={};
   lessons.forEach(l=>{const k=l.subject+l.title+l.period;if(!seen[k]){seen[k]=1;saved.push(l)}});
-  $('oldServer').hidden=r.version>=7;$('oldWhat').textContent=now?'지금은 마루비가 예전 방식으로 되묻기만 해요.':'그전에는 수업 열기와 사진 올리기를 쓸 수 없어요.';$('topic').querySelector('.main').disabled=!now;
+  $('oldServer').hidden=r.version>=8;$('oldWhat').textContent=now?'지금은 예전 방식으로 대화하고, 확인하기 기록이 남지 않아요.':'그전에는 수업 열기와 사진 올리기를 쓸 수 없어요.';$('topic').querySelector('.main').disabled=!now;
   $('aiNow').textContent=r.ai?({claude:'Claude',openai:'OpenAI',gemini:'Gemini 시험용'}[r.ai.provider])+' 연결됨 · 키 끝자리 '+r.ai.last4+(r.ai.model?' · '+r.ai.model:'')+(r.ai.provider==='gemini'?' · 학생은 들어올 수 없어요':''):'아직 연결하지 않았어요';
   $('delKey').hidden=!r.ai;if(r.ai){$('prov').value=r.ai.provider;$('gnote').hidden=r.ai.provider!=='gemini'}
   if(!$('tsub').length){$('tsub').add(new Option('고르기',''));r.subjects.forEach(s=>$('tsub').add(new Option(s,s)))}
