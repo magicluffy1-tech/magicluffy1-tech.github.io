@@ -24,7 +24,14 @@ body{font-size:16px}textarea{resize:vertical}.note{color:var(--soft);font-size:1
 @media(min-width:1000px){#set.three{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) minmax(0,1fr);align-items:stretch}#set.three #prev{position:static;align-content:start}}
 #prev{background:#ffffffb8;border:1px solid #fff;border-radius:24px;padding:22px;display:grid;gap:12px;position:sticky;top:16px;box-shadow:0 12px 30px #0284c71a}
 #prev .scr{background:#f8fcfe;border:1.5px solid var(--line);border-radius:20px;padding:16px 18px;display:grid;gap:8px}#prev .scr strong{font-size:18px}#prev .scr p{white-space:pre-wrap}
-#prev .scr img{max-width:100%;max-height:220px;border-radius:12px;justify-self:start}#photoBox,#phMore{display:grid;gap:8px}
+#prev .scr img{max-width:100%;max-height:220px;border-radius:12px;justify-self:start}#photoBox,#phMore{display:grid;gap:8px}#photoBox{border:2px dashed #b9d3e2;border-radius:18px;padding:12px}#photoBox.over{background:#e6f5fc;border-color:var(--blue)}
+#per{display:grid;grid-template-columns:52px 1fr 52px;gap:8px}#per button{padding:0;font-size:22px}#per input{text-align:center;font-weight:700;font-size:19px}
+#oldServer{margin:16px 22px 0;background:#ffedcc;color:#6b3a00;border-radius:18px;padding:14px 18px}
+#made{display:grid;gap:8px}#codes{display:grid;gap:8px}.code{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:10px 16px}.code b{font-size:26px;letter-spacing:.06em;color:var(--blue);margin-left:auto}
+#lessons{padding:0 22px 40px}#lessons h2{font-size:22px;margin-bottom:10px}#lessonList{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr))}
+.lesson{background:#fff;border-radius:20px;padding:16px 18px;display:grid;gap:8px;box-shadow:0 8px 22px #0284c714}.lesson.off{background:#ffffff80;box-shadow:none}.lesson .t{font-weight:700}.lesson .n{font-size:28px;font-weight:800;letter-spacing:.06em;color:var(--blue)}.lesson.off .n{color:var(--soft);text-decoration:line-through}
+.lesson .b{display:flex;flex-wrap:wrap;gap:7px}.lesson button{min-height:44px;padding:6px 14px;font-size:15px}
+#show{text-align:center;width:min(900px,96vw)}#showWhat{font-size:clamp(20px,3vw,30px);font-weight:700}#showCode{font-size:clamp(64px,16vw,170px);font-weight:800;letter-spacing:.06em;line-height:1.25;color:var(--blue)}#show button{margin-top:16px}
 #prev .say{background:#fff;border-radius:18px 18px 18px 5px;padding:10px 14px;box-shadow:0 4px 16px #0284c717;justify-self:start}
 .chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(50px,1fr));gap:7px}.chips label{position:relative}.chips input{position:absolute;inset:0;opacity:0;min-height:0;cursor:pointer}
 .chips span{display:grid;place-items:center;min-height:46px;border:1.5px solid var(--line);border-radius:13px;font-weight:700}.chips input:checked+span{background:linear-gradient(135deg,#ffd777,#fbbf4a);border-color:#f0a92b}.chips input:focus-visible+span{outline:3px solid var(--ink);outline-offset:2px}
@@ -46,28 +53,33 @@ dialog{border:0;border-radius:28px;padding:24px;width:min(740px,94vw);max-height
 </style></head><body>
 <form id="gate"><h1>선생님 화면</h1><label for="code">선생님 코드</label><input id="code" type="password" required autocomplete="off"><label class="keep"><input id="keep" type="checkbox"> 이 컴퓨터에서 30일 동안 기억하기</label><p class="note">교실 컴퓨터처럼 함께 쓰는 곳에서는 체크하지 마세요.</p><p class="error" id="err" role="alert"></p><button class="main">열기</button></form>
 <div id="app" hidden>
-<div id="top"><h1><span class="maru" aria-hidden="true"></span>마루비 질문 톡</h1><span class="note" id="time"></span><button id="out" class="plain">나가기</button><button id="tryit">학생처럼 써 보기</button><div id="tabs" role="tablist"><button role="tab" data-v="see">모둠 보기</button><button role="tab" data-v="topic">주제 올리기</button><button role="tab" data-v="ai">AI 연결과 코드</button></div></div>
+<div id="top"><h1><span class="maru" aria-hidden="true"></span>마루비 질문 톡</h1><span class="note" id="time"></span><button id="out" class="plain">나가기</button><div id="tabs" role="tablist"><button role="tab" data-v="see">모둠 보기</button><button role="tab" data-v="topic">수업 열기</button><button role="tab" data-v="ai">AI 연결</button></div></div>
 <div id="filter"><input id="date" type="date" aria-label="날짜"><select id="cls" aria-label="반"></select><select id="unit" aria-label="주제"></select><button class="plain" id="reload">새로고침</button></div>
+<p id="oldServer" hidden><b>서버를 새 버전으로 바꿔야 해요.</b> Apps Script의 Code.gs를 받은 새 파일로 바꾸고, setup을 실행한 뒤, 배포 관리에서 새 버전으로 배포해 주세요. 그전에는 수업 열기와 사진 올리기를 쓸 수 없어요.</p>
 <div id="set">
-<form id="topic"><div class="card"><h2>누구에게</h2><p class="note" id="live"></p>
- <label for="saved">올려 둔 주제 불러오기</label><select id="saved"></select>
- <div class="pair"><div><label for="tgrade">학년</label><select id="tgrade"><option value="">모든 반</option><option value="1">1학년</option><option value="2">2학년</option><option value="3">3학년</option></select></div><div><label for="tsub">교과</label><select id="tsub"></select></div></div>
- <div id="tclsBox" hidden><b>반 (여러 개 고를 수 있어요)</b><div class="chips" id="tcls"></div></div>
+<form id="topic"><div class="card"><h2>어느 수업</h2>
+ <label for="saved">지난 수업 불러오기</label><select id="saved"></select>
+ <label class="keep"><input id="demo" type="checkbox"> 다른 선생님들과 시연하기</label><p class="note" id="demoNote" hidden>선생님들이 각자 기기에서 학생 화면을 써 볼 수 있어요. 어른만 참여하고, 코드는 24시간 뒤 저절로 닫힙니다.</p>
+ <div class="pair"><div id="gradeBox"><label for="tgrade">학년</label><select id="tgrade" required><option value="">고르기</option><option value="1">1학년</option><option value="2">2학년</option><option value="3">3학년</option></select></div><div><label for="tsub">교과</label><select id="tsub" required></select></div></div>
+ <div id="tclsBox"><b>반 (여러 개 고를 수 있어요)</b><div class="chips" id="tcls"></div></div>
+ <div><label for="tper">차시</label><div id="per"><button type="button" class="plain" id="perDn" aria-label="차시 줄이기">−</button><input id="tper" type="number" min="1" max="99" value="1" required><button type="button" class="plain" id="perUp" aria-label="차시 늘리기">+</button></div></div>
+ <p class="note">반마다 입장 코드가 따로 생깁니다. 학년·반·교과·차시·주제가 모두 같으면 고친 것으로 보고 코드를 그대로 둡니다.</p>
  </div><div class="card"><h2>무엇을</h2><label for="ttitle">주제</label><input id="ttitle" maxlength="80" required>
- <label for="tdesc">학생에게 보여 줄 상황</label><textarea id="tdesc" rows="4" maxlength="500" placeholder="문장으로 적거나, 아래에 사진을 올리세요. 둘 다 해도 됩니다"></textarea>
- <div id="photoBox"><input type="file" id="file" accept="image/*" hidden><button type="button" class="plain" id="pickPhoto">사진 올리기</button><p class="note" id="phNote">파일을 고르거나, 캡처한 그림을 Ctrl+V로 붙여 넣어도 됩니다. 학생 얼굴이나 이름이 보이는 사진은 쓰지 마세요.</p>
+ <label for="tdesc">학생에게 보여 줄 상황 (문장이나 사진, 둘 다 됩니다)</label><textarea id="tdesc" rows="4" maxlength="500" placeholder="예: 한여름 야외 야구장은 관중석이 뜨겁고, 비가 오면 경기가 취소됩니다."></textarea>
+ <div id="photoBox"><input type="file" id="file" accept="image/*" hidden><button type="button" class="plain" id="pickPhoto">사진 고르기</button><p class="note" id="phNote">파일을 고르거나, 여기로 끌어 놓거나, 캡처한 그림을 Ctrl+V로 붙여 넣으세요. 학생 얼굴이나 이름이 보이는 사진은 쓰지 마세요.</p>
  <div id="phMore" hidden><label for="tnote">사진 설명 (마루비만 봅니다)</label><textarea id="tnote" rows="3" maxlength="400" placeholder="마루비는 이 설명으로 사진을 이해합니다"></textarea><div class="pair"><button type="button" class="plain" id="askPhoto">AI로 설명 쓰기</button><button type="button" class="plain" id="dropPhoto">사진 빼기</button></div></div></div>
  <label for="tcore">이 시간에 닿았으면 하는 생각 (학생에게 안 보임)</label><textarea id="tcore" rows="2" maxlength="400" placeholder="예: 열은 전도, 대류, 복사로 이동한다"></textarea><p class="note">적어 두면 학생들이 스스로 어디까지 닿았는지 모둠 카드에 ○ △ ×로 보여 줍니다.</p>
- <button class="main">학생 화면에 올리기</button><p class="error" id="tmsg" role="status"></p></div></form>
-<section id="prev"><h2>학생에게 이렇게 보여요</h2><div class="scr"><strong id="ptitle"></strong><img id="pimg" alt="올릴 사진" hidden><p id="pdesc"></p></div><p class="say">주제를 읽고 떠오른 것부터 말해 줘. 무엇이 궁금해?</p><button type="button" id="tryit2">학생처럼 써 보기</button><p class="note" id="tryNote"></p></section>
+ <button class="main">수업 열고 입장 코드 받기</button><p class="error" id="tmsg" role="status"></p></div></form>
+<section id="prev"><h2>학생에게 이렇게 보여요</h2><div class="scr"><strong id="ptitle"></strong><img id="pimg" alt="올릴 사진" hidden><p id="pdesc"></p></div><p class="say">주제를 읽고 떠오른 것부터 말해 줘. 무엇이 궁금해?</p><div id="made" hidden><h2>입장 코드</h2><div id="codes"></div></div></section>
 <form id="ai" autocomplete="off"><h2>AI 연결</h2><p id="aiNow" style="font-weight:700"></p>
- <label for="prov">회사</label><select id="prov"><option value="claude">Claude</option><option value="openai">OpenAI</option><option value="gemini">Gemini (선생님 시험용)</option></select><p class="note" id="gnote" hidden>선생님만 시험할 수 있고 학생은 들어올 수 없습니다. <a href="marubi.html" target="_blank">학생 화면</a>을 열어 <b>입장 코드 자리에 선생님 코드</b>를 넣으세요. 모델 이름을 비우면 알맞은 모델을 알아서 고릅니다. 무료 사용분은 구글이 제품 개선에 쓸 수 있으니 실제 학생 이야기는 적지 마세요.</p>
+ <label for="prov">회사</label><select id="prov"><option value="claude">Claude</option><option value="openai">OpenAI</option><option value="gemini">Gemini (선생님 시험용)</option></select><p class="note" id="gnote" hidden>선생님만 쓸 수 있고 학생은 들어올 수 없습니다. 다른 선생님과는 <b>수업 열기 → 다른 선생님들과 시연하기</b>로 함께 써 보세요. <b>수업 열기</b>에서 수업 카드의 <b>학생처럼 써 보기</b>를 누르세요. 모델 이름을 비우면 알맞은 모델을 알아서 고릅니다. 무료 사용분은 구글이 제품 개선에 쓸 수 있으니 실제 학생 이야기는 적지 마세요.</p>
  <label for="key">API 키</label><input id="key" type="password" autocomplete="new-password" spellcheck="false">
  <label for="model">모델 이름</label><input id="model" placeholder="OpenAI만 필수, 나머지는 비워도 됩니다">
  <p class="note">저장하면 다시 보이지 않고, 학생 화면에는 보내지 않습니다. 끝 네 자리만 표시합니다.</p>
  <button class="main">연결 확인하고 저장</button><button type="button" class="plain" id="delKey" hidden>연결 끊기</button><p class="error" id="amsg" role="status"></p></form>
-<form id="cc"><h2>학생 입장 코드</h2><label for="ccode">학생들에게 알려 줄 코드</label><input id="ccode" minlength="4" maxlength="20" required><button class="plain">코드 바꾸기</button><p class="error" id="cmsg" role="status"></p></form>
-</div><div id="list"></div><p id="empty" hidden>아직 들어온 질문이 없어요.<br>주제를 올리고 학생들에게 입장 코드를 알려 주세요.</p></div>
+
+</div><section id="lessons"><h2>열어 둔 수업</h2><div id="lessonList"></div></section><div id="list"></div><p id="empty" hidden>아직 들어온 질문이 없어요.<br>수업을 열고 학생들에게 입장 코드를 알려 주세요.</p></div>
+<dialog id="show"><p id="showWhat"></p><p id="showCode"></p><p>hanultari.kr 에서 <b>마루비 질문 톡</b>을 열고 이 숫자를 넣으세요</p><button class="plain" id="showClose">닫기</button></dialog>
 <dialog id="box"><h2 id="boxTitle"></h2><div id="talk"></div><button class="plain" id="close">닫기</button></dialog>
 <script src="marubi-config.js"></script>
 <script>
@@ -127,43 +139,56 @@ function sure_(label,job){const b=el('button','plain erase',label);let on;b.oncl
   clearTimeout(on);on=0;b.disabled=true;b.textContent='지우는 중…';try{await job()}catch(x){b.textContent=plain(x);b.disabled=false}};return b}
 const plain=e=>String(e.message||e).replace(/^(Error|Exception):\s*/,'');
 let saved=[];
-async function info(){const r=await call('teacherInfo');saved=r.saved;live=r.live;$('photoBox').hidden=!r.photoReady;$('tryit').disabled=$('tryit2').disabled=!live.length;$('tryNote').textContent=live.length?'새 탭에서 지금 올라가 있는 주제로 열립니다.':'주제를 먼저 올리면 누를 수 있어요.';
+let lessons=[];
+async function info(){const r=await call('teacherInfo'),now=r.version>=4;lessons=r.lessons||[];saved=[];const seen={};
+  lessons.forEach(l=>{const k=l.subject+l.title+l.period;if(!seen[k]){seen[k]=1;saved.push(l)}});
+  $('oldServer').hidden=now;$('topic').querySelector('.main').disabled=!now;
   $('aiNow').textContent=r.ai?({claude:'Claude',openai:'OpenAI',gemini:'Gemini 시험용'}[r.ai.provider])+' 연결됨 · 키 끝자리 '+r.ai.last4+(r.ai.model?' · '+r.ai.model:'')+(r.ai.provider==='gemini'?' · 학생은 들어올 수 없어요':''):'아직 연결하지 않았어요';
-  $('delKey').hidden=!r.ai;if(r.ai){$('prov').value=r.ai.provider;$('gnote').hidden=r.ai.provider!=='gemini'}$('ccode').value=r.classCode;
-  if(!$('tsub').length){r.subjects.forEach(s=>$('tsub').add(new Option(s,s)));$('tsub').value=saved.length?saved[0].subject:'과학'}
-  $('saved').textContent='';$('saved').add(new Option('새로 쓰기',''));saved.forEach((t,i)=>$('saved').add(new Option(t.subject+' · '+t.title,i)));
-  $('live').textContent=r.live.length?'지금 학생 화면: '+r.live.map(l=>l.cls+' '+l.title).join(' / '):'아직 올린 주제가 없어요.'}
+  $('delKey').hidden=!r.ai;if(r.ai){$('prov').value=r.ai.provider;$('gnote').hidden=r.ai.provider!=='gemini'}
+  if(!$('tsub').length){$('tsub').add(new Option('고르기',''));r.subjects.forEach(s=>$('tsub').add(new Option(s,s)))}
+  $('saved').textContent='';$('saved').add(new Option('새로 쓰기',''));saved.forEach((t,i)=>$('saved').add(new Option(t.subject+' '+t.period+'차시 · '+t.title,i)));drawLessons()}
+const kind=c=>c==='교사시연'?'교사 시연':c;
+const where=l=>kind(l.cls)+' '+l.subject+' '+l.period+'차시';
+function drawLessons(){const box=$('lessonList');box.textContent='';if(!lessons.length)box.append(el('p','note','아직 연 수업이 없어요. 위에서 첫 수업을 열어 보세요.'));
+  lessons.forEach(l=>{const c=el('div','lesson'+(l.open?'':' off')),b=el('div','b'),add=(t,k,f)=>{const x=el('button',k,t);x.type='button';x.onclick=()=>f(x);b.append(x)};
+    c.append(el('p','note',where(l)+(l.open?'':' · 닫힘')),el('p','t',l.title),el('p','n',l.code));
+    add('학생처럼 써 보기','',()=>tryIt(l));if(l.open)add('코드 크게 보기','plain',()=>showCode(l));
+    add(l.open?'닫기':'다시 열기','plain',async x=>{x.disabled=true;try{await call('setLesson',l.id,!l.open);await info()}catch(e){x.textContent=plain(e)}});
+    c.append(b);box.append(c)})}
+function showCode(l){$('showWhat').textContent=where(l)+' · '+l.title;$('showCode').textContent=l.code;$('show').showModal()}
+$('showClose').onclick=()=>$('show').close();
 const form=(id,msg,job)=>$(id).onsubmit=async e=>{e.preventDefault();const b=$(id).querySelector('.main,button');b.disabled=true;$(msg).textContent='잠시만요…';
   try{$(msg).textContent=await job()}catch(x){$(msg).textContent=plain(x)}b.disabled=false};
 for(let i=1;i<=15;i++){const l=el('label'),b=el('input');b.type='checkbox';b.value=i;b.setAttribute('aria-label',i+'반');l.append(b,el('span','',i));$('tcls').append(l)}
-$('tgrade').onchange=()=>{$('tclsBox').hidden=!$('tgrade').value};
-function picked(){const g=$('tgrade').value;if(!g)return '';const c=[...$('tcls').querySelectorAll('input:checked')].map(b=>g+'-'+b.value);if(!c.length)throw new Error('올릴 반을 하나 이상 골라 주세요.');return c.join(',')}
+$('demo').onchange=()=>{const d=$('demo').checked;$('demoNote').hidden=!d;$('gradeBox').hidden=$('tclsBox').hidden=d;$('tgrade').required=!d};
+const step=n=>{$('tper').value=Math.min(99,Math.max(1,(Number($('tper').value)||1)+n))};$('perUp').onclick=()=>step(1);$('perDn').onclick=()=>step(-1);
+for(const ev of ['dragover','dragleave','drop'])$('photoBox').addEventListener(ev,e=>{e.preventDefault();$('photoBox').classList.toggle('over',ev==='dragover');if(ev==='drop')take(e.dataTransfer.files[0])});
+function picked(){const g=$('tgrade').value;const c=[...$('tcls').querySelectorAll('input:checked')].map(b=>g+'-'+b.value);if(!c.length)throw new Error('반을 하나 이상 골라 주세요.');return c}
 let shot={src:'',id:''};
-function setShot(src,id,note){shot={src,id:id||''};$('phMore').hidden=!src;$('pimg').hidden=!src;if(src)$('pimg').src=src;else $('pimg').removeAttribute('src');$('pickPhoto').textContent=src?'다른 사진으로 바꾸기':'사진 올리기';$('tnote').value=note||'';preview()}
+function setShot(src,id,note){shot={src,id:id||''};$('phMore').hidden=!src;$('pimg').hidden=!src;if(src)$('pimg').src=src;else $('pimg').removeAttribute('src');$('pickPhoto').textContent=src?'다른 사진으로 바꾸기':'사진 고르기';$('tnote').value=note||'';preview()}
 // 올리기 전에 줄인다. 다시 그리면서 사진에 숨은 위치 정보도 사라진다
 async function shrink(file){let img;try{img=await createImageBitmap(file)}catch(e){throw new Error('열 수 없는 사진이에요. JPG나 PNG로 해 주세요.')}
   for(let side=1280;side>=480;side-=200){const k=Math.min(1,side/Math.max(img.width,img.height)),c=el('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);
     for(const q of [.82,.68]){const d=c.toDataURL('image/jpeg',q);if(d.length<270000)return d}}throw new Error('사진이 너무 커요.')}
 async function take(file){if(!file)return;$('phNote').textContent='사진을 준비하는 중…';try{setShot(await shrink(file));$('phNote').textContent='사진을 넣었어요. 설명을 적어 두면 마루비가 더 잘 되묻습니다.'}catch(e){$('phNote').textContent=plain(e)}}
 $('pickPhoto').onclick=()=>$('file').click();$('file').onchange=()=>{take($('file').files[0]);$('file').value=''};
-addEventListener('paste',e=>{if($('topic').hidden||$('app').hidden||$('photoBox').hidden)return;const f=[...(e.clipboardData?.files||[])].find(f=>f.type.startsWith('image/'));if(f){e.preventDefault();take(f)}});
+addEventListener('paste',e=>{if($('topic').hidden||$('app').hidden)return;const f=[...(e.clipboardData?.files||[])].find(f=>f.type.startsWith('image/'));if(f){e.preventDefault();take(f)}});
 $('dropPhoto').onclick=()=>{setShot('');$('phNote').textContent='사진을 뺐어요.'};
 $('askPhoto').onclick=async()=>{const b=$('askPhoto');b.disabled=true;$('phNote').textContent='AI가 사진을 보는 중…';try{$('tnote').value=await call('describePhoto',shot.src);$('phNote').textContent='초안이에요. 틀린 곳은 고쳐 주세요.'}catch(e){$('phNote').textContent=plain(e)}b.disabled=false};
 const preview=()=>{$('ptitle').textContent=$('ttitle').value||'주제가 여기에 보여요';$('pdesc').textContent=$('tdesc').value||(shot.src?'':'상황이나 사진이 여기에 보여요')};
 $('ttitle').oninput=$('tdesc').oninput=preview;preview();
-form('topic','tmsg',async()=>{const c=await call('publishTopic',{cls:picked(),subject:$('tsub').value,title:$('ttitle').value,desc:$('tdesc').value,core:$('tcore').value,note:$('tnote').value,photo:shot.src&&!shot.id?shot.src:'',photoId:shot.id});await info();return c.join(', ')+'에 올렸어요. 이제 "학생처럼 써 보기"를 눌러 보세요.'});
+form('topic','tmsg',async()=>{const c=await call('openLesson',{demo:$('demo').checked,classes:$('demo').checked?[]:picked(),period:$('tper').value,subject:$('tsub').value,title:$('ttitle').value,desc:$('tdesc').value,core:$('tcore').value,note:$('tnote').value,photo:shot.src&&!shot.id?shot.src:'',photoId:shot.id});await info();
+  $('made').hidden=false;$('codes').replaceChildren(...c.map(m=>{const d=el('div','code');d.append(el('span','',kind(m.cls)+' '+$('tsub').value+' '+$('tper').value+'차시'),el('b','',m.code));return d}));return '수업을 열었어요. 입장 코드는 오른쪽과 아래 목록에 있어요.'});
 form('ai','amsg',async()=>{const key=$('key').value;$('key').value='';await call('saveKey',{provider:$('prov').value,key,model:$('model').value});await info();return '연결을 확인하고 저장했어요.'});
-form('cc','cmsg',async()=>{await call('saveClassCode',$('ccode').value);return '바꿨어요. 이미 들어온 학생도 새 코드로 다시 들어와야 해요.'});
-$('saved').onchange=()=>{const t=saved[$('saved').value]||{subject:$('tsub').value,title:'',desc:'',core:''};$('tsub').value=t.subject;$('ttitle').value=t.title;$('tdesc').value=t.desc;$('tcore').value=t.core;setShot('');if(t.photo){const p=t.photo;$('phNote').textContent='사진을 불러오는 중…';call('photo',p).then(src=>{if((saved[$('saved').value]||{}).photo===p){setShot(src,p,t.note);$('phNote').textContent='지난번 사진이에요.'}}).catch(e=>{$('phNote').textContent=plain(e)})}};
+$('saved').onchange=()=>{const t=saved[$('saved').value]||{subject:'',title:'',desc:'',core:'',period:1};$('tsub').value=t.subject;$('tper').value=t.period;$('made').hidden=true;$('ttitle').value=t.title;$('tdesc').value=t.desc;$('tcore').value=t.core;setShot('');if(t.photo){const p=t.photo;$('phNote').textContent='사진을 불러오는 중…';call('photo',p).then(src=>{if((saved[$('saved').value]||{}).photo===p){setShot(src,p,t.note);$('phNote').textContent='지난번 사진이에요.'}}).catch(e=>{$('phNote').textContent=plain(e)})}};
 $('prov').onchange=()=>{$('gnote').hidden=$('prov').value!=='gemini'};
 // 선생님 코드를 주소에 남기지 않고 새 탭에 한 번만 건넨다
-let live=[];$('tryit').onclick=$('tryit2').onclick=()=>{const c=(live.find(l=>/^\d-\d+$/.test(l.cls))||{cls:'2-3'}).cls;
-  try{sessionStorage.setItem('marubi_try',JSON.stringify({code:$('code').value,cls:c}))}catch(e){}
-  window.open('marubi.html','_blank');try{sessionStorage.removeItem('marubi_try')}catch(e){}};
+function tryIt(l){try{sessionStorage.setItem('marubi_try',JSON.stringify({code:$('code').value,id:l.id}))}catch(e){}
+  window.open('marubi.html','_blank');try{sessionStorage.removeItem('marubi_try')}catch(e){}}
 let sure;$('delKey').onclick=async()=>{if(!sure){sure=setTimeout(()=>{sure=0;$('delKey').textContent='연결 끊기'},4000);$('delKey').textContent='한 번 더 누르면 끊어요';return}
   clearTimeout(sure);sure=0;$('delKey').textContent='연결 끊기';try{await call('removeKey');await info();$('amsg').textContent='연결을 끊었어요.'}catch(x){$('amsg').textContent=plain(x)}};
 function view(v){document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));
-  $('filter').hidden=$('list').hidden=v!=='see';$('empty').style.display=v==='see'?'':'none';$('set').hidden=v==='see';$('topic').hidden=$('prev').hidden=v!=='topic';$('set').classList.toggle('three',v==='topic');$('ai').hidden=$('cc').hidden=v!=='ai'}
+  $('filter').hidden=$('list').hidden=v!=='see';$('empty').style.display=v==='see'?'':'none';$('set').hidden=v==='see';$('topic').hidden=$('prev').hidden=v!=='topic';$('set').classList.toggle('three',v==='topic');$('ai').hidden=v!=='ai';$('lessons').hidden=v!=='topic'}
 $('tabs').onclick=e=>{if(e.target.dataset.v)view(e.target.dataset.v)};view('see');
 const again=()=>refresh().catch(e=>{$('time').textContent=plain(e)});
 // 선생님이 원할 때만 이 브라우저에 코드를 30일 동안 둔다

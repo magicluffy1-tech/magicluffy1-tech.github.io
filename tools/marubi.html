@@ -45,7 +45,6 @@ label,legend{font-weight:700}.soft{color:var(--soft);font-size:15px}.bad{color:v
 #quest{position:relative;background:linear-gradient(100deg,#d5f7e6,#d8f2fc);margin:14px 16px 0;border-radius:20px;padding:13px 18px 14px 46px;display:flex;flex-wrap:wrap;gap:2px 12px;align-items:center}#quest::before{content:"";position:absolute;left:19px;top:20px;width:12px;height:12px;border-radius:50%;background:#ffc14d;box-shadow:0 0 0 5px #ffd98a66,0 0 16px 5px #ffcf7a}#quest h2{flex-basis:100%;font-size:15px;font-weight:400;color:#3c5663}#anchor{flex:1 1 220px;font:800 21px/1.35 var(--say)}
 #swap{background:#fff;color:var(--ink);font-size:15px;min-height:44px;padding:7px 14px}
 #talk{flex:1;display:flex;flex-direction:column;min-height:0}
-#fresh{background:var(--sunny);padding:9px 18px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
 #chat{flex:1;min-height:0;overflow-y:auto;padding:18px 18px 8px;display:flex;flex-direction:column;gap:12px}
 .msg{max-width:min(84%,600px);padding:12px 17px;border-radius:20px;white-space:pre-wrap;font-size:18px}
 .bot{background:#fff;box-shadow:0 4px 16px #0284c717;border-bottom-left-radius:5px}.me{align-self:flex-end;background:linear-gradient(135deg,#c4f3e6,#c9ebfb);color:var(--ink);border-bottom-right-radius:5px}
@@ -56,8 +55,6 @@ label,legend{font-weight:700}.soft{color:var(--soft);font-size:15px}.bad{color:v
 #frames{display:flex;flex-wrap:wrap;gap:8px}#frames button{background:var(--sunny);color:var(--ink);font-size:16px}
 .write{display:flex;gap:10px;align-items:flex-end}.write textarea{flex:1;font-size:18px}.write button{min-height:56px}
 .under{display:flex;justify-content:space-between;align-items:center;gap:10px}.under button{white-space:nowrap}
-#wait{position:fixed;inset:0;background:radial-gradient(circle at 18% 22%,#fef0bfcc 0,transparent 42%) fixed,radial-gradient(circle at 84% 16%,#bae6fdb3 0,transparent 46%) fixed,radial-gradient(circle at 12% 88%,#99f6e499 0,transparent 48%) fixed,radial-gradient(circle at 90% 92%,#c7e9ff99 0,transparent 44%) fixed,linear-gradient(135deg,#f0f9ff,#f7fbfd) fixed;display:grid;place-content:center;justify-items:center;gap:12px;text-align:center;padding:24px}
-#wait .body{height:min(46vh,380px)}#wait strong{font:800 clamp(24px,4vw,34px)/1.35 var(--say)}
 .again{align-self:center;font-size:15px;color:var(--soft);background:#ffffffb3;border-radius:999px;padding:4px 16px}.two2{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 #caseBody{display:flex;gap:14px;align-items:flex-start}#caseBody p{flex:1 1 200px}#pic{padding:0;min-height:0;border-radius:14px;background:none;flex:0 1 auto;max-width:46%;overflow:hidden}#pic img{display:block;max-width:100%;max-height:26vh;border-radius:14px}#pic.only{max-width:100%;margin:auto}#pic.only img{max-height:34vh}
 #big{background:none;width:auto;max-width:96vw;overflow:visible}#big[open]{display:grid;gap:10px;justify-items:center}#big img{max-width:96vw;max-height:82vh;border-radius:16px;background:#fff}
@@ -70,9 +67,9 @@ dialog{border:0;padding:0;border-radius:24px;width:min(600px,94vw);max-height:94
 @media (max-width:480px){.msg{font-size:17px}#chat{padding:14px 12px 6px}.write button{padding:9px 14px}}
 @media (min-width:760px){#gate{grid-template-columns:minmax(300px,440px) minmax(380px,460px);gap:0 5vw;align-items:center}.hello h1{font-size:clamp(44px,5.4vw,60px)}.hello p{font-size:20px}.hello .body{height:min(56vh,500px);margin:14px auto 0}#gateForm{padding-top:28px}}
 .hello h1 b{font-weight:inherit;background:linear-gradient(120deg,#0f766e,#0369a1);-webkit-background-clip:text;background-clip:text;color:transparent}
-.hello .body,#wait .body{animation:float 5s ease-in-out infinite alternate}@keyframes float{to{transform:translateY(-10px)}}
+.hello .body{animation:float 5s ease-in-out infinite alternate}@keyframes float{to{transform:translateY(-10px)}}
 .tip{display:flex;gap:16px;background:#e6f5fcb3;border-radius:18px;padding:12px 16px 12px 18px;font-size:15px;color:#37505f}.tip::before{content:"";flex:none;width:10px;height:10px;margin-top:7px;border-radius:50%;background:#ffc14d;box-shadow:0 0 0 4px #ffd98a66,0 0 12px 4px #ffcf7a}
-#gateForm input:not([type=radio]),#gateForm select{background:#ffffffd9;border-radius:16px}#gateError:empty{display:none}
+#gateForm input:not([type=radio]),#gateForm select{background:#ffffffd9;border-radius:16px}#gateError:empty{display:none}#adultBox{display:flex;gap:11px;align-items:center;background:#ffedcc;border-radius:16px;padding:10px 15px;font-size:16px;cursor:pointer}#gateForm #adult{width:24px;height:24px;min-height:0;flex:none;accent-color:#0f6f86}#gateForm #code{font-size:22px;font-weight:700;letter-spacing:.06em}#gateForm #code::placeholder{font-size:16px;font-weight:400;letter-spacing:0;color:#5b6b78}
 </style>
 </head>
 <body>
@@ -80,10 +77,10 @@ dialog{border:0;padding:0;border-radius:24px;width:min(600px,94vw);max-height:94
 <main id="gate">
  <div class="hello"><h1><b>마루비</b> 질문 톡</h1><p>질문 있는 수업, 첫 시간을 여는 대화</p><span class="body" aria-hidden="true"></span></div>
  <form id="gateForm">
-  <div><label for="code">입장 코드</label><input id="code" required autocomplete="off"></div>
-  <div class="two"><div><label for="grade">학년</label><select id="grade" required></select></div><div><label for="room">반</label><select id="room" required></select></div></div>
+  <div><label for="code">입장 코드</label><input id="code" required autocomplete="off" inputmode="numeric" placeholder="선생님이 알려 준 숫자 여섯 자리"></div>
   <fieldset><legend>모둠</legend><div class="pick" id="pick"></div></fieldset>
   <p class="tip"><span>마루비는 사람이 아니라 AI예요. 답 대신 질문을 건네고, 가끔 틀리기도 해요. 대화는 선생님이 볼 수 있으니 이름이나 연락처는 쓰지 마세요.</span></p>
+  <label id="adultBox" hidden><input id="adult" type="checkbox"> 저는 교사(만 18세 이상)이고, 교사 시연에 참여합니다</label>
   <p class="bad" id="gateError" role="alert"></p>
   <button id="enterBtn">들어가기</button>
  </form>
@@ -97,7 +94,6 @@ dialog{border:0;padding:0;border-radius:24px;width:min(600px,94vw);max-height:94
   <ul id="path" aria-label="내가 던진 질문"></ul>
   </section>
  <section id="talk">
-  <div id="fresh" hidden><strong>선생님이 새 주제를 올렸어요.</strong><button id="goFresh">새 주제 열기</button></div>
   <main id="chat" aria-live="polite"></main>
   <footer id="foot">
    <div id="frames" hidden><button>왜 ~일까?</button><button>만약 ~라면?</button><button>~와 ~는 무엇이 다를까?</button></div>
@@ -105,7 +101,6 @@ dialog{border:0;padding:0;border-radius:24px;width:min(600px,94vw);max-height:94
    <div class="under"><span class="soft" id="status"></span><span class="two2"><button class="plain" id="newBtn" hidden>새 대화</button><button class="plain" id="noteBtn" disabled>질문 노트</button></span></div>
   </footer>
  </section>
- <div id="wait" hidden><span class="body" aria-hidden="true"></span><strong>선생님이 주제를 올리면<br>바로 시작해요</strong><p>화면을 켜 둔 채 모둠 친구들과 기다려 주세요.</p></div>
 </div>
 
 <dialog id="big"><img id="bigImg" alt="오늘의 주제 사진"><button id="bigClose">닫기</button></dialog>
@@ -138,19 +133,18 @@ window.google = { script: { get run() {
 </script>
 <script>
 const $ = id => document.getElementById(id);
-let topic, next, session, said = [], busy = false, ended = false, moodTimer;
+let topic, session, said = [], busy = false, ended = false, moodTimer;
 const el = (tag, cls, text) => { const e = document.createElement(tag); e.className = cls || ''; e.textContent = text ?? ''; return e; };
 
-for (const id of ['grade', 'room']) $(id).add(new Option('고르기', ''));
-for (let i = 1; i <= 3; i++) $('grade').add(new Option(i + '학년', i));
-for (let i = 1; i <= 15; i++) $('room').add(new Option(i + '반', i));
 for (let i = 1; i <= 10; i++) {
   const l = el('label'), r = el('input');
   r.type = 'radio'; r.name = 'num'; r.value = i; r.required = true; r.setAttribute('aria-label', i + '모둠');
   l.append(r, el('span', '', i)); $('pick').append(l);
 }
-const cls = () => $('grade').value + '-' + $('room').value;
-const group = () => cls() + ' ' + (document.querySelector('[name=num]:checked') || {}).value + '모둠';
+const num = () => (document.querySelector('[name=num]:checked') || {}).value || '';
+let tryId = '';
+const adult = () => $('adult').checked;
+const group = () => topic.cls + ' ' + (tryId ? '시험' : num() + '모둠');
 
 function server(name, ...args) {
   return new Promise((ok, no) => {
@@ -199,7 +193,7 @@ const canStart = t => realThought(t) || (/[?？]\s*$/.test(t) && (t.match(/[가-
 function refresh() {
   const t = $('text').value.trim(), first = !said.length;
   $('send').disabled = busy || ended || !t || (first && !canStart(t));
-  $('swap').disabled = $('goFresh').disabled = busy;
+  $('swap').disabled = busy;
   $('text').disabled = ended;
   $('noteBtn').disabled = first; $('newBtn').hidden = first; $('newBtn').disabled = busy;
   if (first) $('status').textContent = '궁금한 점은 물음표로 끝내고, 생각은 15자 이상 적어요.';
@@ -226,7 +220,7 @@ async function comeBack() {
   busy = true; refresh();
   const wait = bubble('지난 대화를 찾는 중…', 'bot wait');
   try {
-    const r = await server('resume', { code: $('code').value, session: id, topicId: mine.id });
+    const r = await server('resume', { code: $('code').value, num: num(), adult: adult(), session: id, topicId: mine.id });
     if (topic !== mine) return;
     if (r) {
       session = id; $('chat').textContent = '';
@@ -252,8 +246,7 @@ function newTalk() {
   saved(''); openTopic(topic);
 }
 function openTopic(t) {
-  topic = t; $('fresh').hidden = true; $('wait').hidden = !!t;
-  if (!t) return;
+  topic = t;
   session = newId(); said = []; ended = false;
   showGoal({}); showPath(); mood(''); $('frames').hidden = true;
   $('caseTitle').textContent = t.title; $('caseDesc').textContent = t.desc; $('case').open = true; showPhoto(t);
@@ -273,7 +266,7 @@ async function send() {
   $('text').value = '';
   refresh();
   try {
-    const r = await server('talk', { code: $('code').value, group: group(), session, topicId: topic.id, text });
+    const r = await server('talk', { code: $('code').value, num: num(), adult: adult(), session, topicId: topic.id, text });
     wait.remove();
     if (r.text) mine.textContent = r.text;
     if (!r.care) {
@@ -304,11 +297,14 @@ $('gateForm').onsubmit = async e => {
   e.preventDefault();
   $('enterBtn').disabled = true; $('gateError').textContent = '';
   try {
-    const t = await server('current', $('code').value, cls());
-    $('gate').hidden = true; $('app').hidden = false; $('who').textContent = ($('who').dataset.t ? '선생님 시험 · ' : '') + group();
+    const t = await server('current', $('code').value.trim(), tryId, $('adult').checked);
+    if (!t.period) throw new Error('서버를 새 버전으로 바꾸는 중이에요. 잠시 뒤에 다시 해 주세요.');
+    $('gate').hidden = true; $('app').hidden = false;
     openTopic(t);
-    setTimeout(watch, 10000);
-  } catch (err) { $('gateError').textContent = plain(err) + (/시험하는 중/.test(plain(err)) ? ' 선생님은 선생님 화면의 "학생처럼 써 보기"를 눌러 주세요.' : ''); }
+    $('who').textContent = [t.cls, t.subject, t.period + '차시', tryId ? '선생님 시험' : num() + '모둠'].map(x => x === '교사시연' ? '교사 시연' : x).join(' · ');
+  } catch (err) {
+    if (/교사 시연용/.test(plain(err))) $('adultBox').hidden = false;
+    $('gateError').textContent = (/학년-반은/.test(plain(err)) ? '서버를 새 버전으로 바꾸는 중이에요. 잠시 뒤에 다시 해 주세요.' : plain(err)) + (/시험하는 중/.test(plain(err)) ? ' 선생님은 수업 열기의 "학생처럼 써 보기"를 눌러 주세요.' : ''); }
   $('enterBtn').disabled = false;
 };
 
@@ -318,30 +314,15 @@ try {
   sessionStorage.removeItem('marubi_try');
   if (t) {
     $('code').type = 'password'; $('code').value = t.code;
-    [$('grade').value, $('room').value] = t.cls.split('-');
+    tryId = t.id;
     document.querySelector('[name=num]').checked = true;
-    $('who').dataset.t = '1';
     $('gateForm').requestSubmit();
   }
 } catch (e) { console.log(plain(e)); }
 
-// 선생님이 주제를 올리면 넘어온다. 대화 중이면 학생이 누를 때 바꾼다.
-async function watch() {
-  if (!document.hidden && !busy) {
-    try {
-      const t = await server('current', $('code').value, cls());
-      if (t && (!topic || t.id !== topic.id)) {
-        if (!topic || (!said.length && !busy && !$('text').value.trim())) openTopic(t);
-        else { next = t; $('fresh').hidden = false; }
-      }
-    } catch (e) { console.log(plain(e)); }
-  }
-  setTimeout(watch, topic ? 30000 : 10000);
-}
-$('goFresh').onclick = () => openTopic(next);
 $('swap').onclick = async () => {
   busy = true; refresh();
-  try { showGoal(await server('swapGoal', { code: $('code').value, session, topicId: topic.id })); }
+  try { showGoal(await server('swapGoal', { code: $('code').value, num: num(), adult: adult(), session, topicId: topic.id })); }
   catch (e) { bubble(plain(e), 'fail'); }
   busy = false; refresh();
 };
@@ -381,7 +362,7 @@ $('submitNote').onclick = async () => {
   if (!learned || !nextQ) { $('noteMsg').textContent = '두 칸을 모두 적어 주세요.'; return; }
   $('submitNote').disabled = true; $('noteMsg').textContent = '보내는 중…';
   try {
-    await server('saveNote', { code: $('code').value, group: group(), session, topicId: topic.id, learned, next: nextQ });
+    await server('saveNote', { code: $('code').value, num: num(), adult: adult(), session, topicId: topic.id, learned, next: nextQ });
     $('noteMsg').textContent = '선생님께 보냈어요. 고쳐서 다시 보내도 돼요.';
   } catch (e) { $('noteMsg').textContent = plain(e); }
   $('submitNote').disabled = false;
