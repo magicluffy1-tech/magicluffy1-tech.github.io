@@ -75,6 +75,12 @@ dialog{border:0;padding:0;border-radius:24px;width:min(600px,94vw);max-height:94
 .tip{display:flex;gap:16px;background:#e6f5fcb3;border-radius:18px;padding:12px 16px 12px 18px;font-size:15px;color:#37505f}.tip::before{content:"";flex:none;width:10px;height:10px;margin-top:7px;border-radius:50%;background:#ffc14d;box-shadow:0 0 0 4px #ffd98a66,0 0 12px 4px #ffcf7a}
 #gateForm input:not([type=radio]),#gateForm select{background:#ffffffd9;border-radius:16px}#gateError:empty{display:none}#adultBox{display:flex;gap:11px;align-items:center;background:#ffedcc;border-radius:16px;padding:10px 15px;font-size:16px;cursor:pointer}#gateForm #adult{width:24px;height:24px;min-height:0;flex:none;accent-color:#0f6f86}#gateForm #code{font-size:22px;font-weight:700;letter-spacing:.06em}#gateForm #code::placeholder{font-size:16px;font-weight:400;letter-spacing:0;color:#5b6b78}
 </style>
+<style>
+.madeby{width:max-content;margin:18px auto 0;display:flex;align-items:center;gap:7px;padding:4px 12px 4px 5px;border-radius:999px;background:rgba(255,255,255,.94);color:#333;font:500 13px 'Noto Sans KR',sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.35);user-select:none}
+.madeby i{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#2e8b57;color:#fff;font:700 13px 'Noto Serif KR',serif;font-style:normal}
+.madeby b{font-weight:700}
+@media print{.madeby{display:none}}
+</style>
 </head>
 <body>
 
@@ -87,6 +93,7 @@ dialog{border:0;padding:0;border-radius:24px;width:min(600px,94vw);max-height:94
   <label id="adultBox" hidden><input id="adult" type="checkbox"> 저는 교사(만 18세 이상)이고, 교사 시연에 참여합니다</label>
   <p class="bad" id="gateError" role="alert"></p>
   <button id="enterBtn">들어가기</button>
+<div class="madeby" aria-label="Made by Cho"><i>C</i><span>Made by <b>Cho</b></span></div>
  </form>
 </main>
 
