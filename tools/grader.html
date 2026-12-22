@@ -469,7 +469,7 @@ async function callGemini({ system, parts, schema, maxTokens, onRetry, textPdf }
       for (const f of files) {
         if (f.mime === 'application/pdf') {
           let pgs = [];
-          try { pgs = await AIEngine.pdfToImages(f.data, { maxPages: 20, format: 'jpeg', scale: 1.5, quality: 0.8, skipBlank: true }); }
+          try { pgs = await AIEngine.pdfToImages(f.data, { maxPages: 20, format: 'jpeg', scale: 2, quality: 0.85, skipBlank: true }); }
           catch (e) { if (/쪽입니다/.test(e.message || '')) throw e; pgs = null; }
           if (pgs === null) conv.push(f); else if (pgs.length) conv.push(...pgs); else throw new Error('PDF의 모든 쪽이 빈 면으로 보입니다. 스캔 상태를 확인해 주세요.');
         } else conv.push(f);
