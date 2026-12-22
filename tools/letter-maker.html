@@ -163,6 +163,17 @@
   .edtb .sep { width: 1px; height: 20px; background: var(--line); margin: 0 3px; }
   .edtb .tip2 { font-size: 11.5px; color: #6a7384; margin-left: auto; }
   .edtb .sw { width: 22px; height: 22px; min-width: 22px; padding: 0; border-radius: 50%; border: 1px solid #b9c0cc; }
+  .aiedit { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; background: #f2f6ff; border: 1px solid #c9d7f5; border-radius: 10px; padding: 7px 9px; margin: 0 0 10px; }
+  .aiedit .scope { font-size: 12px; font-weight: 700; color: #2b4a9a; white-space: nowrap; }
+  .aiedit input[type=text] { flex: 1 1 260px; min-width: 200px; }
+  .aiedit .st { flex-basis: 100%; font-size: 12px; color: #55627a; margin: 0; }
+  .aiedit .st.err { color: #b3261e; }
+  .aimod { max-width: 720px; }
+  .aimod .chg { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; margin: 8px 0; font-size: 13px; line-height: 1.55; }
+  .aimod .chg label { display: block; font-weight: 700; margin-bottom: 4px; cursor: pointer; }
+  .aimod .old { color: #7b8394; text-decoration: line-through; }
+  .aimod .new { background: #eaf7ee; border-radius: 4px; padding: 1px 3px; }
+  .aimod .warn { color: #a05a00; font-size: 12px; margin-top: 4px; }
   .viewsw { display: flex; gap: 6px; margin: 0 auto 10px; width: fit-content; background: #fff; padding: 4px; border-radius: 10px; border: 1px solid var(--line); }
   .viewsw button { border: 0; background: transparent; padding: 7px 14px; border-radius: 7px; font-weight: 600; cursor: pointer; color: var(--ink); }
   .viewsw button.on { background: var(--accent); color: #fff; }
@@ -301,7 +312,7 @@
     body { background: #fff; }
     .topbar, .panel, .notice, .tip, .toast, .modal-bg { display: none !important; }
     .app { display: block; padding: 0; max-width: none; }
-    .edtb { display: none !important; }
+    .edtb, .aiedit { display: none !important; }
     .stage { background: #fff; padding: 0; border-radius: 0; overflow: visible; }
     .paper-box { width: auto !important; height: auto !important; margin: 0; }
     .sheet { transform: none !important; box-shadow: none; margin: 0; }
@@ -731,6 +742,13 @@
       <button type="button" data-c="right" title="오른쪽 맞춤">오른쪽</button>
       <button type="button" data-c="plain" title="선택한 글자의 모양을 처음대로">서식 해제</button>
       <span class="tip2">글자를 드래그해 고르고 누르세요 · 저장한 한글 파일에도 반영됩니다</span>
+    </div>
+    <div class="aiedit" id="aiedit">
+      <span class="scope" id="aiScope">범위: 문서 전체</span>
+      <input type="text" id="aiInst" placeholder="예) 더 공손하게 / 일시를 12월 30일(수)로 바꿔 / 세 줄로 줄여 줘" aria-label="AI에게 시킬 수정 내용">
+      <button type="button" class="primary" id="aiGo">AI로 고치기</button>
+      <button type="button" id="aiUndo" hidden>AI 수정 되돌리기</button>
+      <p class="st" id="aiEditSt">문단을 누르거나 문장을 드래그해 범위를 정하세요. 고르지 않으면 문서 전체가 범위입니다. 고친 내용은 비교를 보고 승인해야 들어갑니다.</p>
     </div>
     <div class="stage" id="stage">
       <div class="viewsw" id="viewSw" hidden>
@@ -2255,6 +2273,153 @@
     tb.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) run(b.dataset.c, b.dataset.v); });
     const vis = () => { tb.hidden = box1.hidden; };
     new MutationObserver(vis).observe(box1, { attributes: true, attributeFilter: ['hidden'] }); vis();
+  })();
+
+  /* ---- AI로 말로 시켜 고치기 (범위를 정하고, 비교를 본 뒤 승인) ---- */
+  (function () {
+    const bar = $('aiedit'), inst = $('aiInst'), go = $('aiGo'), undoBtn = $('aiUndo'), st = $('aiEditSt'), scopeEl = $('aiScope');
+    const SEL = 'p, li, .ttl, .slip-title, .slip-text, th, td';
+    const sheetsAll = () => [sheet, $('sheet2')];
+    let lastRange = null, undoStack = [];
+    const stMsg = (m, err) => { st.textContent = m; st.className = 'st' + (err ? ' err' : ''); };
+    function blocksIn() {
+      const out = [];
+      sheetsAll().forEach((sh) => sh.querySelectorAll(SEL).forEach((e) => {
+        if (e.closest('.hd, .frame') || e.querySelector('p, li, td, th, table')) return;
+        if (!e.textContent.trim()) return;
+        out.push(e);
+      }));
+      return out;
+    }
+    function scopeBlocks() {
+      const all = blocksIn(), r = lastRange;
+      if (r) {
+        const hit = all.filter((e) => r.intersectsNode(e));
+        if (hit.length) return { list: hit, picked: true };
+      }
+      return { list: all, picked: false };
+    }
+    function updScope() {
+      const sc = scopeBlocks();
+      scopeEl.textContent = sc.picked ? '범위: 고른 ' + sc.list.length + '개 문단' : '범위: 문서 전체 (' + sc.list.length + '개 문단)';
+    }
+    document.addEventListener('selectionchange', () => {
+      const s = window.getSelection();
+      if (s && s.rangeCount && inSheetNode(s.anchorNode) && inSheetNode(s.focusNode)) { lastRange = s.getRangeAt(0).cloneRange(); updScope(); }
+    });
+    function inSheetNode(n) { const e = n && (n.nodeType === 1 ? n : n.parentElement); return !!(e && sheetsAll().some((s) => s.contains(e))); }
+    $('aiScope').addEventListener('click', () => { lastRange = null; updScope(); });   // 범위 글자를 누르면 문서 전체로
+    scopeEl.title = '눌러서 “문서 전체”로 되돌리기';
+    scopeEl.style.cursor = 'pointer';
+    const vis = () => { bar.hidden = $('paperBox').hidden; if (!bar.hidden) updScope(); };
+    new MutationObserver(vis).observe($('paperBox'), { attributes: true, attributeFilter: ['hidden'] });
+    new MutationObserver(() => { lastRange = null; updScope(); }).observe(sheet, { childList: true });   // 문서를 새로 만들면 범위 초기화
+    vis();
+
+    // 날짜·요일·금액·전화·시각 같은 숫자 정보가 지시 없이 바뀌면 경고 (지시에 그 종류가 들어 있으면 바뀌는 게 당연하므로 넘어감)
+    const GUARDS = [
+      ['날짜', /\d{4}\s*[.년]\s*\d{1,2}\s*[.월]\s*\d{1,2}\s*일?|\d{1,2}\s*월\s*\d{1,2}\s*일/g, /날짜|일시|기한|까지|일자|\d\s*월|\d\s*일/],
+      ['요일', /\([월화수목금토일]\)/g, /날짜|일시|기한|요일|\d\s*월|\d\s*일/],
+      ['금액', /\d[\d,]*\s*원/g, /금액|비용|참가비|원|\d/],
+      ['전화번호', /\d{2,4}-\d{3,4}-\d{4}/g, /전화|번호|연락처|\d/],
+      ['시각', /\d{1,2}:\d{2}/g, /시간|시각|시|\d/]
+    ];
+    const norm = (k, x) => { x = x.replace(/\s+/g, ''); if (k === '날짜') { const m = /(\d{1,2})[.월](\d{1,2})/.exec(x.replace(/^\d{4}[.년]/, '')); return m ? m[1] + '-' + m[2] : x; } return x; };
+    function protectIssue(oldT, newT, instruction) {
+      const out = [];
+      GUARDS.forEach(([k, re, mention]) => {
+        if (mention.test(instruction)) return;
+        const a = (oldT.match(re) || []).map((x) => norm(k, x)), b = (newT.match(re) || []).map((x) => norm(k, x));
+        const gone = a.filter((x) => !b.includes(x)), came = b.filter((x) => !a.includes(x));
+        if (gone.length || came.length) out.push(k + ' 변경(' + (gone.join(', ') || '없음') + ' → ' + (came.join(', ') || '없음') + ')');
+      });
+      return out.length ? '지시하지 않은 ' + out.join(' · ') : '';
+    }
+    const SCHEMA = { type: 'object', properties: { items: { type: 'array', items: { type: 'object', properties: { i: { type: 'integer' }, text: { type: 'string' } }, required: ['i', 'text'] } } }, required: ['items'] };
+    function parse(text) {
+      const s = text.indexOf('{'), e = text.lastIndexOf('}');
+      if (s < 0 || e <= s) throw new Error('AI 답변 형식이 올바르지 않습니다. 다시 시도해 주세요.');
+      let o; try { o = JSON.parse(text.slice(s, e + 1)); } catch (err) { throw new Error('AI 답변 형식이 올바르지 않습니다. 다시 시도해 주세요.'); }
+      return Array.isArray(o.items) ? o.items : [];
+    }
+    function keepLabel(el, s) { return /^\S{1,3}\.\u00a0/.test(el.textContent) ? s.replace(/^(\S{1,3}\.) /, '$1\u00a0') : s; }   // “가.” 뒤의 붙는 공백 유지
+    function putText(el, newText) {          // 가장 긴 글자 덩어리의 글자 모양을 살려 문장만 바꾼다
+      const tns = [], w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let n;
+      while ((n = w.nextNode())) if (n.nodeValue.trim()) tns.push(n);
+      if (!tns.length) { el.textContent = newText; return; }
+      let main = tns[0]; tns.forEach((x) => { if (x.nodeValue.length > main.nodeValue.length) main = x; });
+      tns.forEach((x) => { if (x !== main) x.nodeValue = ''; });
+      main.nodeValue = newText;
+    }
+    function compare(changes) {
+      return new Promise((resolve) => {
+        const bg = h('div', { class: 'modal-bg' });
+        const rows = changes.map((c) => {
+          const cb = h('input', { type: 'checkbox' }); cb.checked = !c.warn;
+          const box = h('div', { class: 'chg' }, h('label', null, cb, ' ' + c.n + '번째 문단'),
+            h('div', { class: 'old' }, c.before), h('div', null, h('span', { class: 'new' }, c.after)));
+          if (c.warn) box.append(h('div', { class: 'warn' }, '⚠ ' + c.warn + ' — 확인하고 직접 체크해야 들어갑니다.'));
+          return { cb, c, box };
+        });
+        const close = (v) => { bg.remove(); resolve(v); };
+        const ok = h('button', { type: 'button', class: 'primary' }, '체크한 것 적용'), no = h('button', { type: 'button' }, '취소');
+        ok.addEventListener('click', () => close(rows.filter((r) => r.cb.checked).map((r) => r.c)));
+        no.addEventListener('click', () => close(null));
+        bg.append(h('div', { class: 'modal aimod', role: 'dialog', 'aria-modal': 'true' },
+          h('h3', null, 'AI가 고친 내용 — ' + changes.length + '곳'), ...rows.map((r) => r.box), h('div', { class: 'btns' }, ok, no)));
+        bg.addEventListener('click', (e) => { if (e.target === bg) close(null); });
+        document.body.append(bg); ok.focus();
+      });
+    }
+    async function runAi() {
+      const instruction = inst.value.trim();
+      if (!instruction) { stMsg('어떻게 고칠지 적어 주세요. 예) 더 공손하게', true); inst.focus(); return; }
+      if (!aiReady()) { $('aiSet').open = true; if (typeof revealEl === 'function') revealEl($('aiSet')); stMsg(AIEngine.isCli() ? (AIEngine.problem() || '구독 연결을 확인해 주세요.') : '설정 탭에서 AI 엔진(API 키 또는 구독)을 먼저 연결해 주세요.', true); return; }
+      const sc = scopeBlocks(), list = sc.list;
+      if (!list.length) { stMsg('고칠 문단이 없습니다.', true); return; }
+      const payload = list.map((e, k) => ({ i: k, text: e.textContent.replace(/\s+/g, ' ').trim() }));
+      if (payload.some((x) => /\d{6}-?[1-4]\d{6}|01\d-?\d{3,4}-?\d{4}/.test(x.text))) {
+        const v = await ask('개인정보처럼 보이는 글이 있습니다', ['고를 범위에 휴대전화번호나 주민등록번호처럼 보이는 글이 들어 있습니다.', '이 글은 AI 서비스(구글·앤트로픽·구독 서비스)로 전송됩니다.'], [{ label: '그래도 보내기', value: true }, { label: '취소', value: false, primary: true }]);
+        if (!v) return;
+      }
+      go.disabled = true; go.textContent = '고치는 중…'; stMsg('AI가 ' + list.length + '개 문단을 보고 고치는 중입니다. 보통 10~30초 걸립니다.');
+      try {
+        const prompt = '당신은 한국 중학교 가정통신문을 고쳐 쓰는 도우미입니다.\n아래 JSON 배열은 문서의 문단들입니다. [{"i": 번호, "text": 글}]\n\n[선생님의 수정 지시]\n' + instruction + '\n\n[규칙]\n' +
+          '- 지시에 필요한 문단만 고치고, 고치지 않을 문단은 결과에서 빼세요.\n' +
+          '- 지시하지 않은 내용은 바꾸지 마세요. 특히 날짜, 요일, 시각, 금액, 전화번호, 학교명, 이름은 지시에 있을 때만 바꾸세요.\n' +
+          '- [확인 필요] 표시가 있으면 그대로 두세요.\n' +
+          '- 말투는 학교 공문의 정중한 문체(~합니다, ~바랍니다)를 지키고, 없는 사실을 지어내지 마세요.\n' +
+          '- 번호(가. 나. 1) 등)와 "일시:" 같은 항목 이름이 있으면 그대로 유지하세요.\n' +
+          '- 각 문단은 한 줄의 글로 답하세요(줄바꿈 넣지 않기).\n\n' +
+          '[문단들]\n' + JSON.stringify(payload) + '\n\n' +
+          '반드시 JSON으로만 답하세요: {"items":[{"i":번호,"text":"고친 글"}]}';
+        const out = await callAi(prompt, SCHEMA);
+        const items = parse(out.text).filter((x) => x && Number.isInteger(x.i) && x.i >= 0 && x.i < list.length && typeof x.text === 'string' && x.text.trim() && x.text.trim() !== payload[x.i].text);
+        const seen = new Set(), changes = [];
+        items.forEach((x) => { if (seen.has(x.i)) return; seen.add(x.i); changes.push({ el: list[x.i], n: x.i + 1, before: payload[x.i].text, after: keepLabel(list[x.i], x.text.replace(/\s+/g, ' ').trim()), warn: protectIssue(payload[x.i].text, x.text, instruction) }); });
+        if (!changes.length) { stMsg('고칠 곳을 찾지 못했습니다. 지시를 더 구체적으로 적어 보세요.'); return; }
+        stMsg('비교 창에서 확인해 주세요.');
+        const picked = await compare(changes);
+        if (!picked || !picked.length) { stMsg('적용하지 않았습니다.'); return; }
+        const snap = picked.map((c) => ({ el: c.el, html: c.el.innerHTML }));
+        picked.forEach((c) => putText(c.el, c.after));
+        undoStack.push(snap); undoBtn.hidden = false; dirty = true;
+        stMsg(picked.length + '곳을 고쳤습니다. 마음에 안 들면 [AI 수정 되돌리기]를 누르세요. 날짜·요일은 저장할 때 한 번 더 점검합니다.');
+        inst.value = ''; updScope();
+      } catch (e) {
+        if (e && e.name === 'AbortError') stMsg('응답이 너무 늦어 중단했습니다. 다시 시도해 주세요.', true);
+        else if (e instanceof TypeError) stMsg('AI 서버에 연결하지 못했습니다. 인터넷 연결이나 학교 망의 차단 여부를 확인해 주세요.', true);
+        else stMsg(e.message || '알 수 없는 오류가 났습니다.', true);
+      } finally { go.disabled = false; go.textContent = 'AI로 고치기'; }
+    }
+    go.addEventListener('click', runAi);
+    inst.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); runAi(); } });
+    undoBtn.addEventListener('click', () => {
+      const snap = undoStack.pop(); if (!snap) return;
+      snap.forEach((x) => { if (x.el.isConnected) x.el.innerHTML = x.html; });
+      undoBtn.hidden = !undoStack.length; stMsg('AI 수정을 되돌렸습니다.'); updScope();
+    });
+    sheet.addEventListener('input', () => {}, { passive: true });
   })();
   $('btnRebuild').addEventListener('click', () => { dirty = false; $('notice').hidden = true; build(); });
   $('btnKeep').addEventListener('click', () => { $('notice').hidden = true; });
