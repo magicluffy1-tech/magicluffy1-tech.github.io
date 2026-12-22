@@ -250,12 +250,25 @@ $('gateForm').onsubmit = async e => {
   $('enterBtn').disabled = true; $('gateError').textContent = '';
   try {
     const t = await server('current', $('code').value, cls());
-    $('gate').hidden = true; $('app').hidden = false; $('who').textContent = group();
+    $('gate').hidden = true; $('app').hidden = false; $('who').textContent = ($('who').dataset.t ? '선생님 시험 · ' : '') + group();
     openTopic(t);
     setTimeout(watch, 10000);
-  } catch (err) { $('gateError').textContent = plain(err); }
+  } catch (err) { $('gateError').textContent = plain(err) + (/시험하는 중/.test(plain(err)) ? ' 선생님은 선생님 화면의 "학생처럼 써 보기"를 눌러 주세요.' : ''); }
   $('enterBtn').disabled = false;
 };
+
+// 선생님 화면의 '학생처럼 써 보기'로 열었을 때
+try {
+  const t = JSON.parse(sessionStorage.getItem('marubi_try') || 'null');
+  sessionStorage.removeItem('marubi_try');
+  if (t) {
+    $('code').type = 'password'; $('code').value = t.code;
+    [$('grade').value, $('room').value] = t.cls.split('-');
+    document.querySelector('[name=num]').checked = true;
+    $('who').dataset.t = '1';
+    $('gateForm').requestSubmit();
+  }
+} catch (e) { console.log(plain(e)); }
 
 // 선생님이 주제를 올리면 넘어온다. 대화 중이면 학생이 누를 때 바꾼다.
 async function watch() {
