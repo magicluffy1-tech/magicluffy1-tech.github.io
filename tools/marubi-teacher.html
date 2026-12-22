@@ -54,7 +54,7 @@ dialog{border:0;border-radius:28px;padding:24px;width:min(740px,94vw);max-height
  <div id="tclsBox" hidden><b>반 (여러 개 고를 수 있어요)</b><div class="chips" id="tcls"></div></div>
  </div><div class="card"><h2>무엇을</h2><label for="ttitle">주제</label><input id="ttitle" maxlength="80" required>
  <label for="tdesc">학생에게 보여 줄 상황</label><textarea id="tdesc" rows="4" maxlength="500" required></textarea>
- <label for="tcore">이 시간에 닿았으면 하는 생각 (학생에게 안 보임)</label><textarea id="tcore" rows="2" maxlength="400" placeholder="비워 두어도 됩니다"></textarea>
+ <label for="tcore">이 시간에 닿았으면 하는 생각 (학생에게 안 보임)</label><textarea id="tcore" rows="2" maxlength="400" placeholder="예: 열은 전도, 대류, 복사로 이동한다"></textarea><p class="note">적어 두면 학생들이 스스로 어디까지 닿았는지 모둠 카드에 ○ △ ×로 보여 줍니다.</p>
  <button class="main">학생 화면에 올리기</button><p class="error" id="tmsg" role="status"></p></div></form>
 <section id="prev"><h2>학생에게 이렇게 보여요</h2><div class="scr"><strong id="ptitle"></strong><p id="pdesc"></p></div><p class="say">주제를 읽고 떠오른 것부터 말해 줘. 무엇이 궁금해?</p><button type="button" id="tryit2">학생처럼 써 보기</button><p class="note" id="tryNote"></p></section>
 <form id="ai" autocomplete="off"><h2>AI 연결</h2><p id="aiNow" style="font-weight:700"></p>
@@ -110,6 +110,7 @@ function draw(){
     const q=g.turns.filter(t=>t.kind==='질문').map(t=>t.text);
     if(!q.length)c.append(el('p','note','아직 질문이 없어요.'));
     else{c.append(el('h3','',q.length>1?'지금 질문':'첫 질문'),el('p','q',q[q.length-1]));if(q.length>1)c.append(el('h3','','첫 질문'),el('p','',q[0]))}
+    if(g.touched){const d=el('div');d.append(el('h3','','닿은 생각 (AI가 본 참고)'),el('p','',g.touched));c.append(d)}
     if(g.learned){const d=el('div','got');d.append(el('h3','','얻어간 것'),el('p','',g.learned),el('h3','','더 파고들 질문'),el('p','',g.next));c.append(d)}
     else c.append(el('p','note','질문 노트를 아직 보내지 않았어요.'));
     const b=el('button','plain','대화 전체 보기');b.onclick=()=>open_(g);c.append(b);$('list').append(c)})}
