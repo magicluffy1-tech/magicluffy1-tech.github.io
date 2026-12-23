@@ -30,11 +30,18 @@ button.small{padding:3px 9px;font-size:13px}
 .row{display:flex;gap:12px;flex-wrap:wrap;align-items:end}.row>*{flex:1 1 220px}
 .drop{border:2px dashed #b9c4bd;border-radius:var(--radius);padding:18px;text-align:center;color:var(--muted);background:#fafbfa;cursor:pointer}
 .drop.over{border-color:var(--accent);background:#eef7f2}
-.thumbs{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
-.thumb{position:relative;width:128px;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}
-.thumb img{display:block;width:100%;height:96px;object-fit:cover}
-.thumb button{position:absolute;top:3px;right:3px;padding:0 7px;line-height:20px;font-size:13px;background:#fffd;border-radius:99px}
-.thumb span{display:block;font-size:11.5px;padding:3px 6px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.caphead{margin-top:16px;font-weight:600}
+.caps{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.cap{border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff;display:flex;flex-direction:column}
+.cap .pic{display:block;width:100%;height:140px;padding:0;border:0;border-radius:0;border-bottom:1px solid var(--line);background:#f0f3f1}
+.cap .pic img{display:block;width:100%;height:100%;object-fit:contain}
+.cap .info{padding:8px 10px;font-size:13px;display:grid;gap:4px;flex:1;align-content:start}
+.cap .top{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.cap .items{color:var(--muted);overflow-wrap:anywhere}
+.cap .wait{color:#7a4a05}.cap .done{color:var(--ok)}.cap .none{color:var(--bad)}
+#zoom{max-width:min(1200px,94vw);max-height:92vh;padding:12px;border:0;border-radius:var(--radius)}
+#zoom::backdrop{background:#000a}
+#zoom img{display:block;max-width:100%;max-height:78vh;margin:0 auto 10px}
 table{width:100%;border-collapse:collapse;font-size:14px}
 th,td{border:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:middle}
 th{background:#f0f3f1;text-align:center;white-space:nowrap}
@@ -75,12 +82,13 @@ td.amt{text-align:right;white-space:nowrap}
 
 <section class="card">
   <h2>1. 스크린샷 올리기</h2>
-  <p class="sub">여기에 끌어다 놓거나, 클릭해서 파일을 고르거나, 캡처한 뒤 <b>Ctrl+V</b>로 붙여넣으세요. 여러 장 가능합니다.</p>
-  <div class="autobox"><button id="btnWatch">캡처 자동 받기 켜기</button> <label style="font-weight:400"><input type="checkbox" id="autoRun" checked> 받으면 바로 품목 읽기</label> <span class="hint" id="watchSt">켜 두면 Win+Shift+S로 캡처한 뒤 이 창으로 돌아오는 순간 자동으로 올라옵니다.</span></div>
+  <p class="sub">여기에 끌어다 놓거나, 클릭해서 파일을 고르거나, 캡처한 뒤 <b>Ctrl+V</b>로 붙여넣으세요. 한 장씩 아래에 기록되고, 다 모은 뒤 <b>[품의내역 작성]</b>을 누르면 그때 품목을 읽어요.</p>
+  <div class="autobox"><button id="btnWatch">캡처 자동 받기 켜기</button> <span class="hint" id="watchSt">켜 두면 Win+Shift+S로 캡처한 뒤 이 창으로 돌아올 때 한 장씩 기록돼요.</span></div>
   <div class="drop" id="drop" tabindex="0">이미지를 끌어다 놓거나 클릭 · Ctrl+V 로 붙여넣기</div>
   <input type="file" id="files" accept="image/*" multiple hidden>
-  <div class="thumbs" id="thumbs"></div>
-  <div class="btns"><button class="primary" id="btnAnalyze" disabled>품의내역 작성</button><button id="btnClear" disabled>이미지 모두 지우기</button></div>
+  <div class="caphead" id="capHead" hidden></div>
+  <ol class="caps" id="thumbs"></ol>
+  <div class="btns"><button class="primary" id="btnAnalyze" disabled>품의내역 작성</button><button id="btnClear" disabled>캡처 기록 지우기</button></div>
   <div class="status" id="st" role="status"></div>
 </section>
 
@@ -102,6 +110,7 @@ td.amt{text-align:right;white-space:nowrap}
 </section>
 
 </main>
+<dialog id="zoom"><img alt="캡처 크게 보기"><button type="button">닫기</button></dialog>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="ai-engine.js"></script>
@@ -109,9 +118,10 @@ td.amt{text-align:right;white-space:nowrap}
 (function () {
 'use strict';
 var $ = function (s) { return document.querySelector(s); };
-var imgs = [];        // {name, mime, b64, url}
+var imgs = [];        // {no, name, time, mime, b64, url, state:'wait'|'done'|'none', items:[품목 이름]}
+var capNo = 0;
 var rows = [];        // {name, spec, qty, unit, unit_price}
-var busy = false, autoPending = false, autoTimer = null;
+var busy = false;
 
 function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} return null; }
 function won(n) { return (Math.round(n) || 0).toLocaleString('ko-KR'); }
@@ -148,15 +158,47 @@ function loadImage(file) {
 async function addFiles(list) {
   var arr = Array.prototype.filter.call(list, function (f) { return /^image\//.test(f.type); });
   if (!arr.length) { setSt('이미지 파일이 아닙니다.', 'err'); return; }
-  for (var i = 0; i < arr.length; i++) { try { imgs.push(await loadImage(arr[i])); } catch (e) { setSt(e.message, 'err'); } }
+  var added = 0, dup = 0, bad = '';
+  for (var i = 0; i < arr.length; i++) {
+    try {
+      var m = await loadImage(arr[i]);
+      if (imgs.some(function (x) { return x.b64 === m.b64; })) { dup++; continue; }   // 자동 받기와 Ctrl+V가 겹쳐도 한 번만
+      m.no = ++capNo; m.time = new Date().toLocaleTimeString('ko-KR', { hour: 'numeric', minute: '2-digit' }); m.state = 'wait'; m.items = [];
+      imgs.push(m); added++;
+    } catch (e) { bad = e.message; }
+  }
   renderThumbs();
+  if (busy) return;
+  if (bad) setSt(bad, 'err');
+  else if (added) setSt('캡처 ' + added + '장을 기록했어요. 더 캡처하거나 [품의내역 작성]을 눌러 주세요.', 'ok');
+  else if (dup) setSt('이미 기록한 캡처예요.');
 }
+function waiting() { return imgs.filter(function (m) { return m.state === 'wait'; }); }
 function renderThumbs() {
-  $('#thumbs').innerHTML = imgs.map(function (m, i) { return '<div class="thumb"><img src="' + m.url + '" alt=""><button data-i="' + i + '" title="제거">×</button><span>' + esc(m.name) + '</span></div>'; }).join('');
-  Array.prototype.forEach.call($('#thumbs').querySelectorAll('button'), function (b) { b.onclick = function () { imgs.splice(+b.dataset.i, 1); renderThumbs(); }; });
+  var w = waiting().length;
+  $('#capHead').hidden = !imgs.length;
+  $('#capHead').textContent = '캡처 기록 ' + imgs.length + '장' + (w ? ' (아직 안 읽은 것 ' + w + '장)' : ' (모두 읽었어요)');
+  $('#thumbs').innerHTML = imgs.map(function (m, i) {
+    var st = m.state === 'wait' ? '<div class="wait">읽기 전</div>' :
+      m.state === 'none' ? '<div class="none">품목을 찾지 못했어요</div><div><button class="small" data-re="' + i + '">다시 읽기에 넣기</button></div>' :
+      '<div class="done">' + (m.items.length ? '품목 ' + m.items.length + '개를 표에 넣었어요' : '표에 넣었어요') + '</div><div class="items">' + esc(m.items.join(', ')) + '</div>';
+    return '<li class="cap"><button class="pic" data-zoom="' + i + '" title="크게 보기"><img src="' + m.url + '" alt="캡처 ' + m.no + '"></button><div class="info"><div class="top"><span><b>' + m.no + '번</b> ' + esc(m.time) + '</span><button class="small" data-rm="' + i + '" title="기록에서 빼기 (표에 넣은 품목은 남아요)">빼기</button></div>' + st + '</div></li>';
+  }).join('');
   refresh();
 }
-function refresh() { $('#btnAnalyze').disabled = busy || !imgs.length; $('#btnClear').disabled = !imgs.length; }
+$('#thumbs').addEventListener('click', function (e) {
+  var b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.zoom) { $('#zoom img').src = imgs[+b.dataset.zoom].url; $('#zoom').showModal(); }
+  else if (busy) return;                                    // 읽는 동안에는 목록을 바꾸지 않는다
+  else if (b.dataset.rm) { imgs.splice(+b.dataset.rm, 1); renderThumbs(); }
+  else if (b.dataset.re) { imgs[+b.dataset.re].state = 'wait'; renderThumbs(); }
+});
+$('#zoom').addEventListener('click', function (e) { if (e.target.tagName !== 'IMG') this.close(); });
+function refresh() {
+  var w = waiting().length;
+  $('#btnAnalyze').disabled = busy || !w; $('#btnAnalyze').textContent = busy ? '읽는 중…' : w ? '품의내역 작성 (' + w + '장)' : '품의내역 작성';
+  $('#btnClear').disabled = busy || !imgs.length;
+}
 var drop = $('#drop');
 drop.onclick = function () { $('#files').click(); };
 $('#files').onchange = function () { addFiles(this.files); this.value = ''; };
@@ -168,7 +210,7 @@ document.addEventListener('paste', function (e) {
   for (var i = 0; i < items.length; i++) if (items[i].kind === 'file' && /^image\//.test(items[i].type)) fs.push(items[i].getAsFile());
   if (fs.length) { e.preventDefault(); addFiles(fs); }
 });
-$('#btnClear').onclick = function () { imgs = []; renderThumbs(); setSt(''); };
+$('#btnClear').onclick = function () { imgs = []; capNo = 0; renderThumbs(); setSt('캡처 기록을 지웠어요. 표에 넣은 품목은 그대로 있어요.'); };
 
 /* ---------- AI 호출 ---------- */
 var PROMPT = '다음 이미지는 온라인 쇼핑몰의 장바구니 또는 주문 화면 스크린샷입니다.\n' +
@@ -178,13 +220,14 @@ var PROMPT = '다음 이미지는 온라인 쇼핑몰의 장바구니 또는 주
   '- spec: 색상/사이즈 등 옵션 정보 (없으면 빈 문자열 "")\n' +
   '- qty: 수량 (숫자만)\n' +
   '- unit: 단위, 화면에 명시되어 있지 않으면 "개"\n' +
-  '- amount: 해당 항목에 표시된 금액(원), 숫자만 (쉼표/원 표시 제외)\n\n' +
+  '- amount: 해당 항목에 표시된 금액(원), 숫자만 (쉼표/원 표시 제외)\n' +
+  '- image: 그 항목이 나온 이미지의 순서 (첫 번째 이미지는 1)\n\n' +
   '규칙:\n' +
   '- 할인금액, 쿠폰, 합계/총 주문금액 같은 항목은 제외하세요.\n' +
   '- "배송비"(배송료·택배비 포함)가 0원보다 크게 화면에 표시되어 있다면, 그 화면의 상품 항목들 뒤에 별도의 한 줄로 추가하세요(이미지마다 배송비가 있으면 각각 추가): name은 "배송비", spec은 "", qty는 1, unit은 "건", amount는 배송비 금액.\n' +
   '- 배송비가 0원이거나 화면에 없다면 배송비 항목은 아예 포함하지 마세요.\n' +
   '- 여러 장의 이미지가 주어지면 모든 이미지의 항목을 순서대로 하나의 배열로 합치세요.\n\n' +
-  '예시 형식: [\n  {"name": "모나미 네임펜F 12색 세트", "spec": "", "qty": 8, "unit": "개", "amount": 100000},\n  {"name": "배송비", "spec": "", "qty": 1, "unit": "건", "amount": 3000}\n]';
+  '예시 형식: [\n  {"name": "모나미 네임펜F 12색 세트", "spec": "", "qty": 8, "unit": "개", "amount": 100000, "image": 1},\n  {"name": "배송비", "spec": "", "qty": 1, "unit": "건", "amount": 3000, "image": 1}\n]';
 
 function parseItems(text) {
   var s = String(text || '').replace(/^\s*```(?:json)?\s*|\s*```\s*$/gi, '').trim();
@@ -227,10 +270,10 @@ async function callGeminiApi(key, model, parts) {
   throw lastErr || new Error('사용할 수 있는 모델이 없어요.');
 }
 
-async function extract() {
+async function extract(list) {
   if (AIEngine.isCli()) {
     if (!AIEngine.ready()) throw new Error(AIEngine.problem() || '구독 연결을 확인해 주세요.');
-    var files = imgs.map(function (m) { return { mime: m.mime, data: m.b64 }; });
+    var files = list.map(function (m) { return { mime: m.mime, data: m.b64 }; });
     if (!files.every(function (f) { return AIEngine.canSee(f.mime); })) throw new Error('이 구독 모델·연결 도우미로는 사진을 읽을 수 없어요. 연결 도우미를 최신 버전으로 바꾸거나 AI 엔진을 Gemini API로 바꿔 주세요.');
     var t = await AIEngine.call({ prompt: PROMPT, files: files, json: true, onProgress: function (m) { setSt(m); } });
     return parseItems(t);
@@ -238,37 +281,38 @@ async function extract() {
   var key = $('#apikey').value.trim();
   if (!key) throw new Error('Gemini API 키를 입력하거나 AI 엔진에서 구독 모델을 선택해 주세요.');
   var model = $('#model').value.trim() || 'gemini-3.8-flash';
-  var parts = [{ text: PROMPT }].concat(imgs.map(function (m) { return { inline_data: { mime_type: m.mime, data: m.b64 } }; }));
+  var parts = [{ text: PROMPT }].concat(list.map(function (m) { return { inline_data: { mime_type: m.mime, data: m.b64 } }; }));
   return parseItems(await callGeminiApi(key, model, parts));
 }
 
 $('#btnAnalyze').onclick = analyze;
 async function analyze() {
-  if (busy || !imgs.length) return;
-  busy = true; refresh(); setSt('분석 중이에요… 잠시만 기다려 주세요.');
+  var list = waiting();
+  if (busy || !list.length) return;
+  busy = true; refresh(); setSt('캡처 ' + list.length + '장을 읽고 있어요… 잠시만 기다려 주세요.');
   try {
-    var items = await extract(), n = 0;
+    var items = await extract(list), n = 0;
+    list.forEach(function (m) { m.items = []; });
     items.forEach(function (it) {
-      var qty = num(it.qty) || 1, amount = num(it.amount);
-      rows.push({ name: String(it.name || '').trim(), spec: String(it.spec || '').trim(), qty: qty, unit: String(it.unit || '개').trim() || '개', unit_price: Math.round(amount / qty) });
+      var name = String(it.name || '').trim(), qty = num(it.qty) || 1, amount = num(it.amount);
+      if (!name) return;
+      rows.push({ name: name, spec: String(it.spec || '').trim(), qty: qty, unit: String(it.unit || '개').trim() || '개', unit_price: Math.round(amount / qty) });
+      var from = list.length === 1 ? list[0] : list[num(it.image) - 1]; if (from) from.items.push(name);
       n++;
     });
+    var known = list.some(function (m) { return m.items.length; });   // AI가 이미지 번호를 빠뜨리면 '못 찾음'으로 단정하지 않는다
+    list.forEach(function (m) { m.state = m.items.length || (n && !known) ? 'done' : 'none'; });
     renderRows();
-    if (n) { setSt(n + '개 항목을 표에 추가했어요. 내용이 맞는지 확인하세요.', 'ok'); imgs = []; renderThumbs(); }
-    else setSt('화면에서 품목을 찾지 못했어요. 상품과 금액이 보이게 다시 캡처해 주세요.', 'err');
-  } catch (e) { setSt('분석 실패: ' + (e && e.message || e), 'err'); }
-  busy = false; refresh();
-  if (autoPending && imgs.length) scheduleAuto();
+    var miss = list.filter(function (m) { return m.state === 'none'; }).map(function (m) { return m.no + '번'; });
+    if (!n) setSt('캡처에서 품목을 찾지 못했어요. 상품과 금액이 보이게 다시 캡처해 주세요.', 'err');
+    else if (miss.length) setSt(n + '개 품목을 표에 넣었어요. ' + miss.join(', ') + ' 캡처에서는 품목을 찾지 못했어요.', 'err');
+    else setSt(n + '개 품목을 표에 넣었어요. 내용이 맞는지 확인하세요.', 'ok');
+  } catch (e) { setSt('읽기 실패: ' + (e && e.message || e) + ' (캡처 기록은 그대로 있어요)', 'err'); }
+  busy = false; renderThumbs();
 }
-
 
 /* ---------- 캡처 자동 받기 (클립보드 감시) ---------- */
 var watching = false, lastSig = '', watchTimer = null, reading = false;
-function scheduleAuto() {
-  if (!$('#autoRun').checked) return;
-  autoPending = true; clearTimeout(autoTimer);
-  autoTimer = setTimeout(function () { if (busy) return; autoPending = false; analyze(); }, 1800);
-}
 async function sigOf(blob) {
   var b = new Uint8Array(await blob.arrayBuffer()), h = 2166136261 >>> 0, step = Math.max(1, Math.floor(b.length / 4000));
   for (var i = 0; i < b.length; i += step) { h ^= b[i]; h = Math.imul(h, 16777619) >>> 0; }
@@ -291,8 +335,6 @@ async function pollClipboard(first) {
     if (first) return;                       // 켠 순간 이미 들어 있던 캡처는 건너뜀
     var f = new File([blob], '캡처 ' + new Date().toLocaleTimeString('ko-KR') + '.png', { type: blob.type });
     await addFiles([f]);
-    setSt('캡처를 받았어요.' + ($('#autoRun').checked ? ' 곧 품목을 읽습니다…' : ' [품의내역 작성]을 눌러 주세요.'), 'ok');
-    scheduleAuto();
   } catch (e) {
     if (e && e.name === 'NotAllowedError' && /permission|denied/i.test(e.message || '')) { stopWatch(); $('#watchSt').textContent = '클립보드 읽기가 허용되지 않았어요. 주소창 왼쪽 자물쇠에서 허용해 주세요.'; }
   } finally { reading = false; }
@@ -304,7 +346,7 @@ $('#btnWatch').onclick = async function () {
   try { await navigator.clipboard.read(); } catch (e) { if (e && e.name === 'NotAllowedError') { $('#watchSt').textContent = '클립보드 읽기를 허용해 주세요. (주소창 알림에서 “허용”)'; return; } }
   watching = true; lastSig = ''; $('#btnWatch').textContent = '캡처 자동 받기 끄기'; $('#btnWatch').classList.add('on');
   await pollClipboard(true);
-  $('#watchSt').textContent = '켜짐 — 캡처(Win+Shift+S)한 뒤 이 창으로 돌아오면 자동으로 올라옵니다.';
+  $('#watchSt').textContent = '켜짐: 한 장 캡처(Win+Shift+S)할 때마다 이 창으로 한 번 돌아오면 기록돼요.';
   watchTimer = setInterval(function () { pollClipboard(false); }, 1200);
 };
 window.addEventListener('focus', function () { setTimeout(function () { pollClipboard(false); }, 150); });
@@ -388,7 +430,7 @@ $('#btnGm').onclick = function () {
   var title = $('#title').value.trim() || '○○○ 물품 구입', total = updTotal();
   var first = (rows[0].name || '품목1') + (rows.length > 1 ? ' 외 ' + (rows.length - 1) + '건' : '');
   $('#gmTitle').value = title;
-  $('#gmBody').value = '1. 관련: (근거 문서를 입력하세요)\n2. ' + corePhrase(title) + ' 관련 물품을 다음과 같이 구입하고자 합니다.\n    가. 품명: ' + first + '\n    나. 금액: ' + won(total) + '원\n끝.';
+  $('#gmBody').value = '1. 관련: (근거 문서를 입력하세요)\n2. ' + corePhrase(title) + ' 관련 물품을 다음과 같이 구입하고자 합니다.\n    가. 품명: ' + first + '\n    나. 금액: ' + won(total) + '원.  끝.';
   $('#gmCard').hidden = false; $('#gmCard').scrollIntoView({ behavior: 'smooth' });
 };
 $('#btnCopy').onclick = async function () {
