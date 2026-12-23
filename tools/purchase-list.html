@@ -94,7 +94,7 @@ td.amt{text-align:right;white-space:nowrap}
 
 <section class="card">
   <h2>2. 품목내역</h2>
-  <p class="sub">표는 직접 고칠 수 있어요. 예상단가·수량을 바꾸면 금액이 다시 계산됩니다. 엑셀은 학교장터 품목내역 양식 그대로 저장되어 바로 올릴 수 있어요. (배송비도 한 줄로 들어갑니다)</p>
+  <p class="sub">표는 직접 고칠 수 있어요. 예상단가·수량을 바꾸면 금액이 다시 계산됩니다. 엑셀은 업로드용 품목내역(통합) 양식(.xls)으로 저장되어 바로 올릴 수 있어요. (배송비도 한 줄로 들어갑니다)</p>
   <div class="row" style="margin-bottom:10px"><div><label for="title">제목 <span class="hint">(기안문 제목 그대로, 예: 미술 실습재료 구입)</span></label><input type="text" id="title" placeholder="예: 미술 실습재료 구입"></div></div>
   <div class="scroll"><table id="tbl"><thead><tr><th>순번</th><th>내용</th><th>규격</th><th>수량</th><th>단위</th><th>예상단가</th><th>예상금액</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
   <div class="total" id="total">합계: 0원</div>
@@ -111,8 +111,6 @@ td.amt{text-align:right;white-space:nowrap}
 
 </main>
 <dialog id="zoom"><img alt="캡처 크게 보기"><button type="button">닫기</button></dialog>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="ai-engine.js"></script>
 <script>
 (function () {
@@ -372,54 +370,69 @@ $('#rows').addEventListener('input', function (e) {
 $('#rows').addEventListener('click', function (e) { var b = e.target.closest('[data-del]'); if (b) { rows.splice(+b.dataset.del, 1); renderRows(); } });
 $('#btnAdd').onclick = function () { rows.push({ name: '', spec: '', qty: 1, unit: '개', unit_price: 0 }); renderRows(); };
 
-/* ---------- 엑셀 ---------- */
 function stamp() { var d = new Date(), p = function (n) { return String(n).padStart(2, '0'); }; return d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()); }
-function plainRows() { return rows.map(function (r, i) { return { n: i + 1, name: r.name, spec: r.spec, qty: num(r.qty), unit: r.unit, price: num(r.unit_price), amt: num(r.qty) * num(r.unit_price) }; }); }
+function plainRows() { return rows.map(function (r) { return { name: String(r.name).trim(), spec: String(r.spec).trim(), unit: String(r.unit).trim(), qty: num(r.qty), price: num(r.unit_price) }; }); }
 function saveBlob(blob, name) { var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000); }
-// 학교장터(S2B) 품목내역 양식과 같은 모양: 1행 제목, 3행 머리글, 4행부터 품목 / C열(S2B물품번호)·I열(수수료)은 비워 두고 숨김
-async function buildS2B(data) {
-  var wb = new ExcelJS.Workbook(), ws = wb.addWorksheet('Sheet1');
-  var W = [7.25, 66.875, 0, 11.75, 17.75, 13.375, 22.25, 24.625, 0.125];
-  W.forEach(function (w, i) { ws.getColumn(i + 1).width = w; });
-  ws.getColumn(3).width = 0.1; ws.getColumn(3).hidden = true;
-  var line = { style: 'thin', color: { argb: 'FFA4A4A5' } }, box = { left: line, right: line, top: line, bottom: line };
-  var dark = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF59595B' } };
-  var hf = { name: 'Dotum', size: 9, bold: true, color: { argb: 'FFFFFFFF' } }, nf = { name: 'Dotum', size: 9, color: { argb: 'FF000000' } };
-  ws.mergeCells('A1:I1'); ws.mergeCells('A2:I2');
-  var c1 = ws.getCell('A1'); c1.value = '품목내역';
-  for (var c = 1; c <= 9; c++) { var a = ws.getCell(1, c); a.font = hf; a.fill = dark; a.border = box; a.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true }; ws.getCell(2, c).border = box; }
-  ['순번', '* 내용', 'S2B물품번호', '규격', '수량', '단위', '예상단가', '* 예상금액', '수수료'].forEach(function (h, i) {
-    var a = ws.getCell(3, i + 1); a.value = h; a.font = hf; a.fill = dark; a.border = box; a.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
-  });
+/* ---------- 엑셀: 업로드용 '품목내역(통합)' 양식(.xls, Excel 97-2003) ----------
+   업로드되는 원본 파일의 서식 기록(글꼴·색·칸 서식·칸 너비)을 틀로 쓰고 품목만 새로 채운다.
+   시트 '품목내역', 1행 머리글: 내용 | 규격 | 단위 | 수량 | 예상단가, 2행부터 품목 */
+var XLS_TPL = {
+  book: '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ACAALQAgABWscMjJwDEAkwIZABEACgABMgAwACUAIAAtACAAFaxwyMnAMgCTAhkAEgAKAAEyADAAJQAgAC0AIAAVrHDIycAzAJMCGQATAAoAATIAMAAlACAALQAgABWscMjJwDQAkwIZABQACgABMgAwACUAIAAtACAAFaxwyMnANQCTAhkAFQAKAAEyADAAJQAgAC0AIAAVrHDIycA2AJMCGQAWAAoAATQAMAAlACAALQAgABWscMjJwDEAkwIZABcACgABNAAwACUAIAAtACAAFaxwyMnAMgCTAhkAGAAKAAE0ADAAJQAgAC0AIAAVrHDIycAzAJMCGQAZAAoAATQAMAAlACAALQAgABWscMjJwDQAkwIZABoACgABNAAwACUAIAAtACAAFaxwyMnANQCTAhkAGwAKAAE0ADAAJQAgAC0AIAAVrHDIycA2AJMCGQAcAAoAATYAMAAlACAALQAgABWscMjJwDEAkwIZAB0ACgABNgAwACUAIAAtACAAFaxwyMnAMgCTAhkAHgAKAAE2ADAAJQAgAC0AIAAVrHDIycAzAJMCGQAfAAoAATYAMAAlACAALQAgABWscMjJwDQAkwIZACAACgABNgAwACUAIAAtACAAFaxwyMnANQCTAhkAIQAKAAE2ADAAJQAgAC0AIAAVrHDIycA2AJMCDQAiAAQAARWscMjJwDEAkwINACMABAABFaxwyMnAMgCTAg0AJAAEAAEVrHDIycAzAJMCDQAlAAQAARWscMjJwDQAkwINACYABAABFaxwyMnANQCTAg0AJwAEAAEVrHDIycA2AJMCCwAoAAMAAb2s4Kw4u5MCCQApAAIAAcSssMCTAgkAKgACAAGYsGjAkwIJACsAAgABVLqoupMCBAAsgAX/kwIJAC0AAgAB9Ly10ZMCEQAuAAYAASTBhbogAE3RpMK40pMCDQAvAAQAAUDBIABV1njHkwIEADCAA/+TAgQAMYAG/5MCDwAyAAUAAfDFsKwctCAAQMGTAgkAMwACAAGUxn3FkwIJADQAAgABhccluJMCCQA1AAIAARzIqbqTAg0ANgAEAAEcyKm6IAAxAJMCDQA3AAQAARzIqbogADIAkwINADgABAABHMipuiAAMwCTAg0AOQAEAAEcyKm6IAA0AJMCCQA6AAIAAYvITMeTAgkAOwACAAGczSW4kwIEADyABP+TAgQAPYAH/5MCBAAAgAD/kgDiADgAWVlbAP///wCkpKUAAAAAANPU2AD//wAA/wD/AAD//wCAAAAAAIAAAAAAgACAgAAAgACAAACAgADAwMAAgICAAJmZ/wCZM2YA///MAMz//wBmAGYA/4CAAABmzADMzP8AAACAAP8A/wD//wAAAP//AIAAgACAAAAAAICAAAAA/wAAzP8AzP//AMz/zAD//5kAmcz/AP+ZzADMmf8A/8yZADNm/wAzzMwAmcwAAP/MAAD/mQAA/2YAAGZmmQCWlpYAADNmADOZZgAAMwAAMzMAAJkzAACZM2YAMzOZADMzMwA=',
+  sheet: 'CQgQAAAGEABaT80HyQACAAYIAAANAAIAAQAMAAIAZAAPAAIAAQARAAIAAAAQAAgA/Knx0k1iUD9fAAIAAQAqAAIAAAArAAIAAACCAAIAAQCAAAgAAAAAAAAAAAAlAgQAAAD/AIEAAgDBBBQAAAAVAAAAgwACAAAAhAACAAAAJgAIAAAAAAAAAOg/JwAIAAAAAAAAAOg/KAAIAAAAAAAAAPA/KQAIAAAAAAAAAPA/oQAiAAEAZAABAAEAAQACACwBLAEAAAAAAADgPwAAAAAAAOA/AQBVAAIACAB9AAwAAAAEAAAODwACAAAA',
+  tail: 'PgISALYGAAAAAEAAAAAAAAAAQwAAAB0ADwADAQAEAAAAAQABAAcABAQ='
+};
+function buildXls(data) {
+  var bytes = function (b64) { return Array.from(atob(b64), function (c) { return c.charCodeAt(0); }); };
+  var u16 = function (n) { return [n & 255, n >> 8 & 255]; }, u32 = function (n) { return u16(n & 65535).concat(u16(n >>> 16)); };
+  var f64 = function (n) { return Array.from(new Uint8Array(new Float64Array([n]).buffer)); };
+  var rec = function (t, b) { return u16(t).concat(u16(b.length), b); };
+  var uni = function (s) { var o = []; for (var i = 0; i < s.length; i++) o.push(s.charCodeAt(i) & 255, s.charCodeAt(i) >> 8); return o; };
+  // 글자 모음(SST): 8224바이트가 넘으면 글자 사이에서 CONTINUE로 나눈다
+  var strs = [], idx = {}, refs = 0;
+  var sid = function (s) { s = String(s).slice(0, 2000); refs++; if (!Object.prototype.hasOwnProperty.call(idx, s)) { idx[s] = strs.length; strs.push(s); } return idx[s]; };
+  var label = function (r, c, xf, s) { return s === '' ? rec(0x201, u16(r).concat(u16(c), u16(xf))) : rec(0xfd, u16(r).concat(u16(c), u16(xf), u32(sid(s)))); };
+  var number = function (r, c, xf, n) { return rec(0x203, u16(r).concat(u16(c), u16(xf), f64(n))); };
+  // 내용 칸은 줄을 바꿔 보여 주므로 줄 수에 맞춰 행 높이를 잡는다
+  var lines = function (s) { var n = 1, w = 0; String(s).split(' ').forEach(function (t) { var k = 0; for (var i = 0; i < t.length; i++) k += t.charCodeAt(i) > 255 ? 2 : 1; if (w && w + 1 + k > 15) { n++; w = 0; } w += (w ? 1 : 0) + k; while (w > 15) { n++; w -= 15; } }); return n; };
+  var rowRec = function (r, h) { return rec(0x208, u16(r).concat(u16(0), u16(5), u16(h), [0, 0, 0, 0], u16(0x100), u16(15))); };
+  var heads = [], cells = [];
+  heads.push(rowRec(0, 255));
+  ['내용', '규격', '단위', '수량', '예상단가'].forEach(function (t, c) { cells.push(label(0, c, c ? 63 : 62, t)); });
   data.forEach(function (d, k) {
-    var r = 4 + k, vals = [d.n, d.name, null, d.spec, d.qty, d.unit, d.price, d.amt, null];
-    vals.forEach(function (v, i) {
-      var a = ws.getCell(r, i + 1); if (v !== null && v !== '') a.value = v;
-      a.font = nf; a.border = box;
-      a.alignment = { horizontal: i === 1 || i === 3 ? 'left' : (i >= 4 && i !== 5 ? 'right' : 'center'), vertical: 'middle', wrapText: i === 1 };
-      if (i === 4 || i === 6 || i === 7) a.numFmt = '#,##0';
-    });
+    var r = k + 1; heads.push(rowRec(r, Math.min(8000, Math.max(255, 225 * lines(d.name)))));
+    cells.push(label(r, 0, 64, d.name), label(r, 1, 65, d.spec), label(r, 2, 66, d.unit), number(r, 3, 67, d.qty), number(r, 4, 67, d.price));
   });
-  return new Blob([await wb.xlsx.writeBuffer()], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+  var sheet = bytes(XLS_TPL.sheet).concat(rec(0x200, u32(0).concat(u32(data.length + 1), u16(0), u16(5), u16(0))));
+  for (var b = 0; b <= data.length; b += 32) {                       // 행 기록과 칸 기록은 32행씩 묶는다
+    heads.slice(b, b + 32).forEach(function (h) { sheet = sheet.concat(h); });
+    cells.slice(b * 5, (b + 32) * 5).forEach(function (c) { sheet = sheet.concat(c); });
+  }
+  sheet = sheet.concat(bytes(XLS_TPL.tail), rec(0xa, []));
+  var sst = [], part = u32(refs).concat(u32(strs.length)), first = true;
+  strs.forEach(function (s) { var x = u16(s.length).concat([1], uni(s)); if (part.length + x.length > 8224) { sst = sst.concat(rec(first ? 0xfc : 0x3c, part)); first = false; part = []; } part = part.concat(x); });
+  sst = sst.concat(rec(first ? 0xfc : 0x3c, part));
+  var name = uni('품목내역'), book = bytes(XLS_TPL.book), after = rec(0x8c, [82, 0, 82, 0]).concat(sst, rec(0xa, []));
+  var pos = book.length + 4 + 8 + name.length + after.length;
+  var wb = book.concat(rec(0x85, u32(pos).concat([0, 0, 4, 1], name)), after, sheet);
+  while (wb.length < 4096) wb.push(0);
+  // 묶음 파일(CFB): 머리 1칸 + FAT + 목록 + 본문
+  var SEC = 512, nW = Math.ceil(wb.length / SEC), nF = 1; while (nF * 128 < nF + 1 + nW) nF++;
+  var out = new Uint8Array(SEC * (1 + nF + 1 + nW)), dv = new DataView(out.buffer), END = 0xfffffffe, FREE = 0xffffffff;
+  out.set([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]); dv.setUint16(24, 0x3e, true); dv.setUint16(26, 3, true); dv.setUint16(28, 0xfffe, true); dv.setUint16(30, 9, true); dv.setUint16(32, 6, true);
+  dv.setUint32(44, nF, true); dv.setUint32(48, nF, true); dv.setUint32(56, 4096, true); dv.setUint32(60, END, true); dv.setUint32(68, END, true);
+  for (var i = 0; i < 109; i++) dv.setUint32(76 + i * 4, i < nF ? i : FREE, true);
+  for (i = 0; i < nF * 128; i++) dv.setUint32(SEC + i * 4, i < nF ? 0xfffffffd : i === nF ? END : i < nF + nW ? i + 1 : i === nF + nW ? END : FREE, true);
+  var dir = SEC * (1 + nF), ent = function (k, n, type, child, start, size) { var o = dir + k * 128; for (var j = 0; j < n.length; j++) dv.setUint16(o + j * 2, n.charCodeAt(j), true); dv.setUint16(o + 64, n ? n.length * 2 + 2 : 0, true); out[o + 66] = type; out[o + 67] = 1; dv.setUint32(o + 68, FREE, true); dv.setUint32(o + 72, FREE, true); dv.setUint32(o + 76, child, true); dv.setUint32(o + 116, start, true); dv.setUint32(o + 120, size, true); };
+  ent(0, 'Root Entry', 5, 1, END, 0); ent(1, 'Workbook', 2, FREE, nF + 1, wb.length); ent(2, '', 0, FREE, 0, 0); ent(3, '', 0, FREE, 0, 0);
+  out.set(wb, SEC * (2 + nF));
+  return new Blob([out], { type: 'application/vnd.ms-excel' });
 }
-function buildS2BPlain(data) { // ExcelJS를 못 불러왔을 때: 서식 없이 같은 칸 배치
-  var aoa = [['품목내역'], [''], ['순번', '* 내용', 'S2B물품번호', '규격', '수량', '단위', '예상단가', '* 예상금액', '수수료']];
-  data.forEach(function (d) { aoa.push([d.n, d.name, '', d.spec, d.qty, d.unit, d.price, d.amt, '']); });
-  var ws = XLSX.utils.aoa_to_sheet(aoa); ws['!cols'] = [7.25, 66.875, 0.1, 11.75, 17.75, 13.375, 22.25, 24.625, 0.125].map(function (w) { return { wch: w }; });
-  ws['!merges'] = [{ s: { r: 0, c: 0 }, e: { r: 0, c: 8 } }, { s: { r: 1, c: 0 }, e: { r: 1, c: 8 } }];
-  var wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Sheet1');
-  return new Blob([XLSX.write(wb, { bookType: 'xlsx', type: 'array' })], { type: 'application/octet-stream' });
-}
-$('#btnXlsx').onclick = async function () {
-  if (!rows.length) { alert('표에 항목이 없어요.'); return; }
-  var data = plainRows(), name = '품목내역_' + stamp() + '.xlsx';
+$('#btnXlsx').onclick = function () {
+  var data = plainRows().filter(function (d) { return d.name; }), skipped = rows.length - data.length;
+  if (!data.length) { alert('표에 항목이 없어요.'); return; }
   try {
-    if (window.ExcelJS) { saveBlob(await buildS2B(data), name); setSt('학교장터 양식 그대로 엑셀을 저장했어요.', 'ok'); }
-    else if (window.XLSX) { saveBlob(buildS2BPlain(data), name); setSt('서식 라이브러리를 못 불러와 간단한 양식으로 저장했어요. 칸 배치는 같습니다.', 'ok'); }
-    else {
-      var csv = '\ufeff' + data.map(function (d) { return [d.n, d.name, '', d.spec, d.qty, d.unit, d.price, d.amt, ''].map(function (v) { return '"' + String(v).replace(/"/g, '""') + '"'; }).join(','); }).join('\r\n');
-      saveBlob(new Blob([csv], { type: 'text/csv' }), name.replace('.xlsx', '.csv')); setSt('엑셀 라이브러리를 불러오지 못해 CSV로 저장했어요.', 'err');
-    }
+    saveBlob(buildXls(data), '품목내역통합_' + stamp() + '.xls');
+    setSt('업로드용 품목내역(통합) 엑셀을 저장했어요.' + (skipped ? ' 내용이 빈 ' + skipped + '줄은 뺐어요.' : ''), 'ok');
   } catch (e) { setSt('엑셀 저장 실패: ' + (e && e.message || e), 'err'); }
 };
 
