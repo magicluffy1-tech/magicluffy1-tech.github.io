@@ -117,6 +117,10 @@ dialog{border:0;border-radius:8px;padding:24px;max-height:92vh;color:var(--ink)}
   .sum{margin-left:0;width:100%;justify-content:space-between}.foot .btn.main{width:100%}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+.madeby{width:max-content;margin:28px auto 0;display:flex;align-items:center;gap:7px;padding:4px 12px 4px 5px;border-radius:999px;background:rgba(255,255,255,.94);color:#333;font:500 13px 'Noto Sans KR',sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.35);user-select:none}
+.madeby i{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#2e8b57;color:#fff;font:700 13px 'Noto Serif KR',serif;font-style:normal}
+.madeby b{font-weight:700}
+@media print{.madeby{display:none}}
 </style>
 </head>
 <body>
@@ -156,6 +160,7 @@ dialog{border:0;border-radius:8px;padding:24px;max-height:92vh;color:var(--ink)}
   </div>
   <div class="copy"><button class="btn main" data-copy="title">제목 복사</button><button class="btn main" data-copy="body">개요 복사</button></div>
   <p class="small">기안 화면의 제목 칸과 개요 칸에 하나씩 붙여 넣으세요. 서식 없는 글자만 들어가요. 문장을 직접 고칠 수 있고, 다 지우면 자동 문장으로 돌아가요.</p>
+  <div class="madeby" aria-label="Made by Cho"><i>C</i><span>Made by <b>Cho</b></span></div>
 </div></aside>
 </div>
 
