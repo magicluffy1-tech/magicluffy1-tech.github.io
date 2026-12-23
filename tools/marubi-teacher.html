@@ -30,6 +30,9 @@ body{font-size:16px}textarea{resize:vertical}.note{color:var(--soft);font-size:1
 #made{display:grid;gap:8px}#codes{display:grid;gap:8px}.code{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:10px 16px}.code b{font-size:26px;letter-spacing:.06em;color:var(--blue);margin-left:auto}
 #stdList,#stdPicked{display:grid;gap:7px}#stdBox{display:grid;gap:8px}#stdList{max-height:300px;overflow:auto;border:1.5px solid var(--line);border-radius:14px;padding:8px}#stdList label{display:grid;grid-template-columns:24px 1fr;gap:8px;font-weight:400;font-size:15px;line-height:1.5;cursor:pointer;padding:5px;border-radius:10px;margin:0}#stdList label:hover{background:#e6f5fc}#stdList input{width:20px;height:20px;min-height:0;margin:2px 0 0;accent-color:#0f6f86}#stdList b,#stdPicked b{color:var(--blue)}
 #stdPicked div{display:flex;gap:8px;align-items:flex-start;background:#e6f5fc;border-radius:14px;padding:9px 12px;font-size:15px}#stdPicked p{flex:1;margin:0}#stdPicked button{min-height:32px;padding:2px 10px;font-size:14px}
+#lib{width:min(1160px,96vw)}#libTop,#libBar{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-bottom:10px}#libBar{justify-content:flex-start;flex-wrap:wrap}#libGrade{display:flex;gap:8px}#libGrade label{white-space:nowrap}#libGrade span{padding:8px 16px}#libBar select{flex:1 1 240px;max-width:420px}
+#libList{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr))}#libList button{display:grid;grid-template-rows:auto 1fr;padding:0;overflow:hidden;text-align:left;background:#fff;color:var(--ink);border:1.5px solid var(--line);border-radius:18px;font-weight:400;box-shadow:none}#libList button:hover,#libList button:focus-visible{border-color:#0f6f86}
+#libList img,#libList .none{width:100%;height:165px;object-fit:cover;object-position:50% 40%;display:grid;place-items:center;background:#e6f5fc;color:var(--soft);font-size:15px}#libList span{padding:12px 14px 14px;display:grid;gap:5px;align-content:start}#libList b{font-size:17px;line-height:1.4}#libList small{color:var(--soft);font-size:14px;line-height:1.5}
 #startBox{border:0;padding:0;display:grid;gap:2px}#startBox legend{font-weight:700;padding:0}#startBox .keep{font-weight:400}
 #wall{width:min(1100px,96vw)}#wallList{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));margin:14px 0}#wallList div{background:#eef9fb;border-radius:20px;padding:16px 18px}#wallList button{min-height:36px;padding:3px 12px;font-size:14px;margin-top:8px}#wallList b{color:var(--soft);font-size:16px}#wallList .wq{font-size:24px;font-weight:800;line-height:1.35;color:var(--blue);margin:4px 0 8px}#wallList .we{font-size:18px;margin:3px 0}
 #tune{border:1.5px solid var(--line);border-radius:16px;padding:4px 14px}#tune summary{cursor:pointer;font-weight:700;padding:9px 0;color:var(--blue)}#tune>div{display:grid;gap:8px;padding-bottom:12px}
@@ -70,6 +73,7 @@ dialog{border:0;border-radius:28px;padding:24px;width:min(740px,94vw);max-height
 <p id="oldServer" hidden><b>서버를 새 버전으로 바꿔야 해요.</b> Apps Script의 Code.gs를 받은 새 파일로 바꾸고, setup을 실행한 뒤, 배포 관리에서 새 버전으로 배포해 주세요. <span id="oldWhat"></span></p>
 <div id="set">
 <form id="topic"><div class="card"><h2>어느 수업</h2>
+ <button type="button" id="libBtn">준비된 주제에서 고르기</button>
  <label for="saved">지난 수업 불러오기</label><select id="saved"></select>
  <label class="keep"><input id="demo" type="checkbox"> 다른 선생님들과 시연하기</label><p class="note" id="demoNote" hidden>선생님들이 각자 기기에서 학생 화면을 써 볼 수 있어요. 어른만 참여하고, 코드는 24시간 뒤 저절로 닫힙니다.</p>
  <div class="pair"><div id="gradeBox"><label for="tgrade">학년</label><select id="tgrade" required><option value="">고르기</option><option value="1">1학년</option><option value="2">2학년</option><option value="3">3학년</option></select></div><div><label for="tsub">교과</label><select id="tsub" required></select></div></div>
@@ -83,7 +87,7 @@ dialog{border:0;border-radius:28px;padding:24px;width:min(740px,94vw);max-height
  </div><div class="card"><h2>무엇을</h2><label for="ttitle">주제</label><input id="ttitle" maxlength="80" required>
  <label for="tdesc">학생에게 보여 줄 상황 (문장이나 사진, 둘 다 됩니다)</label><textarea id="tdesc" rows="4" maxlength="500" placeholder="예: 한여름 야외 야구장은 관중석이 뜨겁고, 비가 오면 경기가 취소됩니다."></textarea>
  <p class="note" id="descTip" role="status" hidden></p><div id="photoBox"><input type="file" id="file" accept="image/*" hidden><button type="button" class="plain" id="pickPhoto">사진 고르기</button><p class="note" id="phNote">파일을 고르거나, 여기로 끌어 놓거나, 캡처한 그림을 Ctrl+V로 붙여 넣으세요. 학생 얼굴이나 이름이 보이는 사진은 쓰지 마세요.</p>
- <div id="phMore" hidden><label for="tnote">사진 설명 (마루비만 봅니다)</label><textarea id="tnote" rows="3" maxlength="400" placeholder="마루비는 이 설명으로 사진을 이해합니다"></textarea><div class="pair"><button type="button" class="plain" id="askPhoto">AI로 설명 쓰기</button><button type="button" class="plain" id="dropPhoto">사진 빼기</button></div></div></div>
+ <div id="phMore" hidden><label for="tnote">사진 설명 (마루비만 봅니다)</label><textarea id="tnote" rows="3" maxlength="400" placeholder="마루비는 이 설명으로 사진을 이해합니다"></textarea><div class="pair"><button type="button" class="plain" id="swapPic" hidden></button><button type="button" class="plain" id="askPhoto">AI로 설명 쓰기</button><button type="button" class="plain" id="dropPhoto">사진 빼기</button></div></div></div>
  <label for="tcore">이 시간에 닿았으면 하는 생각 (학생에게 안 보임)</label><textarea id="tcore" rows="2" maxlength="400" placeholder="예: 열은 전도, 대류, 복사로 이동한다"></textarea><p class="note">적어 두면 학생들이 스스로 어디까지 닿았는지 모둠 카드에 ○ △ ×로 보여 줍니다.</p>
   <fieldset id="startBox"><legend>수업의 시작</legend><label class="keep"><input type="radio" name="start" value="경험" checked> 겪은 이야기로 열기 (편하게 이야기하다가 궁금함이 나오게)</label><label class="keep"><input type="radio" name="start" value="생각"> 생각 적고 열기 (처음 생각과 까닭을 먼저 적게)</label></fieldset>
  <details id="tune"><summary>마루비 조절</summary><div>
@@ -109,6 +113,8 @@ dialog{border:0;border-radius:28px;padding:24px;width:min(740px,94vw);max-height
  <p id="testMsg" role="status"></p><div id="testList"></div></section><section id="lessons"><h2>열어 둔 수업</h2><div id="lessonList"></div></section><div id="list"></div><p id="empty" hidden>아직 들어온 질문이 없어요.<br>수업을 열고 학생들에게 입장 코드를 알려 주세요.</p></div>
 <dialog id="show"><p id="showWhat"></p><p id="showCode"></p><p>hanultari.kr 에서 <b>마루비 질문 톡</b>을 열고 이 숫자를 넣으세요</p><button class="plain" id="showClose">닫기</button></dialog>
 <dialog id="wall"><h2>우리가 꺼낸 이야기</h2><p class="note" id="wallNote"></p><div id="wallList"></div><button class="plain" id="wallClose">닫기</button></dialog>
+<dialog id="lib"><div id="libTop"><h2>준비된 주제</h2><button type="button" class="plain" id="libClose">닫기</button></div>
+<div id="libBar"><div class="chips" id="libGrade"></div><select id="libUnit" aria-label="단원"></select></div><p class="note" id="libMsg" role="status"></p><div id="libList"></div></dialog>
 <dialog id="box"><h2 id="boxTitle"></h2><div id="talk"></div><button class="plain" id="close">닫기</button></dialog>
 <script src="marubi-config.js"></script>
 <script>
@@ -217,7 +223,7 @@ const step=n=>{$('tper').value=Math.min(99,Math.max(1,(Number($('tper').value)||
 for(const ev of ['dragover','dragleave','drop'])$('photoBox').addEventListener(ev,e=>{e.preventDefault();$('photoBox').classList.toggle('over',ev==='dragover');if(ev==='drop')take(e.dataTransfer.files[0])});
 function picked(){const g=$('tgrade').value;const c=[...$('tcls').querySelectorAll('input:checked')].map(b=>g+'-'+b.value);if(!c.length)throw new Error('반을 하나 이상 골라 주세요.');return c}
 let shot={src:'',id:''};
-function setShot(src,id,note){shot={src,id:id||''};$('phMore').hidden=!src;$('pimg').hidden=!src;if(src)$('pimg').src=src;else $('pimg').removeAttribute('src');$('pickPhoto').textContent=src?'다른 사진으로 바꾸기':'사진 고르기';$('tnote').value=note||'';preview()}
+function setShot(src,id,note){$('swapPic').hidden=true;shot={src,id:id||''};$('phMore').hidden=!src;$('pimg').hidden=!src;if(src)$('pimg').src=src;else $('pimg').removeAttribute('src');$('pickPhoto').textContent=src?'다른 사진으로 바꾸기':'사진 고르기';$('tnote').value=note||'';preview()}
 // 올리기 전에 줄인다. 다시 그리면서 사진에 숨은 위치 정보도 사라진다
 async function shrink(file){let img;try{img=await createImageBitmap(file)}catch(e){throw new Error('열 수 없는 사진이에요. JPG나 PNG로 해 주세요.')}
   for(let side=1280;side>=480;side-=200){const k=Math.min(1,side/Math.max(img.width,img.height)),c=el('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);
@@ -232,7 +238,7 @@ $('ttitle').oninput=$('tdesc').oninput=preview;preview();
 // 학생에게 보이는 글에 개념 이름이나 '설명해 보세요'가 있으면, 겪은 이야기 대신 교과서 말이 나오기 쉽다
 function descTip(){const t=$('ttitle').value+' '+$('tdesc').value,words=new Set($('ban').value.split(/[,\n]/).map(x=>x.trim()).filter(Boolean));
   stds.forEach(x=>(x[1].match(/[가-힣]{2,}(?:, ?[가-힣]{2,})+/g)||[]).forEach(m=>m.split(',').forEach(w=>words.add(w.trim().replace(/(으로|로|와|과|을|를|이|가|은|는)$/,'')))));
-  const hit=[...words].filter(w=>w.length>1&&t.includes(w)),cmd=/설명해|서술|말해 ?보|써 ?보|정리해/.test(t);
+  const hit=[...words].filter(w=>w.length>1&&!['생물','지진','전기'].includes(w)&&t.includes(w)),cmd=/설명해|서술|말해 ?보|써 ?보|정리해/.test(t);
   $('descTip').hidden=!hit.length&&!cmd;$('descTip').style.color='#9a4a00';
   $('descTip').textContent=(hit.length?'학생에게 보이는 글에 "'+hit.join(', ')+'"이 들어 있어요. ':'')+(cmd?'"설명해 보세요" 같은 시키는 말이 있어요. ':'')+'처음부터 보이면 겪은 이야기 대신 교과서 말이 나오기 쉬우니, 눈에 보이는 장면만 적어 보세요.'}
 ['ttitle','tdesc','ban'].forEach(id=>$(id).addEventListener('input',descTip));
@@ -279,6 +285,21 @@ $('testCopy').onclick=async()=>{const l=lessons.find(x=>x.id===testId)||{},mk=v=
   const t='마루비 시험 · '+(l.title||'')+'\n'+$('testMsg').textContent+'\n\n'+runs.filter(x=>x.reply).map(x=>'['+x.name+'] 선생님 '+mk(x.me)+' / AI '+mk(x.ai)+' '+(x.why||'')+'\n학생: '+x.say.join(' → ')+'\n마루비: '+x.reply).join('\n\n');
   try{await navigator.clipboard.writeText(t);$('testCopy').textContent='복사했어요'}catch(e){$('testCopy').textContent='복사 안 됨'}setTimeout(()=>{$('testCopy').textContent='결과 복사'},2500)};
 $('testSave').onclick=async()=>{const b=$('testSave');b.disabled=true;b.textContent='저장하는 중…';try{await call('saveTest',testId,runs.filter(x=>x.reply).map(({name,say,reply,rule,ai,why,me})=>({name,say,reply,rule,ai,why,me})));b.textContent='저장했어요'}catch(e){b.textContent=plain(e)}setTimeout(()=>{b.textContent='시트에 저장';b.disabled=false},2500)};
+// 준비된 주제: 드라이브의 과학 토론 주제를 장면 글로 다듬고, 그림의 답 글자를 가려 둔 것
+let topics=null,libG=2;
+async function drawLib(){if(!topics){$('libMsg').textContent='주제를 불러오는 중…';try{const x=await fetch('marubi-topics.json');if(!x.ok)throw 0;topics=(await x.json()).topics}catch(e){$('libMsg').textContent='주제를 불러오지 못했어요. 새로고침해 주세요.';return}}
+  $('libGrade').replaceChildren(...[1,2].map(g=>{const l=el('label'),i=el('input');i.type='radio';i.name='libg';i.checked=g===libG;i.onchange=()=>{libG=g;$('libUnit').textContent='';drawLib()};l.append(i,el('span','',g+'학년 과학'));return l}));
+  const mine=topics.filter(t=>t.grade===libG);if(!$('libUnit').length)[...new Set(mine.map(t=>t.unit))].forEach(u=>$('libUnit').add(new Option(mine.find(t=>t.unit===u).no+'. '+u,u)));
+  $('libMsg').textContent='고르면 성취기준, 상황, 그림이 모두 채워집니다. 고쳐서 써도 됩니다.';
+  $('libList').replaceChildren(...mine.filter(t=>t.unit===$('libUnit').value).map(t=>{const b=el('button'),s=el('span');b.type='button';
+    if(t.pic){const i=el('img');i.src='marubi-topics/'+t.pic+'.webp';i.alt='';i.loading='lazy';b.append(i)}else b.append(el('div','none','그림 없음'));
+    s.append(el('b','',t.title),el('small','',t.scene));b.append(s);b.onclick=()=>useTopic(t);return b}))}
+$('libUnit').onchange=drawLib;$('libBtn').onclick=()=>{if(['1','2'].includes($('tgrade').value)&&+$('tgrade').value!==libG){libG=+$('tgrade').value;$('libUnit').textContent=''}drawLib();$('lib').showModal()};$('libClose').onclick=()=>$('lib').close();
+async function useTopic(t){$('lib').close();$('made').hidden=true;$('saved').value='';$('tgrade').value=t.grade;$('tsub').value='과학';$('ttitle').value=t.title;$('tdesc').value=t.scene;$('tcore').value=t.core;
+  $('facts').value=(t.trade?'맞바꿈: '+t.trade+'\n':'')+'토론 질문: '+t.ask;$('ban').value=t.ban;$('subs').value='';$('role').value='질문 키우기';$('help').value='보통';document.querySelector('[name=start][value=경험]').checked=true;$('tune').open=true;roleNote();
+  stds=[];await showStd();if(book)stds=Object.values(book['과학']).flat().filter(x=>t.std.includes(x[0]));$('stdUnit').dataset.sub='';showStd();setShot('');preview();if(t.pic)await topicPic(t,false)}
+async function topicPic(t,whole){$('phNote').textContent='그림을 넣는 중…';try{const x=await fetch('marubi-topics/'+t.pic+(whole?'-o':'')+'.webp');if(!x.ok)throw 0;const src=await shrink(new File([await x.blob()],'topic.webp',{type:'image/webp'}));if($('ttitle').value!==t.title)return;setShot(src,'',t.note);
+    $('phNote').textContent=whole?'원래 그림이에요. 답이 되는 글자가 그대로 보입니다.':'답이 되는 글자를 가린 그림이에요.';$('swapPic').textContent=whole?'글자 가린 그림으로':'원래 그림으로';$('swapPic').hidden=false;$('swapPic').onclick=()=>topicPic(t,!whole)}catch(e){$('phNote').textContent='그림을 불러오지 못했어요. 직접 올려 주세요.'}}
 $('prov').onchange=()=>{$('gnote').hidden=$('prov').value!=='gemini'};
 // 선생님 코드를 주소에 남기지 않고 새 탭에 한 번만 건넨다
 function tryIt(l){try{sessionStorage.setItem('marubi_try',JSON.stringify({code:$('code').value,id:l.id}))}catch(e){}
