@@ -3,141 +3,210 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>품의 작성기 — 스크린샷을 품목내역 엑셀로</title>
+<title>품의 작성기</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans-kr@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans-kr@5/600.css">
 <style>
-:root{--bg:#f6f7f5;--card:#fff;--ink:#1d2421;--muted:#68726c;--line:#dfe4e0;--accent:#1f7a5a;--bad:#b42318;--ok:#0f7b4f;--radius:12px}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Pretendard,"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}
-header{padding:28px 20px 8px;max-width:1100px;margin:0 auto}
-header h1{margin:0 0 4px;font-size:24px;letter-spacing:-.02em}
-header p{margin:0;color:var(--muted)}
-main{max-width:1100px;margin:0 auto;padding:12px 20px 60px;display:grid;gap:16px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
-.card h2{margin:0 0 4px;font-size:17px}
-.sub,.hint{color:var(--muted);font-size:13px}
-.sub{margin:0 0 14px}
-label{display:block;font-size:13px;font-weight:600;margin:0 0 4px}
-input[type=text],input[type=password],input[type=number],select,textarea{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font:inherit;background:#fff}
-textarea{min-height:200px;resize:vertical}
-input:focus,select:focus,textarea:focus{outline:2px solid #1f7a5a55;border-color:var(--accent)}
-button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--line);background:#fff;padding:8px 14px;color:var(--ink)}
-button:hover{background:#f0f3f1}
-button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
-button.primary:hover{background:#186549}
-button:disabled{opacity:.5;cursor:not-allowed}
-button.small{padding:3px 9px;font-size:13px}
-.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
-.row{display:flex;gap:12px;flex-wrap:wrap;align-items:end}.row>*{flex:1 1 220px}
-.drop{border:2px dashed #b9c4bd;border-radius:var(--radius);padding:18px;text-align:center;color:var(--muted);background:#fafbfa;cursor:pointer}
-.drop.over{border-color:var(--accent);background:#eef7f2}
-.caphead{margin-top:16px;font-weight:600}
-.caps{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
-.cap{border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff;display:flex;flex-direction:column}
-.cap .pic{display:block;width:100%;height:140px;padding:0;border:0;border-radius:0;border-bottom:1px solid var(--line);background:#f0f3f1}
-.cap .pic img{display:block;width:100%;height:100%;object-fit:contain}
-.cap .info{padding:8px 10px;font-size:13px;display:grid;gap:4px;flex:1;align-content:start}
-.cap .top{display:flex;justify-content:space-between;align-items:center;gap:6px}
-.cap .items{color:var(--muted);overflow-wrap:anywhere}
-.cap .wait{color:#7a4a05}.cap .done{color:var(--ok)}.cap .none{color:var(--bad)}
-#zoom{max-width:min(1200px,94vw);max-height:92vh;padding:12px;border:0;border-radius:var(--radius)}
-#zoom::backdrop{background:#000a}
-#zoom img{display:block;max-width:100%;max-height:78vh;margin:0 auto 10px}
-table{width:100%;border-collapse:collapse;font-size:14px}
-th,td{border:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:middle}
-th{background:#f0f3f1;text-align:center;white-space:nowrap}
-td input{border:0;padding:5px 4px;border-radius:4px;background:transparent}
-td input:focus{background:#fff}
-td.num input{text-align:right}
-td.c{text-align:center;color:var(--muted);width:44px}
-td.amt{text-align:right;white-space:nowrap}
-.status{margin-top:10px;font-size:13.5px;min-height:1.4em}
-.status.err{color:var(--bad)}.status.ok{color:var(--ok)}
-.total{font-weight:700;text-align:right;margin-top:10px}
-.scroll{overflow-x:auto}
-.aie{margin:0 0 6px}
-.autobox button.on{background:#e6f2ec;border-color:#6aa88a;color:#1f6b46}
-.autobox{margin:8px 0 10px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.warnbox{background:#fff4e0;border:1px solid #f0d9ab;border-radius:8px;padding:8px 12px;font-size:13px;color:#7a4a05;margin-top:10px}
+:root{color-scheme:light;--bg:#eff2f0;--card:#fff;--ink:#16211c;--soft:#58655e;--line:#d5dcd8;--green:#1b6a4e;--desk:#14382d;--red:#b3261e;--amber:#8a5200}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 'IBM Plex Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif;word-break:keep-all}
+button,input,textarea,select{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;cursor:pointer}
+button:disabled{cursor:not-allowed;opacity:.45}
+p,h1,h2{margin:0}h2{font-size:20px;font-weight:600;letter-spacing:-.01em}
+:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.btn{min-height:42px;padding:0 16px;border:1px solid #aebbb4;border-radius:6px;background:#fff;white-space:nowrap}
+.btn:hover:enabled{border-color:var(--ink)}
+.btn.main{background:var(--green);border-color:var(--green);color:#fff;font-weight:600}
+.btn.main:hover:enabled{background:#124c38;border-color:#124c38}
+.link{color:var(--soft);text-decoration:underline;text-underline-offset:3px;min-height:32px}.link:hover{color:var(--ink)}
+.small{font-size:14px;color:var(--soft)}
+.app{display:grid;min-height:100vh}
+.work{padding:22px 18px 40px;display:grid;gap:30px;align-content:start}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 20px}
+h1{font-size:26px;font-weight:600;letter-spacing:-.03em}
+.head{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;margin-bottom:12px}
+.head .r{margin-left:auto}
+.dot::before{content:'';display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--red);margin-right:8px}
+.dot.ok::before{background:#2c9a6c}
+.switch{display:inline-flex;align-items:center;gap:10px;min-height:40px}
+.switch::before{content:'';width:38px;height:22px;border-radius:11px;background:radial-gradient(circle at 11px 11px,#fff 0 7px,transparent 7.5px),#93a19a}
+.switch[aria-pressed=true]::before{background:radial-gradient(circle at 27px 11px,#fff 0 7px,transparent 7.5px),var(--green)}
+
+/* 캡처 */
+.caps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:12px}
+.drop{width:100%;height:100%;min-height:196px;border:1.5px dashed #8fa098;border-radius:6px;display:grid;place-content:center;gap:4px;text-align:center;padding:14px;color:var(--soft)}
+.drop b{color:var(--ink);font-size:17px}
+.drop:hover,.over .drop{border-color:var(--green);background:#e2eee8;color:var(--ink)}
+.caps.empty{grid-template-columns:1fr}.caps.empty .drop{min-height:170px}
+.cap{background:var(--card);border:1px solid var(--line);border-radius:6px;overflow:hidden;display:flex;flex-direction:column}
+.cap.hot{outline:3px solid var(--green)}
+.pic{height:116px;background:#dfe5e2;display:block;width:100%;cursor:zoom-in}
+.pic img{width:100%;height:100%;object-fit:cover;object-position:left top;display:block}
+.cap .info{padding:9px 11px 10px;font-size:14px;display:grid;gap:2px;align-content:start}
+.cap .top{display:flex;justify-content:space-between;gap:8px}
+.cap .names{color:var(--soft);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.none{color:var(--red)}.done{color:var(--green)}
+.cap.reading .pic img{animation:pulse 1.1s ease-in-out infinite alternate}@keyframes pulse{to{opacity:.35}}
+.act{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-top:14px}
+#st{flex:1 1 260px;color:var(--soft)}#st.err{color:var(--red)}#st.ok{color:var(--green)}
+
+/* 품목 */
+.sheet{background:var(--card);border:1px solid var(--line);border-radius:6px}
+table{width:100%;border-collapse:collapse;table-layout:fixed}
+th{font-weight:400;font-size:14px;color:var(--soft);text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:3px 4px;border-bottom:1px solid #e7ebe9;vertical-align:top}
+td input,td textarea{width:100%;height:40px;padding:0 6px;border:1px solid transparent;border-radius:4px;background:none;display:block}
+td textarea{padding:7px 6px;line-height:1.5;resize:none;overflow:hidden}
+@media (min-width:720px){td textarea:not(:focus)::placeholder{color:transparent}}
+td :is(input,textarea):hover{border-color:var(--line)}td :is(input,textarea):focus{border-color:var(--green);outline:0;background:#fff}
+.n{width:38px;text-align:center;color:var(--soft);line-height:40px;font-size:14px}
+.num,.num input{text-align:right;font-variant-numeric:tabular-nums}
+.w-spec{width:17%}.w-qty{width:66px}.w-unit{width:62px}.w-price{width:104px}.w-amt{width:104px}.w-act{width:132px}
+td.amt{line-height:40px;padding-right:8px;font-weight:600;white-space:nowrap}
+.warn{display:block;font-size:14px;color:var(--amber);padding:0 6px 7px}
+td.act2{line-height:40px;white-space:nowrap;text-align:right;font-size:14px;padding-right:12px}
+td.act2 button{color:var(--soft);margin-left:9px;text-decoration:underline;text-underline-offset:3px}td.act2 button:hover{color:var(--ink)}
+.blank{padding:34px 18px;text-align:center;color:var(--soft)}
+.foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px;padding:14px 16px}
+.sum{display:flex;align-items:baseline;gap:12px;margin-left:auto}
+#total{font-size:30px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+
+/* 공문 */
+.desk{background:var(--desk);color:#fff;padding:22px 18px 34px}
+.desk .in{display:grid;gap:16px;align-content:start;max-width:620px;margin:0 auto}
+.desk .small{color:#c3d3cb}
+.paper{background:#fff;color:#111;padding:30px 26px 38px;box-shadow:0 14px 30px rgba(0,0,0,.3);display:grid;gap:12px}
+.paper input,.paper textarea{width:100%;border:0;border-bottom:1px dashed #a9b5af;border-radius:0;background:none;padding:3px 2px;resize:none;display:block;line-height:1.6}
+.paper input:focus,.paper textarea:focus{outline:0;border-bottom:1px solid var(--green);background:#eef6f2}
+.paper ::placeholder{color:#a3421c;opacity:1}
+.f{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 10px;align-items:start}.f>span{padding-top:3px;line-height:1.6;white-space:nowrap}
+.f.t{padding-bottom:14px;border-bottom:2px solid #111}.f.t textarea{font-weight:600}
+.f.sub{padding-left:22px}
+.paper .end{padding:3px 2px;line-height:1.6;font-variant-numeric:tabular-nums}
+.copy{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.desk .btn{background:none;color:#fff;border-color:#7d9c8f}.desk .btn:hover:enabled{border-color:#fff}
+.desk .btn.main{background:#fff;color:var(--desk);border-color:#fff}.desk .btn.main:hover:enabled{background:#dcebe4}
+.desk :focus-visible{outline-color:#fff}.paper :focus-visible{outline:0}
+
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:6px;display:flex;gap:18px;align-items:center;z-index:5;width:max-content;max-width:calc(100% - 32px)}
+#toast button{text-decoration:underline;text-underline-offset:3px;font-weight:600;white-space:nowrap}
+dialog{border:0;border-radius:8px;padding:24px;max-height:92vh;color:var(--ink)}dialog::backdrop{background:rgba(10,24,18,.6)}
+#ai{width:min(560px,calc(100% - 28px))}#ai h2{margin-bottom:12px}
+#ai label{font-size:15px}#ai input[type=password],#ai input[type=text],#ai select{width:100%;min-height:44px;padding:0 10px;border:1px solid #aebbb4;border-radius:6px;background:#fff}
+#ai .aie-row select{width:auto}#ai .aie-row label{display:flex;align-items:center;gap:10px;white-space:nowrap}
+#ai .aie-stat,#ai .aie-help{font-size:14px}#ai .aie-b,#ai .aie-dl{min-height:36px;padding:0 12px;border:1px solid #aebbb4;border-radius:6px;display:inline-flex;align-items:center;color:inherit;text-decoration:none}#ai .aie-b[hidden]{display:none}
+#apiBox{display:grid;gap:12px}.chk{display:flex;gap:8px;align-items:center}
+#zoom{max-width:min(1200px,96vw);padding:14px}#zoom img{display:block;max-width:100%;max-height:76vh;margin:0 auto}
+.dfoot{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:18px}
+@media (min-width:640px){.work{padding:28px 32px 48px}.desk{padding:28px 32px 48px}.paper{padding:38px 36px 46px}}
+@media (min-width:1080px){
+  .app{grid-template-columns:minmax(0,1fr) clamp(380px,31vw,500px)}
+  .desk .in{position:sticky;top:28px}.desk{padding-inline:28px}
+}
+@media (max-width:719px){
+  thead{display:none}tbody tr{display:grid;grid-template-columns:26px 1fr 1fr 1fr;padding:8px 8px 10px;border-bottom:1px solid var(--line);align-items:center}
+  td{border:0;width:auto!important}td.name{grid-column:2/-1}td.spec{grid-column:2/-1}td.n{grid-row:1;align-self:start}td.name textarea{font-weight:600}
+  td.qty{grid-column:2}td.unit{grid-column:3}td.price{grid-column:4}td.amt{grid-column:2/4;text-align:left;padding-left:10px}td.act2{grid-column:4}td.spec textarea,td.qty input,td.unit input,td.price input{border-color:#e7ebe9}
+  .sum{margin-left:0;width:100%;justify-content:space-between}.foot .btn.main{width:100%}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
 <body>
-<header>
-  <h1>품의 작성기</h1>
-  <p>쇼핑몰 장바구니·주문 화면 스크린샷을 올리면 AI가 품목·규격·수량·금액을 읽어 품목내역 표와 엑셀로 정리해요.</p>
-</header>
-<main>
+<div class="app">
+<main class="work">
+  <header>
+    <h1>품의 작성기</h1>
+    <div><button class="btn dot" id="aiBtn"></button> <button class="btn" id="btnNew">새로 시작</button></div>
+  </header>
 
-<section class="card" id="aiSec">
-  <h2>AI 엔진</h2>
-  <p class="sub">Gemini API 키를 쓰거나, 이 PC의 구독(Claude·GPT/Codex·Gemini) 연결 도우미로 읽을 수 있어요. 구독 모델에서 사진을 읽으려면 연결 도우미를 최신 버전으로 쓰세요.</p>
-  <div id="apiBox">
-    <div class="row">
-      <div><label for="apikey">Gemini API 키</label><input type="password" id="apikey" placeholder="AIza…" autocomplete="off"></div>
-      <div><label for="model">모델</label><input type="text" id="model" value="gemini-3.8-flash" list="models"><datalist id="models"><option value="gemini-3.8-flash"><option value="gemini-3.6-flash"></datalist></div>
+  <section>
+    <div class="head"><h2>캡처 <span id="capHead"></span></h2><button class="switch" id="btnWatch" aria-pressed="false">캡처하면 자동으로 받기</button><button class="link r" id="btnClear">캡처 모두 빼기</button></div>
+    <ol class="caps" id="thumbs"></ol>
+    <input type="file" id="files" accept="image/*" multiple hidden>
+    <p class="small" id="watchSt" style="margin-top:10px"></p>
+    <div class="act"><button class="btn main" id="btnAnalyze" disabled>품의내역 작성</button><div id="st" role="status"></div></div>
+  </section>
+
+  <section>
+    <div class="head"><h2>품목내역</h2><span class="small" id="saved"></span></div>
+    <div class="sheet">
+      <table id="tbl"><thead><tr><th class="n"></th><th>내용</th><th class="w-spec">규격</th><th class="w-qty num">수량</th><th class="w-unit">단위</th><th class="w-price num">예상단가</th><th class="w-amt num">금액</th><th class="w-act"></th></tr></thead><tbody id="rows"></tbody></table>
+      <div class="blank" id="blank">캡처를 읽으면 품목이 여기에 채워져요. 직접 적어도 됩니다.</div>
+      <div class="foot"><button class="btn" id="btnAdd">품목 직접 추가</button><div class="sum"><span class="small" id="cnt"></span><span id="total">0원</span></div><button class="btn main" id="btnXlsx">업로드용 엑셀 받기</button></div>
     </div>
-    <label style="font-weight:400;margin-top:8px"><input type="checkbox" id="remember"> 이 브라우저에 API 키 기억하기 <span class="hint">(공용 PC에서는 체크하지 마세요)</span></label>
-  </div>
-  <div class="warnbox">캡처 화면에 받는 사람 이름·주소·전화번호가 보이면 AI 서비스로 전송됩니다. 상품과 금액 부분만 잘라서 올리세요.</div>
-</section>
-
-<section class="card">
-  <h2>1. 스크린샷 올리기</h2>
-  <p class="sub">여기에 끌어다 놓거나, 클릭해서 파일을 고르거나, 캡처한 뒤 <b>Ctrl+V</b>로 붙여넣으세요. 한 장씩 아래에 기록되고, 다 모은 뒤 <b>[품의내역 작성]</b>을 누르면 그때 품목을 읽어요.</p>
-  <div class="autobox"><button id="btnWatch">캡처 자동 받기 켜기</button> <span class="hint" id="watchSt">켜 두면 Win+Shift+S로 캡처한 뒤 이 창으로 돌아올 때 한 장씩 기록돼요.</span></div>
-  <div class="drop" id="drop" tabindex="0">이미지를 끌어다 놓거나 클릭 · Ctrl+V 로 붙여넣기</div>
-  <input type="file" id="files" accept="image/*" multiple hidden>
-  <div class="caphead" id="capHead" hidden></div>
-  <ol class="caps" id="thumbs"></ol>
-  <div class="btns"><button class="primary" id="btnAnalyze" disabled>품의내역 작성</button><button id="btnClear" disabled>캡처 기록 지우기</button></div>
-  <div class="status" id="st" role="status"></div>
-</section>
-
-<section class="card">
-  <h2>2. 품목내역</h2>
-  <p class="sub">표는 직접 고칠 수 있어요. 예상단가·수량을 바꾸면 금액이 다시 계산됩니다. 엑셀은 업로드용 품목내역(통합) 양식(.xls)으로 저장되어 바로 올릴 수 있어요. (배송비도 한 줄로 들어갑니다)</p>
-  <div class="row" style="margin-bottom:10px"><div><label for="title">제목 <span class="hint">(기안문 제목 그대로, 예: 미술 실습재료 구입)</span></label><input type="text" id="title" placeholder="예: 미술 실습재료 구입"></div></div>
-  <div class="scroll"><table id="tbl"><thead><tr><th>순번</th><th>내용</th><th>규격</th><th>수량</th><th>단위</th><th>예상단가</th><th>예상금액</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
-  <div class="total" id="total">합계: 0원</div>
-  <div class="btns"><button id="btnAdd">+ 행 추가</button><button class="primary" id="btnXlsx">엑셀 다운로드</button><button id="btnGm">공문 초안 만들기</button></div>
-</section>
-
-<section class="card" id="gmCard" hidden>
-  <h2>공문 초안</h2>
-  <p class="sub">기안 화면의 제목·개요 칸에 붙여 넣어 쓰세요. 관련 근거는 직접 고쳐 주세요.</p>
-  <label for="gmTitle">제목</label><input type="text" id="gmTitle">
-  <label for="gmBody" style="margin-top:10px">개요</label><textarea id="gmBody"></textarea>
-  <div class="btns"><button class="primary" id="btnCopy">제목과 개요 복사</button><span class="hint" id="copied"></span></div>
-</section>
-
+  </section>
 </main>
-<dialog id="zoom"><img alt="캡처 크게 보기"><button type="button">닫기</button></dialog>
+
+<aside class="desk"><div class="in">
+  <div class="head" style="margin:0"><h2>공문 초안</h2><span class="small">품목을 고치면 함께 바뀌어요</span></div>
+  <div class="paper">
+    <label class="f t"><span>제목</span><textarea id="gmTitle" rows="1" placeholder="예: 미술 실습재료 구입"></textarea></label>
+    <label class="f"><span>1. 관련:</span><textarea id="gmRef" rows="1" placeholder="근거 문서를 적어 주세요"></textarea></label>
+    <label class="f"><span>2.</span><textarea id="gmSent" rows="1" aria-label="본문 문장"></textarea></label>
+    <label class="f sub"><span>가. 품명:</span><textarea id="gmItem" rows="1"></textarea></label>
+    <div class="f sub"><span>나. 금액:</span><div class="end"><span id="gmAmt"></span>.&nbsp; 끝.</div></div>
+  </div>
+  <div class="copy"><button class="btn main" data-copy="title">제목 복사</button><button class="btn main" data-copy="body">개요 복사</button></div>
+  <p class="small">기안 화면의 제목 칸과 개요 칸에 하나씩 붙여 넣으세요. 서식 없는 글자만 들어가요. 문장을 직접 고칠 수 있고, 다 지우면 자동 문장으로 돌아가요.</p>
+</div></aside>
+</div>
+
+<div id="toast" role="status" hidden><span></span><button>되돌리기</button></div>
+<dialog id="zoom"><img alt="캡처 크게 보기"><div class="dfoot"><span id="zoomNo"></span><button class="btn" data-close>닫기</button></div></dialog>
+<dialog id="ai" aria-label="AI 연결"><h2>AI 연결</h2>
+  <div id="aiSec"><p hidden></p>
+    <div id="apiBox">
+      <label>Gemini API 키<input type="password" id="apikey" placeholder="AIza…" autocomplete="off"></label>
+      <label>모델<input type="text" id="model" value="gemini-3.8-flash" list="models"></label><datalist id="models"><option value="gemini-3.8-flash"><option value="gemini-3.6-flash"></datalist>
+      <label class="chk"><input type="checkbox" id="remember"> 이 브라우저에 키 기억하기 (공용 PC에서는 끄세요)</label>
+    </div></div>
+  <div class="dfoot"><span class="small">구독으로 쓰려면 이 PC에 연결 도우미가 켜져 있어야 해요.</span><button class="btn main" data-close>완료</button></div>
+</dialog>
 <script src="ai-engine.js"></script>
 <script>
 (function () {
 'use strict';
-var $ = function (s) { return document.querySelector(s); };
-var imgs = [];        // {no, name, time, mime, b64, url, state:'wait'|'done'|'none', items:[품목 이름]}
-var capNo = 0;
-var rows = [];        // {name, spec, qty, unit, unit_price}
-var busy = false;
+var $ = function (s) { return document.querySelector(s); }, $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
+var imgs = [];        // {no, name, time, mime, b64, url, state:'wait'|'read'|'done'|'none', items:[품목 이름]}
+var capNo = 0, busy = false;
+var rows = [];        // {name, spec, qty, unit, unit_price, cap:캡처 번호, seen:캡처에 적힌 금액}
+var doc = { title: '', ref: '', sent: '', item: '' };   // sent, item이 비어 있으면 자동 문장
 
 function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} return null; }
 function won(n) { return (Math.round(n) || 0).toLocaleString('ko-KR'); }
 function num(v) { var n = parseFloat(String(v == null ? '' : v).replace(/[^\d.\-]/g, '')); return isFinite(n) ? n : 0; }
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-function setSt(msg, cls) { var e = $('#st'); e.textContent = msg || ''; e.className = 'status' + (cls ? ' ' + cls : ''); }
+function setSt(msg, cls) { var e = $('#st'); e.textContent = msg || ''; e.className = cls || ''; }
+function plain(s) { return String(s || '').replace(/\s+/g, ' ').trim(); }
+
+/* ---------- 알림과 되돌리기 ---------- */
+var toastT = 0, undoFn = null;
+function toast(msg, undo) { $('#toast span').textContent = msg; undoFn = undo || null; $('#toast button').hidden = !undo; $('#toast').hidden = false; clearTimeout(toastT); toastT = setTimeout(function () { $('#toast').hidden = true; }, undo ? 8000 : 3000); }
+$('#toast button').onclick = function () { if (undoFn) undoFn(); $('#toast').hidden = true; };
+
+/* ---------- 자동 저장: 품목과 공문만. 캡처 그림은 저장하지 않는다 ---------- */
+function save() { ls('pl_draft', rows.length || doc.title || doc.ref ? JSON.stringify({ rows: rows, doc: doc }) : null); $('#saved').textContent = rows.length ? '이 브라우저에 자동 저장돼요' : ''; }
+try { var dr = JSON.parse(ls('pl_draft') || 'null'); if (dr && Array.isArray(dr.rows)) { rows = dr.rows.map(function (r) { r.cap = 0; return r; }); Object.keys(doc).forEach(function (k) { doc[k] = String((dr.doc || {})[k] || ''); }); } } catch (e) {}
 
 /* ---------- AI 엔진 ---------- */
 AIEngine.init({ app: 'purchase' });
 AIEngine.mount($('#aiSec'), [$('#apiBox')]);
 AIEngine.onChange(function () { refresh(); });
+function aiReady() { return AIEngine.isCli() ? AIEngine.ready() : !!$('#apikey').value.trim(); }
+function openAi() { if (!$('#ai').open) $('#ai').showModal(); }
+$('#aiBtn').onclick = openAi;
+$$('dialog').forEach(function (d) { d.addEventListener('click', function (e) { if (e.target === d || e.target.hasAttribute('data-close')) d.close(); }); });
 $('#apikey').value = ls('pl_key') || ''; $('#remember').checked = !!ls('pl_key');
 $('#model').value = ls('pl_model') || 'gemini-3.8-flash';
-$('#apikey').addEventListener('input', function () { if ($('#remember').checked) ls('pl_key', $('#apikey').value.trim()); });
+$('#apikey').addEventListener('input', function () { if ($('#remember').checked) ls('pl_key', $('#apikey').value.trim()); refresh(); });
 $('#remember').addEventListener('change', function () { ls('pl_key', $('#remember').checked ? $('#apikey').value.trim() : null); });
 $('#model').addEventListener('change', function () { ls('pl_model', $('#model').value.trim()); });
 
-/* ---------- 이미지 ---------- */
+/* ---------- 캡처 ---------- */
 function loadImage(file) {
   return new Promise(function (res, rej) {
     var url = URL.createObjectURL(file), im = new Image();
@@ -155,7 +224,7 @@ function loadImage(file) {
 }
 async function addFiles(list) {
   var arr = Array.prototype.filter.call(list, function (f) { return /^image\//.test(f.type); });
-  if (!arr.length) { setSt('이미지 파일이 아닙니다.', 'err'); return; }
+  if (!arr.length) { setSt('이미지 파일이 아니에요.', 'err'); return; }
   var added = 0, dup = 0, bad = '';
   for (var i = 0; i < arr.length; i++) {
     try {
@@ -168,47 +237,47 @@ async function addFiles(list) {
   renderThumbs();
   if (busy) return;
   if (bad) setSt(bad, 'err');
-  else if (added) setSt('캡처 ' + added + '장을 기록했어요. 더 캡처하거나 [품의내역 작성]을 눌러 주세요.', 'ok');
-  else if (dup) setSt('이미 기록한 캡처예요.');
+  else if (added) setSt('캡처 ' + added + '장을 받았어요. 더 캡처하거나 [품의내역 작성]을 누르세요.', 'ok');
+  else if (dup) setSt('이미 받은 캡처예요.');
 }
 function waiting() { return imgs.filter(function (m) { return m.state === 'wait'; }); }
 function renderThumbs() {
-  var w = waiting().length;
-  $('#capHead').hidden = !imgs.length;
-  $('#capHead').textContent = '캡처 기록 ' + imgs.length + '장' + (w ? ' (아직 안 읽은 것 ' + w + '장)' : ' (모두 읽었어요)');
+  $('#thumbs').classList.toggle('empty', !imgs.length);
+  $('#capHead').textContent = imgs.length ? imgs.length + '장' : '';
   $('#thumbs').innerHTML = imgs.map(function (m, i) {
-    var st = m.state === 'wait' ? '<div class="wait">읽기 전</div>' :
-      m.state === 'none' ? '<div class="none">품목을 찾지 못했어요</div><div><button class="small" data-re="' + i + '">다시 읽기에 넣기</button></div>' :
-      '<div class="done">' + (m.items.length ? '품목 ' + m.items.length + '개를 표에 넣었어요' : '표에 넣었어요') + '</div><div class="items">' + esc(m.items.join(', ')) + '</div>';
-    return '<li class="cap"><button class="pic" data-zoom="' + i + '" title="크게 보기"><img src="' + m.url + '" alt="캡처 ' + m.no + '"></button><div class="info"><div class="top"><span><b>' + m.no + '번</b> ' + esc(m.time) + '</span><button class="small" data-rm="' + i + '" title="기록에서 빼기 (표에 넣은 품목은 남아요)">빼기</button></div>' + st + '</div></li>';
-  }).join('');
+    var st = m.state === 'wait' ? '<span class="small">읽기 전</span>' : m.state === 'read' ? '<span>읽는 중</span>' :
+      m.state === 'none' ? '<span class="none">품목을 못 찾았어요</span><button class="link" style="justify-self:start" data-re="' + i + '">다시 읽기</button>' :
+      '<span class="done">' + (m.items.length ? '품목 ' + m.items.length + '개' : '표에 넣었어요') + '</span><span class="names">' + esc(m.items.join(', ')) + '</span>';
+    return '<li class="cap' + (m.state === 'read' ? ' reading' : '') + '" data-no="' + m.no + '"><button class="pic" data-zoom="' + i + '" aria-label="' + m.no + '번 캡처 크게 보기"><img src="' + m.url + '" alt=""></button><div class="info"><div class="top"><span><b>' + m.no + '번</b> <span class="small">' + esc(m.time) + '</span></span><button class="link" style="min-height:0" data-rm="' + i + '" title="표에 넣은 품목은 남아요">빼기</button></div>' + st + '</div></li>';
+  }).join('') + '<li><button class="drop" id="drop"><b>' + (imgs.length ? '더 넣기' : '장바구니 화면을 캡처해 넣으세요') + '</b><span>' + (imgs.length ? 'Ctrl+V, 끌어 놓기, 클릭' : 'Win+Shift+S로 캡처하고 Ctrl+V. 파일을 끌어 놓거나 클릭해도 돼요.') + '</span></button></li>';
   refresh();
 }
+function zoom(m) { if (!m) return; $('#zoom img').src = m.url; $('#zoomNo').textContent = m.no + '번 캡처'; $('#zoom').showModal(); }
 $('#thumbs').addEventListener('click', function (e) {
   var b = e.target.closest('button'); if (!b) return;
-  if (b.dataset.zoom) { $('#zoom img').src = imgs[+b.dataset.zoom].url; $('#zoom').showModal(); }
+  if (b.id === 'drop') $('#files').click();
+  else if (b.dataset.zoom) zoom(imgs[+b.dataset.zoom]);
   else if (busy) return;                                    // 읽는 동안에는 목록을 바꾸지 않는다
-  else if (b.dataset.rm) { imgs.splice(+b.dataset.rm, 1); renderThumbs(); }
-  else if (b.dataset.re) { imgs[+b.dataset.re].state = 'wait'; renderThumbs(); }
+  else if (b.dataset.rm) { imgs.splice(+b.dataset.rm, 1); renderThumbs(); renderRows(); }
+  else if (b.dataset.re) { imgs[+b.dataset.re].state = 'wait'; renderThumbs(); analyze(); }
 });
-$('#zoom').addEventListener('click', function (e) { if (e.target.tagName !== 'IMG') this.close(); });
 function refresh() {
-  var w = waiting().length;
-  $('#btnAnalyze').disabled = busy || !w; $('#btnAnalyze').textContent = busy ? '읽는 중…' : w ? '품의내역 작성 (' + w + '장)' : '품의내역 작성';
-  $('#btnClear').disabled = busy || !imgs.length;
+  var w = waiting().length, ok = aiReady();
+  $('#btnAnalyze').disabled = busy || !w; $('#btnAnalyze').textContent = busy ? '읽는 중' : w ? '품의내역 작성 (' + w + '장)' : '품의내역 작성';
+  $('#btnClear').hidden = !imgs.length; $('#btnClear').disabled = busy;
+  $('#aiBtn').textContent = ok ? 'AI 연결됨' : 'AI 연결하기'; $('#aiBtn').classList.toggle('ok', ok);
 }
-var drop = $('#drop');
-drop.onclick = function () { $('#files').click(); };
 $('#files').onchange = function () { addFiles(this.files); this.value = ''; };
-['dragenter', 'dragover'].forEach(function (t) { drop.addEventListener(t, function (e) { e.preventDefault(); drop.classList.add('over'); }); });
-['dragleave', 'drop'].forEach(function (t) { drop.addEventListener(t, function (e) { e.preventDefault(); drop.classList.remove('over'); }); });
-drop.addEventListener('drop', function (e) { addFiles(e.dataTransfer.files); });
+// 창 어디에 놓아도 받는다
+['dragenter', 'dragover'].forEach(function (t) { document.addEventListener(t, function (e) { e.preventDefault(); document.body.classList.add('over'); }); });
+document.addEventListener('dragleave', function (e) { if (!e.relatedTarget) document.body.classList.remove('over'); });
+document.addEventListener('drop', function (e) { e.preventDefault(); document.body.classList.remove('over'); if (e.dataTransfer.files.length) addFiles(e.dataTransfer.files); });
 document.addEventListener('paste', function (e) {
   var items = (e.clipboardData && e.clipboardData.items) || [], fs = [];
   for (var i = 0; i < items.length; i++) if (items[i].kind === 'file' && /^image\//.test(items[i].type)) fs.push(items[i].getAsFile());
   if (fs.length) { e.preventDefault(); addFiles(fs); }
 });
-$('#btnClear').onclick = function () { imgs = []; capNo = 0; renderThumbs(); setSt('캡처 기록을 지웠어요. 표에 넣은 품목은 그대로 있어요.'); };
+$('#btnClear').onclick = function () { var old = imgs; imgs = []; renderThumbs(); renderRows(); setSt(''); toast('캡처를 모두 뺐어요. 품목은 그대로 있어요.', function () { imgs = old.concat(imgs); renderThumbs(); renderRows(); }); };
 
 /* ---------- AI 호출 ---------- */
 var PROMPT = '다음 이미지는 온라인 쇼핑몰의 장바구니 또는 주문 화면 스크린샷입니다.\n' +
@@ -270,14 +339,14 @@ async function callGeminiApi(key, model, parts) {
 
 async function extract(list) {
   if (AIEngine.isCli()) {
-    if (!AIEngine.ready()) throw new Error(AIEngine.problem() || '구독 연결을 확인해 주세요.');
+    if (!AIEngine.ready()) { openAi(); } if (!AIEngine.ready()) throw new Error(AIEngine.problem() || '구독 연결을 확인해 주세요.');
     var files = list.map(function (m) { return { mime: m.mime, data: m.b64 }; });
     if (!files.every(function (f) { return AIEngine.canSee(f.mime); })) throw new Error('이 구독 모델·연결 도우미로는 사진을 읽을 수 없어요. 연결 도우미를 최신 버전으로 바꾸거나 AI 엔진을 Gemini API로 바꿔 주세요.');
     var t = await AIEngine.call({ prompt: PROMPT, files: files, json: true, onProgress: function (m) { setSt(m); } });
     return parseItems(t);
   }
   var key = $('#apikey').value.trim();
-  if (!key) throw new Error('Gemini API 키를 입력하거나 AI 엔진에서 구독 모델을 선택해 주세요.');
+  if (!key) { openAi(); throw new Error('AI를 먼저 연결해 주세요.'); }
   var model = $('#model').value.trim() || 'gemini-3.8-flash';
   var parts = [{ text: PROMPT }].concat(list.map(function (m) { return { inline_data: { mime_type: m.mime, data: m.b64 } }; }));
   return parseItems(await callGeminiApi(key, model, parts));
@@ -287,29 +356,30 @@ $('#btnAnalyze').onclick = analyze;
 async function analyze() {
   var list = waiting();
   if (busy || !list.length) return;
-  busy = true; refresh(); setSt('캡처 ' + list.length + '장을 읽고 있어요… 잠시만 기다려 주세요.');
+  busy = true; list.forEach(function (m) { m.state = 'read'; }); renderThumbs(); setSt('캡처 ' + list.length + '장을 읽고 있어요.');
   try {
     var items = await extract(list), n = 0;
     list.forEach(function (m) { m.items = []; });
     items.forEach(function (it) {
       var name = String(it.name || '').trim(), qty = num(it.qty) || 1, amount = num(it.amount);
       if (!name) return;
-      rows.push({ name: name, spec: String(it.spec || '').trim(), qty: qty, unit: String(it.unit || '개').trim() || '개', unit_price: Math.round(amount / qty) });
       var from = list.length === 1 ? list[0] : list[num(it.image) - 1]; if (from) from.items.push(name);
+      rows.push({ name: name, spec: String(it.spec || '').trim(), qty: qty, unit: String(it.unit || '개').trim() || '개', unit_price: Math.round(amount / qty), cap: from ? from.no : 0, seen: amount });
       n++;
     });
     var known = list.some(function (m) { return m.items.length; });   // AI가 이미지 번호를 빠뜨리면 '못 찾음'으로 단정하지 않는다
     list.forEach(function (m) { m.state = m.items.length || (n && !known) ? 'done' : 'none'; });
-    renderRows();
     var miss = list.filter(function (m) { return m.state === 'none'; }).map(function (m) { return m.no + '번'; });
-    if (!n) setSt('캡처에서 품목을 찾지 못했어요. 상품과 금액이 보이게 다시 캡처해 주세요.', 'err');
-    else if (miss.length) setSt(n + '개 품목을 표에 넣었어요. ' + miss.join(', ') + ' 캡처에서는 품목을 찾지 못했어요.', 'err');
-    else setSt(n + '개 품목을 표에 넣었어요. 내용이 맞는지 확인하세요.', 'ok');
-  } catch (e) { setSt('읽기 실패: ' + (e && e.message || e) + ' (캡처 기록은 그대로 있어요)', 'err'); }
-  busy = false; renderThumbs();
+    if (!n) setSt('품목을 찾지 못했어요. 상품과 금액이 보이게 다시 캡처해 주세요.', 'err');
+    else if (miss.length) setSt('품목 ' + n + '개를 넣었어요. ' + miss.join(', ') + ' 캡처에서는 찾지 못했어요.', 'err');
+    else setSt('품목 ' + n + '개를 넣었어요. 캡처와 맞는지 확인해 주세요.', 'ok');
+  } catch (e) { list.forEach(function (m) { m.state = 'wait'; }); setSt('읽지 못했어요. ' + (e && e.message || e), 'err'); }
+  busy = false; renderThumbs(); renderRows();
 }
 
 /* ---------- 캡처 자동 받기 (클립보드 감시) ---------- */
+var WATCH = '받는 사람 이름, 주소, 전화번호는 빼고 캡처해 주세요. 캡처는 AI 서비스로 보내져요.';
+$('#watchSt').textContent = WATCH;
 var watching = false, lastSig = '', watchTimer = null, reading = false;
 async function sigOf(blob) {
   var b = new Uint8Array(await blob.arrayBuffer()), h = 2166136261 >>> 0, step = Math.max(1, Math.floor(b.length / 4000));
@@ -337,41 +407,75 @@ async function pollClipboard(first) {
     if (e && e.name === 'NotAllowedError' && /permission|denied/i.test(e.message || '')) { stopWatch(); $('#watchSt').textContent = '클립보드 읽기가 허용되지 않았어요. 주소창 왼쪽 자물쇠에서 허용해 주세요.'; }
   } finally { reading = false; }
 }
-function stopWatch() { watching = false; clearInterval(watchTimer); $('#btnWatch').textContent = '캡처 자동 받기 켜기'; $('#btnWatch').classList.remove('on'); }
+function stopWatch() { watching = false; clearInterval(watchTimer); $('#btnWatch').setAttribute('aria-pressed', 'false'); }
 $('#btnWatch').onclick = async function () {
-  if (watching) { stopWatch(); $('#watchSt').textContent = '자동 받기를 껐어요.'; return; }
+  if (watching) { stopWatch(); $('#watchSt').textContent = WATCH; return; }
   if (!navigator.clipboard || !navigator.clipboard.read) { $('#watchSt').textContent = '이 브라우저는 자동 받기를 지원하지 않아요. Chrome·Edge에서 열어 주세요. (Ctrl+V는 그대로 됩니다)'; return; }
   try { await navigator.clipboard.read(); } catch (e) { if (e && e.name === 'NotAllowedError') { $('#watchSt').textContent = '클립보드 읽기를 허용해 주세요. (주소창 알림에서 “허용”)'; return; } }
-  watching = true; lastSig = ''; $('#btnWatch').textContent = '캡처 자동 받기 끄기'; $('#btnWatch').classList.add('on');
+  watching = true; lastSig = ''; $('#btnWatch').setAttribute('aria-pressed', 'true');
   await pollClipboard(true);
-  $('#watchSt').textContent = '켜짐: 한 장 캡처(Win+Shift+S)할 때마다 이 창으로 한 번 돌아오면 기록돼요.';
+  $('#watchSt').textContent = '한 장 캡처할 때마다 이 창으로 한 번 돌아오세요. 연달아 찍으면 마지막 한 장만 들어와요.';
   watchTimer = setInterval(function () { pollClipboard(false); }, 1200);
 };
 window.addEventListener('focus', function () { setTimeout(function () { pollClipboard(false); }, 150); });
 document.addEventListener('visibilitychange', function () { if (!document.hidden) setTimeout(function () { pollClipboard(false); }, 250); });
 
 /* ---------- 표 ---------- */
+function amt(r) { return num(r.qty) * num(r.unit_price); }
+function warnOf(r, i) {
+  var w = [], key = plain(r.name) + '|' + plain(r.spec);
+  if (!plain(r.name)) w.push('내용을 적어 주세요');
+  else if (plain(r.name) !== '배송비') for (var j = 0; j < i; j++) if (plain(rows[j].name) + '|' + plain(rows[j].spec) === key) { w.push((j + 1) + '번 줄과 같은 품목이에요'); break; }
+  if (plain(r.name) && !num(r.unit_price)) w.push('단가가 0원이에요');
+  if (num(r.qty) <= 0) w.push('수량을 확인해 주세요');
+  if (r.seen && amt(r) !== r.seen) w.push('캡처 금액은 ' + won(r.seen) + '원이에요');
+  return w.join('. ');
+}
 function renderRows() {
   $('#rows').innerHTML = rows.map(function (r, i) {
-    return '<tr data-i="' + i + '"><td class="c">' + (i + 1) + '</td>' +
-      '<td><input data-f="name" value="' + esc(r.name) + '"></td><td><input data-f="spec" value="' + esc(r.spec) + '"></td>' +
-      '<td class="num" style="width:80px"><input data-f="qty" value="' + esc(r.qty) + '"></td><td style="width:70px"><input data-f="unit" value="' + esc(r.unit) + '"></td>' +
-      '<td class="num" style="width:110px"><input data-f="unit_price" value="' + esc(r.unit_price) + '"></td><td class="amt">' + won(num(r.qty) * num(r.unit_price)) + '</td>' +
-      '<td class="c"><button class="small" data-del="' + i + '" title="삭제">×</button></td></tr>';
-  }).join('') || '<tr><td colspan="8" class="hint" style="text-align:center;padding:14px">아직 품목이 없어요. 위에서 스크린샷을 분석하거나 [+ 행 추가]를 누르세요.</td></tr>';
-  updTotal();
+    var f = function (k, cls, mode, v, ph) { return '<input data-f="' + k + '"' + (mode ? ' inputmode="numeric"' : '') + ' aria-label="' + (i + 1) + '번 ' + cls + '" placeholder="' + (ph || '') + '" value="' + esc(v) + '">'; };
+    var g = function (k, cls, v) { return '<textarea rows="1" data-f="' + k + '" aria-label="' + (i + 1) + '번 ' + cls + '" placeholder="' + cls + '">' + esc(v) + '</textarea>'; };
+    var cap = imgs.some(function (m) { return m.no === r.cap; });
+    return '<tr data-i="' + i + '"><td class="n">' + (i + 1) + '</td><td class="name">' + g('name', '내용', r.name) + '<span class="warn" hidden></span></td><td class="spec">' + g('spec', '규격', r.spec) + '</td>' +
+      '<td class="num qty">' + f('qty', '수량', 1, r.qty) + '</td><td class="unit">' + f('unit', '단위', 0, r.unit) + '</td><td class="num price">' + f('unit_price', '예상단가', 1, won(num(r.unit_price))) + '</td>' +
+      '<td class="num amt"></td><td class="act2">' + (cap ? '<button data-cap="' + r.cap + '">' + r.cap + '번 캡처</button>' : '') + '<button data-del="' + i + '" aria-label="' + (i + 1) + '번 줄 지우기">지우기</button></td></tr>';
+  }).join('');
+  $('#blank').hidden = !!rows.length; $('#tbl').hidden = !rows.length; $('#btnXlsx').disabled = !rows.length;
+  update(); $$('#rows textarea').forEach(grow);
 }
-function updTotal() { var s = rows.reduce(function (a, r) { return a + num(r.qty) * num(r.unit_price); }, 0); $('#total').textContent = '합계: ' + won(s) + '원'; return s; }
-$('#rows').addEventListener('input', function (e) {
-  var inp = e.target, tr = inp.closest('tr'); if (!tr || !inp.dataset.f) return;
-  var r = rows[+tr.dataset.i]; r[inp.dataset.f] = inp.value;
-  var cells = tr.querySelectorAll('td'); cells[6].textContent = won(num(r.qty) * num(r.unit_price)); updTotal();
+// 입력 중인 칸은 건드리지 않고 금액·안내·합계·공문만 고친다
+function update() {
+  $$('#rows tr').forEach(function (tr, i) { var r = rows[i], w = warnOf(r, i), e = tr.querySelector('.warn'); tr.querySelector('.amt').textContent = won(amt(r)); e.textContent = w; e.hidden = !w; });
+  var s = rows.reduce(function (a, r) { return a + amt(r); }, 0);
+  $('#total').textContent = won(s) + '원'; $('#cnt').textContent = rows.length ? '품목 ' + rows.length + '개 합계' : '';
+  paintDoc(); save();
+}
+$('#rows').addEventListener('input', function (e) { var tr = e.target.closest('tr'), k = e.target.dataset.f; if (!k) return; var r = rows[+tr.dataset.i]; r[k] = k === 'qty' || k === 'unit_price' ? num(e.target.value) : e.target.value; if (k === 'qty' || k === 'unit_price') r.seen = 0; grow(e.target); update(); });
+$('#rows').addEventListener('focusin', function (e) { if (e.target.tagName === 'INPUT') e.target.select(); });
+$('#rows').addEventListener('focusout', function (e) { if (e.target.dataset.f === 'unit_price') e.target.value = won(num(e.target.value)); });
+// Enter: 아래 줄 같은 칸으로, 마지막 줄이면 새 줄
+$('#rows').addEventListener('keydown', function (e) {
+  var k = e.target.dataset.f; if (!k || e.key !== 'Enter' || e.isComposing) return; e.preventDefault();
+  var i = +e.target.closest('tr').dataset.i + 1; if (i === rows.length) { $('#btnAdd').click(); return; }
+  $('#rows tr[data-i="' + i + '"] [data-f="' + k + '"]').focus();
 });
-$('#rows').addEventListener('click', function (e) { var b = e.target.closest('[data-del]'); if (b) { rows.splice(+b.dataset.del, 1); renderRows(); } });
-$('#btnAdd').onclick = function () { rows.push({ name: '', spec: '', qty: 1, unit: '개', unit_price: 0 }); renderRows(); };
+$('#rows').addEventListener('click', function (e) {
+  var b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.cap) { zoom(imgs.find(function (m) { return m.no === +b.dataset.cap; })); return; }
+  var i = +b.dataset.del, old = rows.splice(i, 1)[0]; renderRows();
+  toast('"' + (plain(old.name).slice(0, 18) || '빈 줄') + '" 지웠어요.', function () { rows.splice(i, 0, old); renderRows(); });
+});
+['mouseover', 'mouseout'].forEach(function (t) { $('#rows').addEventListener(t, function (e) { var tr = e.target.closest('tr'); if (!tr) return; var c = $('.cap[data-no="' + rows[+tr.dataset.i].cap + '"]'); if (c) c.classList.toggle('hot', t === 'mouseover'); }); });
+$('#btnAdd').onclick = function () { rows.push({ name: '', spec: '', qty: 1, unit: '개', unit_price: 0 }); renderRows(); $('#rows tr:last-child [data-f=name]').focus(); };
+$('#btnNew').onclick = function () {
+  var old = { rows: rows, doc: doc, imgs: imgs, no: capNo }; if (busy) return;
+  rows = []; imgs = []; capNo = 0; doc = { title: '', ref: '', sent: '', item: '' }; renderThumbs(); fillDoc(); renderRows(); setSt('');
+  toast('새 품의를 시작해요.', function () { rows = old.rows; doc = old.doc; imgs = old.imgs; capNo = old.no; renderThumbs(); fillDoc(); renderRows(); });
+};
 
+/* ---------- 엑셀 파일 ---------- */
 function stamp() { var d = new Date(), p = function (n) { return String(n).padStart(2, '0'); }; return d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()); }
-function plainRows() { return rows.map(function (r) { return { name: String(r.name).trim(), spec: String(r.spec).trim(), unit: String(r.unit).trim(), qty: num(r.qty), price: num(r.unit_price) }; }); }
+function plainRows() { return rows.map(function (r) { return { name: plain(r.name), spec: plain(r.spec), unit: plain(r.unit), qty: num(r.qty), price: num(r.unit_price) }; }); }
 function saveBlob(blob, name) { var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000); }
 /* ---------- 엑셀: 업로드용 '품목내역(통합)' 양식(.xls, Excel 97-2003) ----------
    업로드되는 원본 파일의 서식 기록(글꼴·색·칸 서식·칸 너비)을 틀로 쓰고 품목만 새로 채운다.
@@ -429,30 +533,50 @@ function buildXls(data) {
 }
 $('#btnXlsx').onclick = function () {
   var data = plainRows().filter(function (d) { return d.name; }), skipped = rows.length - data.length;
-  if (!data.length) { alert('표에 항목이 없어요.'); return; }
-  try {
-    saveBlob(buildXls(data), '품목내역통합_' + stamp() + '.xls');
-    setSt('업로드용 품목내역(통합) 엑셀을 저장했어요.' + (skipped ? ' 내용이 빈 ' + skipped + '줄은 뺐어요.' : ''), 'ok');
-  } catch (e) { setSt('엑셀 저장 실패: ' + (e && e.message || e), 'err'); }
+  if (!data.length) { toast('내용이 적힌 품목이 없어요.'); return; }
+  try { saveBlob(buildXls(data), '품목내역통합_' + stamp() + '.xls'); toast('품목 ' + data.length + '개를 엑셀로 저장했어요.' + (skipped ? ' 내용이 빈 ' + skipped + '줄은 뺐어요.' : '')); }
+  catch (e) { toast('엑셀을 저장하지 못했어요. ' + (e && e.message || e)); }
 };
 
-/* ---------- 공문 초안 ---------- */
-function corePhrase(t) { t = String(t || '').trim(); return t.replace(/\s*(구입|구매|물품\s*구입|물품\s*구매)\s*$/, '').trim() || t; }
-$('#btnGm').onclick = function () {
-  if (!rows.length) { alert('표에 항목이 없어요. 먼저 품목을 추가해 주세요.'); return; }
-  var title = $('#title').value.trim() || '○○○ 물품 구입', total = updTotal();
-  var first = (rows[0].name || '품목1') + (rows.length > 1 ? ' 외 ' + (rows.length - 1) + '건' : '');
-  $('#gmTitle').value = title;
-  $('#gmBody').value = '1. 관련: (근거 문서를 입력하세요)\n2. ' + corePhrase(title) + ' 관련 물품을 다음과 같이 구입하고자 합니다.\n    가. 품명: ' + first + '\n    나. 금액: ' + won(total) + '원.  끝.';
-  $('#gmCard').hidden = false; $('#gmCard').scrollIntoView({ behavior: 'smooth' });
+/* ---------- 공문 초안: 품목과 제목이 바뀌면 따라 바뀌고, 직접 고친 칸은 그대로 둔다 ---------- */
+function corePhrase(t) { t = plain(t); return t.replace(/\s*(구입|구매|물품\s*구입|물품\s*구매)\s*$/, '').trim() || t; }
+var auto = {
+  sent: function () { return corePhrase(doc.title || '○○○ 물품 구입') + ' 관련 물품을 다음과 같이 구입하고자 합니다.'; },
+  item: function () { var g = rows.filter(function (r) { return plain(r.name); }), a = g.find(function (r) { return plain(r.name) !== '배송비'; }) || g[0]; return a ? plain(a.name) + (g.length > 1 ? ' 외 ' + (g.length - 1) + '건' : '') : '품목1'; }
 };
-$('#btnCopy').onclick = async function () {
-  var txt = $('#gmTitle').value + '\n\n' + $('#gmBody').value;
+function grow(e) { if (e.tagName === 'TEXTAREA') { e.style.height = 'auto'; e.style.height = e.scrollHeight + 1 + 'px'; } }
+function paintDoc() {
+  [['#gmSent', 'sent'], ['#gmItem', 'item']].forEach(function (x) { var e = $(x[0]); if (document.activeElement !== e) e.value = doc[x[1]] || auto[x[1]](); grow(e); });
+  grow($('#gmTitle')); grow($('#gmRef'));
+  $('#gmAmt').textContent = won(rows.reduce(function (a, r) { return a + amt(r); }, 0)) + '원';
+}
+function fillDoc() { $('#gmTitle').value = doc.title; $('#gmRef').value = doc.ref; paintDoc(); }
+[['#gmTitle', 'title'], ['#gmRef', 'ref'], ['#gmSent', 'sent'], ['#gmItem', 'item']].forEach(function (x) {
+  var e = $(x[0]), k = x[1];
+  e.addEventListener('input', function () { doc[k] = e.value === (auto[k] && auto[k]()) ? '' : e.value; grow(e); paintDoc(); save(); });
+  e.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' && !ev.isComposing) { ev.preventDefault(); e.blur(); } });
+  e.addEventListener('blur', function () { if (auto[k] && !plain(e.value)) doc[k] = ''; paintDoc(); save(); });
+});
+function fitAll() { paintDoc(); $$('#rows textarea').forEach(grow); }
+window.addEventListener('resize', fitAll); if (document.fonts) { document.fonts.ready.then(fitAll); document.fonts.addEventListener('loadingdone', fitAll); }
+// 기안문에 그대로 들어가는 순수 텍스트: 줄마다 한 줄, 가·나는 두 칸 들여쓰기, 윈도 줄바꿈
+var EOL = '\r\n';
+function docLines() { return ['1. 관련: ' + (plain(doc.ref) || '(근거 문서를 입력하세요)'), '2. ' + plain($('#gmSent').value), '  가. 품명: ' + plain($('#gmItem').value), '  나. 금액: ' + $('#gmAmt').textContent + '.  끝.']; }
+function bodyText() { return docLines().join(EOL); }
+$$('[data-copy]').forEach(function (b) { b.onclick = async function () {
+  var isT = b.dataset.copy === 'title', txt = isT ? plain(doc.title) : bodyText();
+  if (isT && !txt) { toast('제목을 먼저 적어 주세요.'); $('#gmTitle').focus(); return; }
   try { await navigator.clipboard.writeText(txt); } catch (e) { var ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
-  $('#copied').textContent = '복사됨 — 기안 화면에 붙여넣기(Ctrl+V) 하세요.';
-};
-
-renderRows(); renderThumbs();
+  toast(isT ? '제목을 복사했어요.' : plain(doc.ref) ? '개요를 복사했어요.' : '개요를 복사했어요. 관련 근거가 비어 있으니 채워 주세요.');
+}; });
+// 종이를 마우스로 긁어 복사해도 입력칸 속 글자까지 순수 텍스트로 넣는다 (브라우저 기본 복사는 입력칸 글자를 빠뜨린다)
+document.addEventListener('copy', function (e) {
+  var sel = window.getSelection(); if (/^(INPUT|TEXTAREA)$/.test(e.target.tagName || '') || !sel.rangeCount || sel.isCollapsed) return;
+  var L = [plain(doc.title)].concat(docLines()), pick = $$('.paper .f').map(function (el, i) { return sel.containsNode(el, true) ? L[i] : null; }).filter(function (x) { return x; });
+  if (!pick.length) return;
+  e.clipboardData.clearData(); e.clipboardData.setData('text/plain', pick.join(EOL)); e.preventDefault(); toast('공문 글자를 복사했어요.');
+});
+renderThumbs(); fillDoc(); renderRows();
 })();
 </script>
 </body>
