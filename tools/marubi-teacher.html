@@ -82,7 +82,7 @@ dialog{border:0;border-radius:28px;padding:24px;width:min(740px,94vw);max-height
  <div id="stdPicked"></div>
  </div><div class="card"><h2>무엇을</h2><label for="ttitle">주제</label><input id="ttitle" maxlength="80" required>
  <label for="tdesc">학생에게 보여 줄 상황 (문장이나 사진, 둘 다 됩니다)</label><textarea id="tdesc" rows="4" maxlength="500" placeholder="예: 한여름 야외 야구장은 관중석이 뜨겁고, 비가 오면 경기가 취소됩니다."></textarea>
- <div id="photoBox"><input type="file" id="file" accept="image/*" hidden><button type="button" class="plain" id="pickPhoto">사진 고르기</button><p class="note" id="phNote">파일을 고르거나, 여기로 끌어 놓거나, 캡처한 그림을 Ctrl+V로 붙여 넣으세요. 학생 얼굴이나 이름이 보이는 사진은 쓰지 마세요.</p>
+ <p class="note" id="descTip" role="status" hidden></p><div id="photoBox"><input type="file" id="file" accept="image/*" hidden><button type="button" class="plain" id="pickPhoto">사진 고르기</button><p class="note" id="phNote">파일을 고르거나, 여기로 끌어 놓거나, 캡처한 그림을 Ctrl+V로 붙여 넣으세요. 학생 얼굴이나 이름이 보이는 사진은 쓰지 마세요.</p>
  <div id="phMore" hidden><label for="tnote">사진 설명 (마루비만 봅니다)</label><textarea id="tnote" rows="3" maxlength="400" placeholder="마루비는 이 설명으로 사진을 이해합니다"></textarea><div class="pair"><button type="button" class="plain" id="askPhoto">AI로 설명 쓰기</button><button type="button" class="plain" id="dropPhoto">사진 빼기</button></div></div></div>
  <label for="tcore">이 시간에 닿았으면 하는 생각 (학생에게 안 보임)</label><textarea id="tcore" rows="2" maxlength="400" placeholder="예: 열은 전도, 대류, 복사로 이동한다"></textarea><p class="note">적어 두면 학생들이 스스로 어디까지 닿았는지 모둠 카드에 ○ △ ×로 보여 줍니다.</p>
   <fieldset id="startBox"><legend>수업의 시작</legend><label class="keep"><input type="radio" name="start" value="경험" checked> 겪은 이야기로 열기 (편하게 이야기하다가 궁금함이 나오게)</label><label class="keep"><input type="radio" name="start" value="생각"> 생각 적고 열기 (처음 생각과 까닭을 먼저 적게)</label></fieldset>
@@ -150,6 +150,7 @@ function aid(g){const k=g.turns.map(t=>t.kind),last=k.slice(-2),first=(opening(g
   if(g.check==='아직 확인 못 했다')return '교과서 어디를 보면 좋을지 함께 찾아 주세요.';
   if(g.check==='생각과 달랐다')return '무엇이 생각과 달랐는지 들어 주세요. 반 전체와 나누기 좋은 순간이에요.';
   if(g.check)return '알아낸 것을 다른 모둠에 이야기해 달라고 부탁해 보세요.';
+  if(g.count['질문']>1&&!g.learned)return '궁금한 것이 여럿 나왔어요. 노트에 남길지, 더 이야기할지 물어봐 주세요.';
   if(g.count['질문'])return '잘 가고 있어요. 멀리서 지켜봐 주세요.';
   return g.turns.length>4?'선생님이 겪은 비슷한 일을 짧게 들려주세요.':'이야기가 무르익는 중이에요. 조금 기다려 주세요.'}
 const shown=()=>data.filter(g=>(!$('cls').value||g.cls===$('cls').value)&&(!$('unit').value||g.unit===$('unit').value));
@@ -192,7 +193,7 @@ let saved=[];
 let lessons=[];
 async function info(){const r=await call('teacherInfo'),now=r.version>=4;lessons=r.lessons||[];saved=[];const seen={};
   lessons.forEach(l=>{const k=l.subject+l.title+l.period;if(!seen[k]){seen[k]=1;saved.push(l)}});
-  $('ver').textContent='서버 '+(r.version||'옛')+'판';$('oldServer').hidden=r.version>=13;$('oldWhat').textContent=now?'지금 서버는 '+r.version+'판이고, 새 서버는 13판이에요.':'그전에는 수업 열기와 사진 올리기를 쓸 수 없어요.';$('topic').querySelector('.main').disabled=!now;
+  $('ver').textContent='서버 '+(r.version||'옛')+'판';$('oldServer').hidden=r.version>=14;$('oldWhat').textContent=now?'지금 서버는 '+r.version+'판이고, 새 서버는 14판이에요.':'그전에는 수업 열기와 사진 올리기를 쓸 수 없어요.';$('topic').querySelector('.main').disabled=!now;
   $('aiNow').textContent=r.ai?({claude:'Claude',openai:'OpenAI',gemini:'Gemini 시험용'}[r.ai.provider])+' 연결됨 · 키 끝자리 '+r.ai.last4+(r.ai.model?' · '+r.ai.model:'')+(r.ai.provider==='gemini'?' · 학생은 들어올 수 없어요':''):'아직 연결하지 않았어요';
   $('delKey').hidden=!r.ai;if(r.ai){$('prov').value=r.ai.provider;$('gnote').hidden=r.ai.provider!=='gemini'}
   if(!$('tsub').length){$('tsub').add(new Option('고르기',''));r.subjects.forEach(s=>$('tsub').add(new Option(s,s)))}
@@ -228,14 +229,21 @@ $('dropPhoto').onclick=()=>{setShot('');$('phNote').textContent='사진을 뺐�
 $('askPhoto').onclick=async()=>{const b=$('askPhoto');b.disabled=true;$('phNote').textContent='AI가 사진을 보는 중…';try{$('tnote').value=await call('describePhoto',shot.src);$('phNote').textContent='초안이에요. 틀린 곳은 고쳐 주세요.'}catch(e){$('phNote').textContent=plain(e)}b.disabled=false};
 const preview=()=>{$('ptitle').textContent=$('ttitle').value||'주제가 여기에 보여요';$('pdesc').textContent=$('tdesc').value||(shot.src?'':'상황이나 사진이 여기에 보여요')};
 $('ttitle').oninput=$('tdesc').oninput=preview;preview();
-form('topic','tmsg',async()=>{const c=await call('openLesson',{demo:$('demo').checked,classes:$('demo').checked?[]:picked(),period:$('tper').value,subject:$('tsub').value,title:$('ttitle').value,desc:$('tdesc').value,core:$('tcore').value,std:stds.map(x=>'['+x[0]+'] '+x[1]+(x[2]?' (해설: '+x[2]+')':'')).join('\n'),facts:$('facts').value,role:$('role').value,help:$('help').value,ban:$('ban').value,subs:$('subs').value,start:document.querySelector('[name=start]:checked').value,note:$('tnote').value,photo:shot.src&&!shot.id?shot.src:'',photoId:shot.id});await info();
+// 학생에게 보이는 글에 개념 이름이나 '설명해 보세요'가 있으면, 겪은 이야기 대신 교과서 말이 나오기 쉽다
+function descTip(){const t=$('ttitle').value+' '+$('tdesc').value,words=new Set($('ban').value.split(/[,\n]/).map(x=>x.trim()).filter(Boolean));
+  stds.forEach(x=>(x[1].match(/[가-힣]{2,}(?:, ?[가-힣]{2,})+/g)||[]).forEach(m=>m.split(',').forEach(w=>words.add(w.trim().replace(/(으로|로|와|과|을|를|이|가|은|는)$/,'')))));
+  const hit=[...words].filter(w=>w.length>1&&t.includes(w)),cmd=/설명해|서술|말해 ?보|써 ?보|정리해/.test(t);
+  $('descTip').hidden=!hit.length&&!cmd;$('descTip').style.color='#9a4a00';
+  $('descTip').textContent=(hit.length?'학생에게 보이는 글에 "'+hit.join(', ')+'"이 들어 있어요. ':'')+(cmd?'"설명해 보세요" 같은 시키는 말이 있어요. ':'')+'처음부터 보이면 겪은 이야기 대신 교과서 말이 나오기 쉬우니, 눈에 보이는 장면만 적어 보세요.'}
+['ttitle','tdesc','ban'].forEach(id=>$(id).addEventListener('input',descTip));
+form('topic','tmsg',async()=>{if(!stds.length&&!$('tcore').value.trim())throw new Error('성취기준을 하나 고르거나, 닿았으면 하는 생각을 적어 주세요. 그래야 모둠이 어디까지 닿았는지 볼 수 있어요.');const c=await call('openLesson',{demo:$('demo').checked,classes:$('demo').checked?[]:picked(),period:$('tper').value,subject:$('tsub').value,title:$('ttitle').value,desc:$('tdesc').value,core:$('tcore').value,std:stds.map(x=>'['+x[0]+'] '+x[1]+(x[2]?' (해설: '+x[2]+')':'')).join('\n'),facts:$('facts').value,role:$('role').value,help:$('help').value,ban:$('ban').value,subs:$('subs').value,start:document.querySelector('[name=start]:checked').value,note:$('tnote').value,photo:shot.src&&!shot.id?shot.src:'',photoId:shot.id});await info();
   $('made').hidden=false;$('codes').replaceChildren(...c.map(m=>{const d=el('div','code');d.append(el('span','',kind(m.cls)+' '+$('tsub').value+' '+$('tper').value+'차시'),el('b','',m.code));return d}));return '수업을 열었어요. 입장 코드는 오른쪽과 아래 목록에 있어요.'});
 form('ai','amsg',async()=>{const key=$('key').value;$('key').value='';await call('saveKey',{provider:$('prov').value,key,model:$('model').value});await info();return '연결을 확인하고 저장했어요.'});
 $('saved').onchange=()=>{const t=saved[$('saved').value]||{subject:'',title:'',desc:'',core:'',period:1};$('tsub').value=t.subject;$('tper').value=t.period;$('made').hidden=true;$('ttitle').value=t.title;$('tdesc').value=t.desc;$('tcore').value=t.core;$('facts').value=t.facts||'';$('role').value=t.role||'질문 키우기';$('help').value=t.help||'보통';$('ban').value=t.ban||'';$('subs').value=t.subs||'';document.querySelector('[name=start][value='+(t.start==='생각'?'생각':'경험')+']').checked=true;$('tune').open=!!(t.facts||t.ban||t.subs||(t.role&&t.role!=='질문 키우기')||(t.help&&t.help!=='보통'));roleNote();
   stds=(t.std||'').split('\n').filter(Boolean).map(x=>{const m=x.match(/^\[(.+?)\] (.*?)(?: \(해설: (.*)\))?$/);return m?[m[1],m[2],m[3]||'']:null}).filter(Boolean);showStd();setShot('');if(t.photo){const p=t.photo;$('phNote').textContent='사진을 불러오는 중…';call('photo',p).then(src=>{if((saved[$('saved').value]||{}).photo===p){setShot(src,p,t.note);$('phNote').textContent='지난번 사진이에요.'}}).catch(e=>{$('phNote').textContent=plain(e)})}};
 // 성취기준: 2022 개정 교육과정 고시 원문
 let stds=[],book=null;
-async function showStd(){const sub=$('tsub').value;
+async function showStd(){descTip();const sub=$('tsub').value;
   $('stdPicked').replaceChildren(...stds.map(x=>{const d=el('div'),p=el('p'),b=el('button','plain','빼기');p.append(el('b','','['+x[0]+'] '),x[1]);b.type='button';b.onclick=()=>{stds=stds.filter(y=>y[0]!==x[0]);showStd()};d.append(p,b);return d}));
   if(!sub){$('stdBox').hidden=true;$('stdNote').textContent='교과를 고르면 성취기준이 나옵니다.';return}
   if(!book){$('stdNote').textContent='성취기준을 불러오는 중…';try{const x=await fetch('marubi-standards.json');if(!x.ok)throw 0;book=(await x.json()).subjects}catch(e){$('stdNote').textContent='성취기준을 불러오지 못했어요. 새로고침해 주세요.';return}if($('tsub').value!==sub)return showStd()}

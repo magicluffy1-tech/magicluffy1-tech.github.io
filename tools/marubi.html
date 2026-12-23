@@ -52,7 +52,7 @@ label,legend{font-weight:700}.soft{color:var(--soft);font-size:15px}.bad{color:v
 .care{background:var(--sunny);border:3px solid var(--rose)}.fail{align-self:center;color:var(--rose);font-weight:700;text-align:center;font-size:16px}.wait{color:var(--soft)}
 .kind{align-self:flex-end;font-size:14px;color:var(--soft);margin-top:-7px;padding:0 4px}.k주문{color:#8a4b00;font-weight:700;background:#ffedcc;border-radius:999px;padding:2px 11px}
 #foot{background:#fff;padding:10px 16px 14px;display:grid;gap:8px;border-top:1px solid var(--line)}
-#first{display:grid;gap:7px}#first b{font:800 19px/1.3 var(--say)}#first label{font-size:16px}#first textarea{font-size:17px}#app.start #quest,#app.start #path,#app.start #chat,#app.start .under{display:none}#app.start #foot{flex:1;min-height:0;overflow-y:auto;align-content:start;padding:18px 18px 22px}#first p{font-size:15px}#app:not(.start) #pic img{max-height:19vh}#foot{max-height:100%}#first[hidden],.write[hidden]{display:none}
+#first{display:grid;gap:7px}#first b{font:800 19px/1.3 var(--say)}#first label{font-size:16px}#first textarea{font-size:17px}#app.start #quest,#app.start #path,#app.start #chat,#app.start .under{display:none}#app.start #foot{flex:1;min-height:0;overflow-y:auto;align-content:start;padding:18px 18px 22px}#first p{font-size:15px}#app:not(.start) #pic img{max-height:19vh}#foot{max-height:100%}.check{padding-left:52px;font-size:14px}#first[hidden],.write[hidden]{display:none}
 #plainFirst{display:grid;gap:9px}#checks label{position:relative;cursor:pointer}@media(max-width:560px){#who{font-size:13px;text-align:right;min-width:0}}
 #checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}#checks label{position:relative;cursor:pointer}#checks input{position:absolute;opacity:0;width:100%;height:100%;min-height:0;margin:0}#checks span{display:block;text-align:center;border:1.5px solid var(--line);border-radius:14px;padding:10px 6px;font-size:16px;font-weight:600}#checks input:checked+span{background:linear-gradient(120deg,#ffd77a,#ffbf47);border-color:#f5ae2e}#checks input:focus-visible+span{outline:3px solid #0f6f86;outline-offset:2px}
 #noteFirst{white-space:pre-wrap;background:#e6f5fc;border-radius:14px;padding:10px 14px}
@@ -255,13 +255,16 @@ async function comeBack() {
         bubble(t.reply, 'bot');
       });
       $('chat').append(el('div', 'again', '지난번 대화예요. 이어서 이야기해요.'));
-      showGoal(r); showPath(); $('status').textContent = MORE;
+      showGoal(r); showPath(); $('status').textContent = more(); $('noteBtn').classList.toggle('plain', !rich());
       $('text').placeholder = '그사이 새로 알게 된 것이나 달라진 생각이 있나요?';
       $('chat').scrollTop = $('chat').scrollHeight;
     } else saved('');
   } catch (e) { console.log(plain(e)); }
   wait.remove(); busy = false; refresh();
 }
+// 궁금한 것이 둘 넘게 나오면 노트에 남길지, 더 이야기할지 스스로 고르게 한다. 대화는 끊지 않는다.
+const rich = () => said.length >= 5 && pick('질문').join('\n').split('\n').filter(x => x.trim()).length >= 2;
+const more = () => rich() ? '궁금한 것이 여럿 생겼어요. 노트에 남겨도 좋고, 더 이야기해도 좋아요.' : MORE;
 const MORE = '횟수 제한은 없어요. 질문 노트를 쓰고 다음 시간에 이어서 해도 돼요.';
 let sureNew;
 function newTalk() {
@@ -310,9 +313,11 @@ async function send(card) {
     }
     mood(r.care ? '' : MOOD[r.kind] || '');
     bubble(r.reply, 'bot' + (r.care ? ' care' : ''));
+    if (r.fact) $('chat').append(el('p', 'soft check', '사실을 알려 준 말이에요. 교과서나 선생님께 한 번 더 확인해 보세요.'));
     if (r.text) bubble('전화번호나 이메일은 자동으로 가렸어요. 이름도 쓰지 말아 주세요.', 'fail');
     ended = r.left <= 0;
-    $('status').textContent = ended ? '대화가 끝났어요. 질문 노트를 써 보세요.' : r.mode === 'ask' && !lived() ? '이번엔 우리가 물어볼 차례예요. 아래 틀을 눌러 시작해도 돼요.' : r.mode === 'rest' ? '쉬었다가 언제든 이어서 해도 돼요. 질문 노트만 써도 좋아요.' : MORE;
+    $('status').textContent = ended ? '대화가 끝났어요. 질문 노트를 써 보세요.' : r.mode === 'ask' && !lived() ? '이번엔 우리가 물어볼 차례예요. 아래 틀을 눌러 시작해도 돼요.' : r.mode === 'rest' ? '쉬었다가 언제든 이어서 해도 돼요. 질문 노트만 써도 좋아요.' : more();
+    $('noteBtn').classList.toggle('plain', !rich());
     $('text').placeholder = lived() ? '편하게 이어서 적어 봐요' : '떠오른 생각이나 질문을 적어 보세요';
     if (!said[1] && !topic.photo) $('case').open = false;
   } catch (e) {
