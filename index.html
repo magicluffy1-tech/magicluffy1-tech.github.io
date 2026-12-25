@@ -168,6 +168,16 @@ body.ph-day .f-bg { background:radial-gradient(90% 60% at 78% 0,#6aa8f2 0,transp
 .f-lk { position:relative; } .f-lk::before { content:'🔒'; position:absolute; z-index:1; left:50%; top:-8px; margin-left:calc(var(--ic)/2 - 14px); font-size:15px; }
 .f-app:hover .f-ic { transform:scale(1.07); } .f-app:active .f-ic { transform:scale(.92); }
 .f-nm { display:block; margin-top:7px; font-size:13px; font-weight:500; white-space:nowrap; letter-spacing:-.03em; text-shadow:0 1px 4px rgba(0,8,40,.5); }
+/* 유리 폴더 */
+.gl { background:linear-gradient(150deg,rgba(255,255,255,.34),rgba(255,255,255,.13) 45%,rgba(255,255,255,.2)); box-shadow:inset 0 1px 1px rgba(255,255,255,.75),inset 1px 0 1px rgba(255,255,255,.3),inset 0 -1px 1px rgba(255,255,255,.28),0 10px 26px rgba(4,10,50,.26); backdrop-filter:blur(18px) saturate(1.7); -webkit-backdrop-filter:blur(18px) saturate(1.7); }
+.f-folds { display:grid; grid-template-columns:repeat(3,1fr); gap:18px 14px; margin-top:20px; }
+.f-fo { border:0; background:none; padding:0; color:#fff; font:500 14px/1.2 var(--sans); cursor:pointer; min-width:0; } .f-fo b { display:block; font-weight:600; margin-top:9px; letter-spacing:-.02em; text-shadow:0 1px 4px rgba(0,8,40,.5); }
+.f-fo .gl { display:grid; grid-template-columns:repeat(3,1fr); grid-auto-rows:min-content; gap:7%; aspect-ratio:1; padding:14%; border-radius:calc(23px*var(--k)); transition:transform .2s; align-content:start; } .f-fo:active .gl { transform:scale(.93); } .f-fo .gl svg { display:block; width:100%; height:auto; }
+.f-fo .gl.f-3d { display:grid; grid-template-columns:1fr; place-items:center; align-content:center; padding:9%; }
+.f-fo .gl.f-4 { grid-template-columns:1fr 1fr; gap:9%; padding:15%; } body.no3d #fVil { display:none; } .f-folds + .f-tip { margin-top:24px; }
+#fFold { --k:1; --ic:clamp(58px,16.5vw,70px); border:0; padding:0; margin:auto; width:min(420px, calc(100vw - 36px)); max-height:none; background:none; color:#fff; font-family:var(--sans); overflow:visible; } #fFold h2 { margin:0 0 4px; text-align:center; font:700 30px/1.2 var(--serif); } #fFold > p { margin:0 0 20px; text-align:center; font-size:15px; opacity:.9; }
+#fFold .gl { border-radius:calc(40px*var(--k)); padding:26px 16px 24px; max-height:64vh; overflow:auto; } #fFold .f-apps { grid-template-columns:repeat(4,1fr); gap:20px 4px; }
+#fFold::backdrop { background:rgba(12,24,84,.42); backdrop-filter:blur(26px) saturate(1.3); -webkit-backdrop-filter:blur(26px) saturate(1.3); } #fFold[open]::backdrop { animation:f-fade .28s; } @keyframes f-fade { from { opacity:0; } }
 .f-tip { text-align:center; font-size:13px; opacity:.88; margin:30px 0 0; }
 .f-dock { position:fixed; left:50%; bottom:max(14px, env(safe-area-inset-bottom)); transform:translateX(-50%); display:flex; justify-content:space-between; gap:4px; padding:10px 12px; background:rgba(52,88,176,.78); backdrop-filter:blur(22px) saturate(1.5); -webkit-backdrop-filter:blur(22px) saturate(1.5); border-radius:calc(30px*var(--k)); width:min(430px, calc(100vw - 24px)); }
 .f-dock button { border:0; background:none; color:#fff; font:600 13px/1 var(--sans); display:grid; justify-items:center; gap:6px; cursor:pointer; flex:1; padding:0; white-space:nowrap; }
@@ -178,9 +188,10 @@ body.ph-day .f-bg { background:radial-gradient(90% 60% at 78% 0,#6aa8f2 0,transp
 #fSheet p { margin:14px 0 18px; font-size:16px; line-height:1.6; color:#46506e; word-break:keep-all; } .f-ac { display:grid; gap:8px; }
 .f-ac a, .f-ac button { display:block; text-align:center; font:600 16px/1 var(--sans); padding:16px; border-radius:26px; border:0; text-decoration:none; background:#e5eaf5; color:#17203c; cursor:pointer; } .f-ac a:first-child { background:#234fc0; color:#fff; }
 #flat :is(a,button):focus-visible, #fSheet :is(a,button):focus-visible { outline:3px solid #ffe08a; outline-offset:3px; }
+@media (max-width:899px) { .f-gs, .f-dock, #to3d { display:none; } .f-main { padding-bottom:40px; } .f-ws { gap:14px; } .f-sq { aspect-ratio:auto; min-height:138px; padding:14px 16px; } .f-sq .f-ic { width:58px; } }
 @media (min-width:900px) {
 #flat { --ic:76px; } .f-top { padding:26px 40px 8px; } .f-top h1 { font-size:36px; } .f-main { padding:18px 40px 140px; display:grid; grid-template-columns:372px minmax(0,1fr); gap:52px; align-items:start; }
-.f-gs { display:flex; flex-wrap:wrap; gap:0 48px; } .f-g { margin-bottom:26px; } .f-g h2 { margin:0 0 14px; padding:2px 0 0 13px; } .f-apps { display:flex; flex-wrap:wrap; gap:18px 2px; } .f-app { width:102px; }
+.f-folds { display:none; } .f-gs { display:flex; flex-wrap:wrap; gap:20px; } .f-g { background:linear-gradient(150deg,rgba(255,255,255,.2),rgba(255,255,255,.07) 50%,rgba(255,255,255,.12)); box-shadow:inset 0 1px 1px rgba(255,255,255,.5),inset 0 -1px 1px rgba(255,255,255,.18),0 10px 26px rgba(4,10,50,.18); border-radius:calc(34px*var(--k)); padding:20px 12px 22px; } .f-g .f-apps { gap:18px 0; } .f-g .f-app { width:100px; } .f-g h2 { margin:0 0 16px; padding:0 0 0 13px; } .f-apps { display:flex; flex-wrap:wrap; gap:18px 2px; } .f-app { width:102px; }
 .f-tip { text-align:left; margin:18px 4px; } .f-dock { width:auto; gap:18px; padding:10px 20px; }
 }
 @supports (corner-shape:superellipse(1.7)) { #flat, #fSheet { --k:1.528; } .f-w, .f-dock, .f-dock i, #fSheet { corner-shape:superellipse(1.7); } }
@@ -257,7 +268,8 @@ body.ph-day .f-bg { background:radial-gradient(90% 60% at 78% 0,#6aa8f2 0,transp
 <a class="f-moon" href="https://hanultari.kr/science-dashboard/maruvi-planetarium.html" aria-label="오늘 밤의 달"><svg viewBox="-52 -52 104 104" aria-hidden="true"><circle r="50" fill="#2a3363"/><path id="fMoon" fill="#ffeec0"/><g fill="#000" opacity=".07"><circle cx="-14" cy="-16" r="13"/><circle cx="16" cy="6" r="9"/><circle cx="-8" cy="22" r="7"/></g></svg><span id="fMt"></span></a></section>
 <a class="f-w f-sq f-let" href="https://hanultari.kr/tools/letter-maker.html"><span class="f-ic" id="fLet"></span><h3>가정통신문</h3><p>학부모님께 보낼 글</p></a>
 <a class="f-w f-sq f-buy" href="https://hanultari.kr/tools/purchase-list.html"><span class="f-ic" id="fBuy"></span><h3>품의 작성기</h3><p>사진으로 품목 정리</p></a>
-</div><p class="f-tip" id="fTip"></p></div><div class="f-gs" id="flatBody"></div></main>
+</div><div class="f-folds" id="fFolds"></div><p class="f-tip" id="fTip"></p></div><div class="f-gs" id="flatBody"></div></main>
+<dialog id="fFold" aria-labelledby="fFn"><h2 id="fFn"></h2><p id="fFc"></p><div class="gl" id="fFa"></div></dialog>
 <nav class="f-dock" id="fDock" aria-label="건물별로 보기"></nav>
 </div>
 <dialog id="fSheet"><div class="f-sh"><span class="f-ic" id="fSi"></span><h2 id="fSt"></h2></div><p id="fSp"></p><div class="f-ac" id="fSa"></div></dialog>
@@ -380,10 +392,22 @@ a.addEventListener('click', function (e) { if (held) { e.preventDefault(); held 
 g.lastChild.append(a);
 });
 box.append(g);
+var fo = document.createElement('button'); fo.className = 'f-fo'; fo.setAttribute('aria-label', z.name + ', 앱 ' + z.items.length + '개'); fo.innerHTML = '<span class="gl' + (z.items.length < 5 ? ' f-4' : '') + '">' + z.items.slice(0, 9).map(function (it) { return HANUL_ART(it.t, id); }).join('') + '</span><b>' + z.short + '</b>';
+fo.onclick = function () { fold(fo, g, z); }; $('fFolds').append(fo);
 var b = document.createElement('button'); b.className = 'z-' + id; b.innerHTML = '<i>' + H.ICON[id] + '</i><span>' + z.short + '</span>';
 b.onclick = function () { g.scrollIntoView({ behavior:still ? 'auto' : 'smooth', block:'center' }); g.classList.remove('f-hit'); void g.offsetWidth; g.classList.add('f-hit'); }; dock.append(b);
 });
+// 폴더를 누르면 유리판이 그 자리에서 커지고, 바깥을 누르면 제자리로 줄어든다
+function fold(fo, g, z) {
+var d = $('fFold'), ap = g.querySelector('.f-apps'), F = fo.firstChild.getBoundingClientRect(); $('fFn').textContent = z.name; $('fFc').textContent = z.cat; $('fFa').append(ap); d.showModal(); d.focus();
+var P = $('fFa').getBoundingClientRect(), t = 'translate(' + (F.left - P.left) + 'px,' + (F.top - P.top) + 'px) scale(' + F.width / P.width + ',' + F.height / P.height + ')', o = { duration:still ? 0 : 380, easing:'cubic-bezier(.2,1.150,.35,1)' };
+$('fFa').style.transformOrigin = '0 0'; $('fFa').animate([{ transform:t, opacity:.4 }, { transform:'none', opacity:1 }], o); fo.firstChild.style.visibility = 'hidden';
+d.onclick = function (e) { if (e.target === d || e.target.parentNode === d && e.target.id !== 'fFa') shut(); }; d.oncancel = function (e) { e.preventDefault(); shut(); };
+d.onclose = function () { g.append(ap); fo.firstChild.style.visibility = ''; };
+function shut() { $('fFa').animate([{ transform:'none', opacity:1 }, { transform:t, opacity:.2 }], { duration:still ? 0 : 220, easing:'ease-in' }).onfinish = function () { d.close(); }; }
+}
 $('fWd').textContent = now.toLocaleDateString('ko-KR', { weekday:'long' }); $('fDt').textContent = now.toLocaleDateString('ko-KR', { month:'long', day:'numeric' });
+var vil = document.createElement('button'); vil.className = 'f-fo'; vil.id = 'fVil'; vil.innerHTML = '<span class="gl f-3d"><svg viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="vG" cx=".4" cy=".1"><stop offset="0" stop-color="#58b7ff"/><stop offset="1" stop-color="#123c9c"/></radialGradient></defs><path d="M10 50a40 40 0 0 0 80 0z" fill="url(#vG)"/><path d="M30 62c8-4 14 2 20 0s8 6 4 12-10 8-14 4-14-10-10-16zM66 60c6-1 10 1 14 0-2 8-6 12-10 12s-8-10-4-12z" fill="#6fd08a"/><path d="M9 50a41 13 0 0 0 82 0v-3H9z" fill="#7a5230"/><ellipse cx="50" cy="47" rx="41" ry="13" fill="#6cc04a"/><path d="M36 44V30l12-9 12 9v14z" fill="#fff6e2"/><path d="M32 32l16-13 16 13" fill="none" stroke="#e8573f" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M44 45v-9h8v9z" fill="#b06a35"/><path d="M22 48v-6M74 50v-6" stroke="#7a5230" stroke-width="3"/><circle cx="22" cy="37" r="8" fill="#2f9450"/><circle cx="74" cy="38" r="9" fill="#2f9450"/></svg></span><b>3D 마을</b>'; vil.onclick = function () { $('to3d').click(); }; $('fFolds').append(vil);
 $('fLet').innerHTML = HANUL_ART('가정통신문 메이커', 'study'); $('fBuy').innerHTML = HANUL_ART('품의 작성기 (웹)', 'study');
 try { localStorage.removeItem('hanul-recent'); } catch (e) {}
 // 날씨: 학교가 있는 서산 (Open-Meteo). 받지 못하면 날짜와 달만 보인다
