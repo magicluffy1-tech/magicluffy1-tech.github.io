@@ -13,6 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>@font-face{font-family:Round;font-weight:400 500;font-display:swap;src:url(https://cdn.jsdelivr.net/npm/@kfonts/nanum-square-round@0.2.0/NanumSquareRoundR.woff2) format('woff2')}@font-face{font-family:Round;font-weight:600 900;font-display:swap;src:url(https://cdn.jsdelivr.net/npm/@kfonts/nanum-square-round@0.2.0/NanumSquareRoundB.woff2) format('woff2')}:root{--k:1}@supports (corner-shape:superellipse(1.7)){:root{--k:1.528}}</style>
 <style>
 /* Layout: grade tabs on top, a narrow settings rail on the left, a chalkboard on the right that shows the day's groups, history below.
    On a phone the board comes first, settings follow. */
@@ -40,8 +41,8 @@
   --chalk-4: #F5B97A;
   --chalk-5: #A5DDA0;
   --chalk-6: #D3B4F0;
-  --font-display: "Do Hyeon", "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
-  --font-body: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --font-display:Round,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+  --font-body:Round,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -78,7 +79,7 @@ h1 { font-family: var(--font-display); font-weight: 400; font-size: 30px; line-h
 .savenote { font-size: 12.5px; color: var(--muted); }
 
 .grades { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 20px; }
-.gtab { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 2px 10px; padding: 12px 8px; background: var(--panel); border: 1.5px solid var(--line); border-radius: 10px; cursor: pointer; font-family: var(--font-display); font-size: 24px; line-height: 1.2; }
+.gtab { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 2px 10px; padding: 12px 8px; background: var(--panel); border: 1.5px solid var(--line); border-radius:calc(14px*var(--k));corner-shape:superellipse(1.7); cursor: pointer; font-family: var(--font-display); font-size: 24px; line-height: 1.2; }
 .gtab small { font-family: var(--font-body); font-size: 13px; color: var(--muted); }
 .gtab:hover { border-color: var(--accent); }
 .gtab[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
@@ -92,14 +93,14 @@ h1 { font-family: var(--font-display); font-weight: 400; font-size: 30px; line-h
   .main { order: -1; }
 }
 
-.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 4px 16px; min-width: 0; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius:calc(14px*var(--k));corner-shape:superellipse(1.7); padding: 4px 16px; min-width: 0; }
 .sec { padding-block: 16px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .sec:first-child { border-top: 0; }
 .lbl { font-size: 13px; font-weight: 500; color: var(--muted); letter-spacing: 0.02em; }
 .help { font-size: 12.5px; color: var(--muted); margin: 0; }
 .help b { color: var(--ink); font-weight: 500; }
 
-input[type="text"], input[type="date"], textarea { width: 100%; min-width: 0; padding: 9px 10px; background: var(--field); border: 1px solid var(--line); border-radius: 8px; }
+input[type="text"], input[type="date"], textarea { width: 100%; min-width: 0; padding: 9px 10px; background: var(--field); border: 1px solid var(--line); border-radius:calc(14px*var(--k));corner-shape:superellipse(1.7); }
 textarea { line-height: 1.6; resize: vertical; }
 #roster { min-height: 200px; }
 #separate { min-height: 66px; }
@@ -108,19 +109,19 @@ textarea { line-height: 1.6; resize: vertical; }
 .plans { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .planopt { position: relative; display: block; }
 .planopt input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
-.pbox { display: block; padding: 8px 11px; border: 1.5px solid var(--line); border-radius: 8px; background: var(--field); }
+.pbox { display: block; padding: 8px 11px; border: 1.5px solid var(--line); border-radius:calc(14px*var(--k));corner-shape:superellipse(1.7); background: var(--field); }
 .pbox b { font-weight: 700; }
 .pbox small { display: block; color: var(--muted); font-size: 12.5px; }
-.ptag { display: inline-block; margin-left: 6px; padding: 0 7px; border-radius: 999px; font-size: 11.5px; font-weight: 500; background: var(--accent); color: var(--accent-ink); vertical-align: 1px; }
+.ptag { display: inline-block; margin-left: 6px; padding: 0 7px; border-radius: 999px;corner-shape:round; font-size: 11.5px; font-weight: 500; background: var(--accent); color: var(--accent-ink); vertical-align: 1px; }
 .ptag.even { background: var(--chip-off-bg); color: var(--chip-off-ink); }
 .planopt input:checked + .pbox { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
 .planopt input:focus-visible + .pbox { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.chip { padding: 4px 11px; border-radius: 999px; border: 1px solid var(--line); background: var(--field); font-size: 13.5px; cursor: pointer; }
+.chip { padding: 4px 11px; border-radius: 999px;corner-shape:round; border: 1px solid var(--line); background: var(--field); font-size: 13.5px; cursor: pointer; }
 .chip[aria-pressed="true"] { background: var(--chip-off-bg); color: var(--chip-off-ink); border-color: transparent; text-decoration: line-through; }
 
-.btn { padding: 9px 15px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); font-size: 14px; font-weight: 500; cursor: pointer; white-space: nowrap; }
+.btn { padding: 9px 15px; border-radius:calc(14px*var(--k));corner-shape:superellipse(1.7); border: 1px solid var(--line); background: var(--panel); font-size: 14px; font-weight: 500; cursor: pointer; white-space: nowrap; }
 .btn:hover:not(:disabled) { border-color: var(--accent); }
 .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .btn.small { padding: 5px 10px; font-size: 12.5px; }
@@ -137,28 +138,28 @@ textarea { line-height: 1.6; resize: vertical; }
 .status.bad { color: var(--warn); }
 .warnline { font-size: 12.5px; color: var(--warn); margin: 0; }
 
-.board { position: relative; background: var(--board); color: var(--board-ink); border: 6px solid var(--frame); border-radius: 6px; padding: 18px 18px 40px; min-width: 0; }
+.board { position: relative; background: var(--board); color: var(--board-ink); border: 6px solid var(--frame); border-radius:calc(12px*var(--k));corner-shape:superellipse(1.7); padding: 18px 18px 40px; min-width: 0; }
 .wm { position: absolute; right: 14px; bottom: 9px; font-family: var(--font-display); font-size: 16px; letter-spacing: 0.05em; color: var(--board-dim); opacity: 0.85; pointer-events: none; user-select: none; }
 .board-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 14px; margin-bottom: 14px; }
 .board-title { font-family: var(--font-display); font-size: 26px; line-height: 1.25; margin: 0; font-weight: 400; }
 .board-sub { color: var(--board-dim); font-size: 13.5px; }
-.badge { display: inline-block; margin-left: 8px; padding: 1px 9px; border: 1px solid var(--chalk-5); color: var(--chalk-5); border-radius: 999px; font-size: 12px; font-family: var(--font-body); vertical-align: 3px; }
+.badge { display: inline-block; margin-left: 8px; padding: 1px 9px; border: 1px solid var(--chalk-5); color: var(--chalk-5); border-radius: 999px;corner-shape:round; font-size: 12px; font-family: var(--font-body); vertical-align: 3px; }
 .groups { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
-.group { border: 1.5px dashed var(--board-line); border-radius: 8px; padding: 10px 10px 8px; min-width: 0; }
+.group { border: 1.5px dashed var(--board-line); border-radius:calc(14px*var(--k));corner-shape:superellipse(1.7); padding: 10px 10px 8px; min-width: 0; }
 .group-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 4px; }
 .group-name { font-family: var(--font-display); font-size: 22px; line-height: 1.2; }
 .group-name small { font-family: var(--font-body); font-size: 12px; color: var(--board-dim); margin-left: 6px; }
-.relead { background: transparent; border: 1px solid var(--board-line); color: var(--board-dim); border-radius: 6px; padding: 1px 7px; font-size: 12px; cursor: pointer; }
+.relead { background: transparent; border: 1px solid var(--board-line); color: var(--board-dim); border-radius:calc(12px*var(--k));corner-shape:superellipse(1.7); padding: 1px 7px; font-size: 12px; cursor: pointer; }
 .relead:hover { color: var(--board-ink); border-color: var(--board-ink); }
 .members { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
-.member { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 6px; text-align: left; background: transparent; border: 1.5px solid transparent; color: var(--board-ink); padding: 5px 8px; border-radius: 6px; font-size: 17px; cursor: pointer; }
+.member { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 6px; text-align: left; background: transparent; border: 1.5px solid transparent; color: var(--board-ink); padding: 5px 8px; border-radius:calc(12px*var(--k));corner-shape:superellipse(1.7); font-size: 17px; cursor: pointer; }
 .member:hover { background: rgba(255, 255, 255, 0.08); }
 .member[aria-pressed="true"] { border-color: var(--sel, var(--chalk-1)); background: rgba(255, 255, 255, 0.12); }
 .member .star { color: var(--chalk-1); font-size: 15px; }
 .member:focus-visible { outline-color: var(--chalk-1); }
 .board-empty { color: var(--board-dim); padding: 28px 4px; text-align: center; margin: 0; }
 .board-foot { margin: 14px 0 0; color: var(--board-dim); font-size: 12.5px; }
-.stale-note { background: rgba(0, 0, 0, 0.28); border: 1px solid var(--chalk-4); color: var(--chalk-4); padding: 8px 12px; border-radius: 8px; margin-bottom: 12px; font-size: 13.5px; }
+.stale-note { background: rgba(0, 0, 0, 0.28); border: 1px solid var(--chalk-4); color: var(--chalk-4); padding: 8px 12px; border-radius:calc(14px*var(--k));corner-shape:superellipse(1.7); margin-bottom: 12px; font-size: 13.5px; }
 .board.stale .groups { opacity: 0.3; pointer-events: none; }
 
 .hist-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding-block: 14px 8px; }
@@ -176,7 +177,7 @@ details.week li { margin-block: 2px; }
 .copybox { margin-top: 8px; }
 .copybox textarea { min-height: 120px; }
 
-#toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(20px + env(safe-area-inset-bottom, 0px)); background: var(--ink); color: var(--bg); padding: 9px 16px; border-radius: 999px; font-size: 14px; opacity: 0; pointer-events: none; transition: opacity 0.2s; max-width: calc(100% - 32px); }
+#toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(20px + env(safe-area-inset-bottom, 0px)); background: var(--ink); color: var(--bg); padding: 9px 16px; border-radius: 999px;corner-shape:round; font-size: 14px; opacity: 0; pointer-events: none; transition: opacity 0.2s; max-width: calc(100% - 32px); }
 #toast.show { opacity: 1; }
 @media (prefers-reduced-motion: reduce) { #toast { transition: none; } }
 @media print {
@@ -229,7 +230,7 @@ details.week li { margin-block: 2px; }
         </div>
         <div class="sec">
           <label class="lbl" for="separate">같은 모둠이 되면 안 되는 짝</label>
-          <textarea id="separate" spellcheck="false" placeholder="한 줄에 한 쌍씩&#10;예: 학생1, 학생2"></textarea>
+          <textarea id="separate" spellcheck="false" placeholder="한 줄에 한 쌍씩&#10;예: 김하늘, 이바다"></textarea>
           <p class="warnline" id="sepWarn" hidden></p>
         </div>
       </section>

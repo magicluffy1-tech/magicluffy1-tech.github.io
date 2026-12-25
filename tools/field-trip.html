@@ -4,30 +4,31 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>현장체험학습 도우미</title>
+<style>@font-face{font-family:Round;font-weight:400 500;font-display:swap;src:url(https://cdn.jsdelivr.net/npm/@kfonts/nanum-square-round@0.2.0/NanumSquareRoundR.woff2) format('woff2')}@font-face{font-family:Round;font-weight:600 900;font-display:swap;src:url(https://cdn.jsdelivr.net/npm/@kfonts/nanum-square-round@0.2.0/NanumSquareRoundB.woff2) format('woff2')}:root{--k:1}@supports (corner-shape:superellipse(1.7)){:root{--k:1.528}}</style>
 <style>
 :root{--bg:#f6f7f9;--card:#fff;--ink:#1b2430;--mut:#667085;--line:#dfe3ea;--pri:#1f5fbf;--pri2:#e8f0fc;--ok:#127a46;--warn:#b54708;--bad:#b42318}
 @media (prefers-color-scheme:dark){:root{--bg:#14171c;--card:#1d222a;--ink:#e8ebf0;--mut:#9aa4b2;--line:#323a46;--pri:#6ea2f0;--pri2:#22304a;--ok:#4cc38a;--warn:#f0a050;--bad:#f27a70}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Round,'Apple SD Gothic Neo','Malgun Gothic',sans-serif}
 header{padding:14px 20px;border-bottom:1px solid var(--line);background:var(--card);display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 header h1{font-size:18px;margin:0;flex:1 1 320px}
 header h1 small{display:block;font-size:12px;font-weight:400}
 header small{color:var(--mut)}
-.mb{display:inline-flex;align-items:center;gap:8px;padding:4px 14px 4px 5px;border:1px solid var(--line);border-radius:999px;background:var(--card);font:14px/1 Georgia,'Noto Serif KR',serif;color:var(--mut);box-shadow:0 1px 3px rgba(0,0,0,.06)}
-.mb i{width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,#2fa57a,#127a46);color:#fff;font:700 14px/26px Georgia,serif;text-align:center;font-style:normal}
+.mb{display:inline-flex;align-items:center;gap:8px;padding:4px 14px 4px 5px;border:1px solid var(--line);border-radius:999px;corner-shape:round;background:var(--card);font:14px/1 Georgia,'Noto Serif KR',serif;color:var(--mut);box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.mb i{width:26px;height:26px;border-radius:50%;corner-shape:round;background:linear-gradient(135deg,#2fa57a,#127a46);color:#fff;font:700 14px/26px Georgia,serif;text-align:center;font-style:normal}
 .mb b{color:#127a46;font-weight:700}
 @media print{.mb{display:none}}
 nav{display:flex;gap:4px;padding:8px 16px;overflow-x:auto;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
-nav button{border:0;background:none;color:var(--mut);padding:8px 14px;border-radius:8px;font:inherit;cursor:pointer;white-space:nowrap}
+nav button{border:0;background:none;color:var(--mut);padding:8px 14px;border-radius:calc(14px*var(--k));corner-shape:superellipse(1.7);font:inherit;cursor:pointer;white-space:nowrap}
 nav button.on{background:var(--pri2);color:var(--pri);font-weight:700}
 main{max-width:1100px;margin:0 auto;padding:16px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:calc(20px*var(--k));corner-shape:superellipse(1.7);padding:16px;margin-bottom:14px}
 .card h2{margin:0 0 10px;font-size:16px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
 label{display:block;font-size:13px;color:var(--mut)}
-input,select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 9px;margin-top:3px}
+input,select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:calc(14px*var(--k));corner-shape:superellipse(1.7);padding:7px 9px;margin-top:3px}
 textarea{min-height:90px;resize:vertical}
-button.b{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:7px 13px;cursor:pointer}
+button.b{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:calc(14px*var(--k));corner-shape:superellipse(1.7);padding:7px 13px;cursor:pointer}
 button.b.p{background:var(--pri);border-color:var(--pri);color:#fff}
 button.b:hover{filter:brightness(.96)}
 table.t{width:100%;border-collapse:collapse;font-size:14px}
@@ -35,10 +36,10 @@ table.t th,table.t td{border:1px solid var(--line);padding:5px 7px;text-align:le
 table.t th{background:var(--bg);font-weight:600}
 table.t input{margin:0;padding:4px 6px}
 .kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
-.kpi{background:var(--bg);border-radius:10px;padding:10px 12px}
+.kpi{background:var(--bg);border-radius:calc(14px*var(--k));corner-shape:superellipse(1.7);padding:10px 12px}
 .kpi b{display:block;font-size:20px}
 .kpi span{font-size:12px;color:var(--mut)}
-.msg{padding:8px 12px;border-radius:8px;margin:6px 0;font-size:14px}
+.msg{padding:8px 12px;border-radius:calc(14px*var(--k));corner-shape:superellipse(1.7);margin:6px 0;font-size:14px}
 .msg.bad{background:rgba(180,35,24,.12);color:var(--bad)}
 .msg.warn{background:rgba(181,71,8,.12);color:var(--warn)}
 .msg.ok{background:rgba(18,122,70,.12);color:var(--ok)}
@@ -47,7 +48,7 @@ table.t input{margin:0;padding:4px 6px}
 .mut{color:var(--mut);font-size:13px}
 .hide{display:none}
 .nums{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:8px}
-.num{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--bg)}
+.num{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:calc(14px*var(--k));corner-shape:superellipse(1.7);padding:6px 10px;background:var(--bg)}
 .num input.n{width:84px;margin:0;font-weight:700}
 .num label{display:flex;gap:3px;align-items:center;margin:0;color:var(--ink);font-size:13px;white-space:nowrap}
 .num input[type=checkbox]{width:auto;margin:0}

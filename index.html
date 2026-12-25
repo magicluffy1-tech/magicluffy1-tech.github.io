@@ -118,6 +118,14 @@ body.ui-light .brand p, body.ui-light .brand .kicker, body.ui-light .brand .en {
 .item .chip { border:1px solid var(--card-line); color:var(--panel-ink); background:transparent; font-weight:600; }
 .item .chip:hover { background:var(--card); border-color:var(--accent); }
 .item .p { font-size:11px; color:var(--panel-sub); opacity:.75; margin-top:8px; font-family:ui-monospace, SFMono-Regular, Menlo, monospace; }
+.apps { display:grid; grid-template-columns:repeat(4, 1fr); gap:18px 4px; padding:6px 0 4px; }
+.app { display:block; text-align:center; color:var(--panel-ink); text-decoration:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; border-radius:16px; }
+.app .ic { display:block; width:64px; height:64px; margin:auto; transition:transform .18s; filter:drop-shadow(0 4px 7px rgba(10,16,50,.24)); }
+.app .ic svg { display:block; width:100%; height:100%; }
+.app:hover .ic { transform:scale(1.07); } .app:active .ic { transform:scale(.92); }
+.app .nm { display:block; margin-top:7px; font-size:12.5px; font-weight:600; letter-spacing:-.03em; white-space:nowrap; }
+.app.on .ic { transform:scale(1.07); } .app.on .nm { color:var(--accent); }
+.app:focus-visible { outline:3px solid var(--accent); outline-offset:4px; }
 .intro { font-size:13.5px; line-height:1.75; color:var(--panel-sub); margin:0 0 6px; word-break:keep-all; }
 .intro strong { color:var(--panel-ink); }
 #toast { position:fixed; left:50%; bottom:118px; transform:translate(-50%, 12px); z-index:9; padding:10px 18px; border-radius:999px; background:rgba(20,22,40,.9); color:#fdf2d6; font-size:13px; font-weight:500; opacity:0; pointer-events:none; transition:opacity .25s, transform .25s; }
@@ -221,10 +229,12 @@ body.no3d #to3d { display:none; }
 <div class="flat-body" id="flatBody"></div>
 <p class="flat-foot">한울타리 · 한울</p>
 </div>
+<script src="app-icons.js"></script>
 <script>
 /* ═════════ 내용 (링크와 설명은 여기서 고치면 돼요) ═════════
 href 앞에 / 가 붙은 주소는 hanultari.kr 안의 주소예요.
 dl:true 는 내려받기 파일, ext:true 는 바깥 사이트(새 창)예요. */
+/* 앱 그림은 app-icons.js 에 있어요 */
 (function () {
 var ADMIN = /^admin\./.test(location.hostname);
 var BASE = ADMIN ? 'https://hanultari.kr' : '';
@@ -990,12 +1000,18 @@ b.innerHTML = `${chip(id)}<span class="nm"><span class="l">${z.name}</span><span
 b.onclick = () => (activeZone === z ? closeZone() : focusZone(z));
 dock.append(b); z.dockBtn = b;
 }
+const ICON_BG = { plaza:['#5eead4','#0891b2'], learn:['#a5b4fc','#6d28d9'], workshop:['#fcd34d','#ea580c'], study:['#93c5fd','#1d4ed8'], gallery:['#f9a8d4','#e11d48'], gate:['#86efac','#15803d'] };
+let icN = 0;
+function letterIcon(t, id) { const [a, b] = ICON_BG[id] || ICON_BG.gate, k = 'lt' + icN++, c = (t.match(/[가-힣A-Za-z0-9]/) || ['·'])[0];
+return `<svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="${k}" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><path d="M62 0L74.2 0.3L80.5 1.2L85.4 2.6L89.4 4.6L92.7 7.3L95.4 10.6L97.4 14.6L98.8 19.5L99.7 25.8L100 38L100 62L99.7 74.2L98.8 80.5L97.4 85.4L95.4 89.4L92.7 92.7L89.4 95.4L85.4 97.4L80.5 98.8L74.2 99.7L62 100L38 100L25.8 99.7L19.5 98.8L14.6 97.4L10.6 95.4L7.3 92.7L4.6 89.4L2.6 85.4L1.2 80.5L0.3 74.2L0 62L0 38L0.3 25.8L1.2 19.5L2.6 14.6L4.6 10.6L7.3 7.3L10.6 4.6L14.6 2.6L19.5 1.2L25.8 0.3L38 0Z" fill="url(#${k})"/><text x="50" y="66" text-anchor="middle" font-size="46" font-weight="800" fill="#fff">${c}</text></svg>`; }
 const panel = document.getElementById('panel'), pList = document.getElementById('pList');
 function openPanel(z) {
 document.getElementById('pBadge').innerHTML = `${chip(z.id)}<span>${z.cat}</span>`;
 document.getElementById('pTitle').textContent = z.name;
 document.getElementById('pDesc').textContent = z.desc;
 pList.innerHTML = z.intro || '';
+const grid = document.createElement('div'), info = document.createElement('div'); grid.className = 'apps';
+if (z.items.length) pList.append(grid, info);
 for (const it of z.items) {
 const a = document.createElement('div'); a.className = 'item' + (it.lock ? ' lock' : '');
 a.innerHTML = '<div class="row"><span class="t"></span><span class="tag"></span></div><div class="s"></div><div class="acts"></div>';
@@ -1012,7 +1028,18 @@ acts.append(l); return l;
 const mainLink = mk((it.dl ? '⤓ ' : '') + (it.go || '열기'), it.href, true, it.dl);
 (it.more || []).forEach(m => mk(m.t, m.href, false, false));
 a.addEventListener('click', e => { if (!e.target.closest('a')) mainLink.click(); });
-pList.append(a);
+// 휴대폰 첫 화면처럼 그림으로 늘어놓는다. 누르면 바로 열리고, 길게 누르거나 딸린 자료가 있으면 설명 카드가 나온다
+const p = (window.HANUL_ICON || {})[it.t], app = document.createElement('a'); app.className = 'app'; app.href = it.href; app.title = it.s;
+if (mainLink.target) { app.target = mainLink.target; app.rel = mainLink.rel; } if (it.dl) app.setAttribute('download', '');
+app.innerHTML = '<span class="ic"></span><span class="nm"></span>'; app.querySelector('.ic').innerHTML = p ? p.s : letterIcon(it.t, z.id);
+app.querySelector('.nm').textContent = (it.lock ? '🔒 ' : '') + (p ? p.n : it.t.length > 7 ? it.t.slice(0, 6) + '…' : it.t);
+const show = () => { grid.querySelectorAll('.on').forEach(x => x.classList.remove('on')); app.classList.add('on'); info.replaceChildren(a); a.scrollIntoView({ block:'nearest', behavior:'smooth' }); };
+let tm = 0, held = false; app.draggable = false;
+app.addEventListener('pointerdown', () => { held = false; tm = setTimeout(() => { held = true; show(); }, 480); });
+['pointerup', 'pointerleave', 'pointercancel'].forEach(k => app.addEventListener(k, () => clearTimeout(tm)));
+app.addEventListener('contextmenu', e => { e.preventDefault(); clearTimeout(tm); show(); });
+app.addEventListener('click', e => { if (held || it.more && it.more.length) { e.preventDefault(); if (!held) show(); held = false; } });
+grid.append(app);
 }
 if (z.id === 'gate') {
 for (const id of ORDER.filter(i => i !== 'gate')) {
@@ -1022,7 +1049,7 @@ b.onclick = () => focusZone(zones[id]); pList.append(b);
 }
 }
 const n = z.id === 'gate' ? ORDER.reduce((s, i) => s + zones[i].items.length, 0) : z.items.length;
-document.getElementById('pCount').textContent = z.id === 'gate' ? `전체 ${n}곳이 연결되어 있어요` : `연결된 곳 ${n}개`;
+document.getElementById('pCount').textContent = z.id === 'gate' ? `전체 ${n}곳이 연결되어 있어요` : `앱 ${n}개 · ${matchMedia('(hover: hover)').matches ? '올려 두면' : '길게 누르면'} 설명`;
 panel.classList.add('open'); panel.setAttribute('aria-hidden', 'false'); pList.scrollTop = 0;
 }
 function closePanel() { panel.classList.remove('open'); panel.setAttribute('aria-hidden', 'true'); }
