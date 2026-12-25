@@ -160,8 +160,12 @@ body.flat #flat { display:block; }
 body.flat .top, body.flat .dock, body.flat #labels, body.flat #lines, body.flat #panel, body.flat #tip, body.flat #scene, body.flat #loading, body.flat .sparkle, body.flat .hint, body.flat #sky { display:none; }
 body.no3d #to3d { display:none; }
 /* 간편 보기: 휴대폰 첫 화면 모양 */
-.f-bg { position:fixed; inset:0; z-index:-1; background:radial-gradient(90% 60% at 78% 0,#4d7de8 0,transparent 62%),radial-gradient(80% 55% at 0 100%,#1f8f8e 0,transparent 60%),linear-gradient(165deg,#1b2f86,#101d5c 55%,#0b1440); }
-body.ph-day .f-bg { background:radial-gradient(90% 60% at 78% 0,#6aa8f2 0,transparent 62%),radial-gradient(80% 55% at 0 100%,#2f9d92 0,transparent 60%),linear-gradient(165deg,#3a70d0,#2a57b8 55%,#224594); }
+/* 간편 보기 하늘: 새벽 · 낮 · 노을 · 밤 (3D 마을과 같은 시간대) */
+.f-bg { position:fixed; inset:0; z-index:-1; background:radial-gradient(120% 34% at 50% 106%,#4f8fd0 0,transparent 78%),linear-gradient(180deg,#101d52 0,#17357f 55%,#23529a 100%); }
+body.ph-dawn .f-bg { background:radial-gradient(130% 24% at 50% 107%,#ffc79c 0,rgba(226,140,140,.5) 42%,transparent 78%),linear-gradient(180deg,#2e3a80 0,#544f98 42%,#70579a 76%,#855a92 100%); }
+body.ph-day .f-bg { background:radial-gradient(70% 34% at 92% -6%,#a8d6ff 0,rgba(120,184,244,.5) 45%,transparent 100%),radial-gradient(120% 22% at 50% 107%,#9ad0f5 0,transparent 78%),linear-gradient(180deg,#2866bd 0,#2867bc 60%,#2b6ec0 100%); }
+body.ph-sunset .f-bg { background:radial-gradient(130% 28% at 50% 107%,#f7a987 0,rgba(214,120,150,.55) 40%,transparent 78%),linear-gradient(180deg,#1c2a72 0,#3a3f96 42%,#63519a 76%,#855a98 100%); }
+body:is(.ph-night,.ph-sunset,.ph-dawn) :is(.f-top a,.f-top button) { background:rgba(255,255,255,.15); }
 .f-top { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:max(20px, env(safe-area-inset-top)) 22px 6px; max-width:1240px; margin:auto; }
 .f-top h1 { font-family:var(--serif); font-size:28px; margin:0; letter-spacing:-.02em; white-space:nowrap; }
 .f-top div { display:flex; gap:8px; }
@@ -193,7 +197,7 @@ body.ph-day .f-bg { background:radial-gradient(90% 60% at 78% 0,#6aa8f2 0,transp
 #fFold { --k:1; --ic:clamp(58px,16.5vw,70px); border:0; padding:0; margin:auto; width:min(420px, calc(100vw - 36px)); max-height:none; background:none; color:#fff; font-family:var(--sans); overflow:visible; } #fFold h2 { margin:0 0 4px; text-align:center; font:700 30px/1.2 var(--serif); } #fFold > p { margin:0 0 20px; text-align:center; font-size:15px; opacity:.9; }
 #fFold .gl { border-radius:calc(40px*var(--k)); padding:26px 16px 24px; max-height:64vh; overflow:auto; } #fFold .f-apps { grid-template-columns:repeat(4,1fr); gap:20px 4px; }
 #fFold::backdrop { background:rgba(12,24,84,.42); backdrop-filter:blur(26px) saturate(1.3); -webkit-backdrop-filter:blur(26px) saturate(1.3); } #fFold[open]::backdrop { animation:f-fade .28s; } @keyframes f-fade { from { opacity:0; } }
-.f-tip { text-align:center; font-size:13px; opacity:.88; margin:30px 0 0; }
+.f-tip { text-align:center; font-size:13px; margin:30px 0 0; text-shadow:0 1px 4px rgba(0,8,40,.55); }
 .f-dock { position:fixed; left:50%; bottom:max(14px, env(safe-area-inset-bottom)); transform:translateX(-50%); display:flex; justify-content:space-between; gap:4px; padding:10px 12px; background:rgba(52,88,176,.78); backdrop-filter:blur(22px) saturate(1.5); -webkit-backdrop-filter:blur(22px) saturate(1.5); border-radius:calc(30px*var(--k)); width:min(430px, calc(100vw - 24px)); }
 .f-dock button { border:0; background:none; color:#fff; font:600 13px/1 var(--sans); display:grid; justify-items:center; gap:6px; cursor:pointer; flex:1; padding:0; white-space:nowrap; }
 .f-dock i { width:46px; height:46px; border-radius:calc(12px*var(--k)); display:grid; place-items:center; background:linear-gradient(160deg,var(--c1),var(--c2)); } .f-dock svg { width:24px; height:24px; }
@@ -367,6 +371,10 @@ function phase() { var d = new Date(), h = d.getHours() + d.getMinutes() / 60;
 return h >= 5 && h < 8 ? 'dawn' : h >= 8 && h < 17 ? 'day' : h >= 17 && h < 19.5 ? 'sunset' : 'night'; }
 window.__phase = phase;
 b.className = 'ph-' + phase() + (phase() === 'day' ? ' ui-light' : '');
+// 화면 맨 위 막대 색도 하늘을 따라가고, 3D가 없는 기기에서도 시간이 지나면 배경이 바뀌어요
+function bar() { var m = /ph-(\w+)/.exec(b.className); document.querySelector('meta[name=theme-color]').content = b.classList.contains('flat') && m ? { dawn:'#2e3a80', day:'#2866bd', sunset:'#1c2a72', night:'#101d52' }[m[1]] : '#243b8a'; }
+new MutationObserver(bar).observe(b, { attributes:true, attributeFilter:['class'] });
+setInterval(function () { var p = phase(); if (b.classList.contains('no3d') && !b.classList.contains('ph-' + p)) { b.classList.remove('ph-dawn', 'ph-day', 'ph-sunset', 'ph-night', 'ui-light'); b.classList.add('ph-' + p); if (p === 'day') b.classList.add('ui-light'); } }, 60000);
 function hasGL() {
 try { var c = document.createElement('canvas'); return !!(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl'))); }
 catch (e) { return false; }
