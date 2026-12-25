@@ -150,15 +150,12 @@ body.ph-day .f-bg { background:radial-gradient(90% 60% at 78% 0,#6aa8f2 0,transp
 .f-ws { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
 .f-w { position:relative; display:block; color:#fff; text-decoration:none; border-radius:calc(24px*var(--k)); padding:16px 18px; overflow:hidden; min-width:0; }
 .f-w h3 { margin:0; font-size:15px; font-weight:600; position:relative; }
-.f-day { grid-column:1/-1; background:rgba(12,20,52,.5); min-height:148px; display:grid; grid-template-columns:auto minmax(0,1fr); gap:4px 22px; }
-.f-day > div { grid-row:1/3; align-self:center; } .f-day b { display:block; font:700 28px/1.2 var(--serif); } .f-day div span { font-size:14px; opacity:.88; }
-.f-day h3 { font-size:13px; font-weight:500; opacity:.88; }
-.f-day ul { list-style:none; margin:0; padding:0; display:grid; align-content:center; min-width:0; }
-.f-day li a { display:flex; align-items:center; gap:10px; min-height:36px; color:#fff; text-decoration:none; font-size:15px; font-weight:600; }
-.f-day li i { width:4px; height:20px; border-radius:2px; background:var(--c); flex:none; } .f-day li span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.f-sq { aspect-ratio:1; display:flex; flex-direction:column; } .f-sq p { margin:auto 0 0; font-size:14px; line-height:1.4; position:relative; } .f-sq strong { font-size:22px; letter-spacing:-.02em; }
-.f-wave { background:#07090b; } .f-wave canvas { position:absolute; inset:0; width:100%; height:100%; }
-.f-moon { background:linear-gradient(170deg,#31407f,#101638); } .f-moon svg { width:46%; margin:8px auto 0; display:block; }
+.f-day { grid-column:1/-1; background:rgba(12,20,52,.5); min-height:124px; display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:14px; align-items:center; }
+.f-day b { display:block; font:700 28px/1.2 var(--serif); } .f-day div span { font-size:14px; opacity:.88; white-space:nowrap; }
+.f-sky { display:flex; justify-content:center; align-items:center; gap:8px; min-width:0; } .f-sky svg { width:44px; height:44px; flex:none; } .f-sky b { font:700 24px/1.15 var(--sans); letter-spacing:-.03em; } .f-sky[hidden] { display:none; }
+.f-moon { grid-column:3; color:#fff; text-decoration:none; text-align:center; font-size:13px; font-weight:600; } .f-moon svg { width:54px; height:54px; display:block; margin:0 auto 6px; }
+.f-sq { aspect-ratio:1; display:flex; flex-direction:column; transition:transform .18s; } .f-sq:active { transform:scale(.97); } .f-sq .f-ic { width:46%; height:auto; margin:0; } .f-sq h3 { margin-top:auto; font-size:18px; font-weight:700; letter-spacing:-.03em; } .f-sq p { margin:4px 0 0; font-size:13px; line-height:1.4; opacity:.92; word-break:keep-all; }
+.f-let { background:linear-gradient(165deg,#c9503a,#8f2a1a); } .f-buy { background:linear-gradient(165deg,#3d5a8c,#14264a); }
 .f-g h2 { font-size:15px; font-weight:600; margin:26px 2px 12px; display:flex; flex-wrap:wrap; gap:0 8px; align-items:baseline; } .f-g h2 small { font-size:13px; font-weight:400; opacity:.88; }
 .f-apps { display:grid; grid-template-columns:repeat(4,1fr); gap:16px 6px; }
 .f-app { color:#fff; text-decoration:none; text-align:center; display:block; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
@@ -179,7 +176,7 @@ body.ph-day .f-bg { background:radial-gradient(90% 60% at 78% 0,#6aa8f2 0,transp
 @media (min-width:900px) {
 #flat { --ic:76px; } .f-top { padding:26px 40px 8px; } .f-top h1 { font-size:36px; } .f-main { padding:18px 40px 140px; display:grid; grid-template-columns:372px minmax(0,1fr); gap:52px; align-items:start; }
 .f-gs { display:flex; flex-wrap:wrap; gap:0 48px; } .f-g { margin-bottom:26px; } .f-g h2 { margin:0 0 14px; padding:2px 0 0 13px; } .f-apps { display:flex; flex-wrap:wrap; gap:18px 2px; } .f-app { width:102px; }
-.f-tip { text-align:left; margin:18px 4px; } .f-dock { width:auto; gap:18px; padding:10px 20px; } .f-day { min-height:172px; }
+.f-tip { text-align:left; margin:18px 4px; } .f-dock { width:auto; gap:18px; padding:10px 20px; }
 }
 @supports (corner-shape:superellipse(1.7)) { #flat, #fSheet { --k:1.528; } .f-w, .f-dock, .f-dock i, #fSheet { corner-shape:superellipse(1.7); } }
 @media (prefers-reduced-motion: reduce) { .f-ic, .f-hit .f-ic { animation:none; transition:none; } }
@@ -247,9 +244,11 @@ body.ph-day .f-bg { background:radial-gradient(90% 60% at 78% 0,#6aa8f2 0,transp
 <div class="f-bg"></div>
 <header class="f-top"><h1>한울타리</h1><div><button id="to3d">3D 마을</button><a id="fKey" href="https://admin.hanultari.kr/">관리자</a></div></header>
 <main class="f-main"><div><div class="f-ws">
-<section class="f-w f-day"><div><b id="fWd"></b><span id="fDt"></span></div><h3 id="fRh"></h3><ul id="fRc"></ul></section>
-<a class="f-w f-sq f-wave" href="https://hanultari.kr/science-dashboard/wave_properties.html"><canvas id="fWave"></canvas><h3>파동의 모양</h3><p>마루를 끌어 바꿔요</p></a>
-<a class="f-w f-sq f-moon" href="https://hanultari.kr/science-dashboard/maruvi-planetarium.html"><h3>오늘 밤의 달</h3><svg viewBox="-52 -52 104 104" aria-hidden="true"><circle r="50" fill="#2a3363"/><path id="fMoon" fill="#ffeec0"/><g fill="#000" opacity=".07"><circle cx="-14" cy="-16" r="13"/><circle cx="16" cy="6" r="9"/><circle cx="-8" cy="22" r="7"/></g></svg><p><strong id="fMt"></strong></p></a>
+<section class="f-w f-day"><div><b id="fWd"></b><span id="fDt"></span></div>
+<div class="f-sky" id="fSky" title="서산 날씨 · Open-Meteo" hidden><svg viewBox="0 0 48 48" aria-hidden="true" id="fSkyI"></svg><div><b id="fT"></b><span id="fSkyT"></span></div></div>
+<a class="f-moon" href="https://hanultari.kr/science-dashboard/maruvi-planetarium.html" aria-label="오늘 밤의 달"><svg viewBox="-52 -52 104 104" aria-hidden="true"><circle r="50" fill="#2a3363"/><path id="fMoon" fill="#ffeec0"/><g fill="#000" opacity=".07"><circle cx="-14" cy="-16" r="13"/><circle cx="16" cy="6" r="9"/><circle cx="-8" cy="22" r="7"/></g></svg><span id="fMt"></span></a></section>
+<a class="f-w f-sq f-let" href="https://hanultari.kr/tools/letter-maker.html"><span class="f-ic" id="fLet"></span><h3>가정통신문</h3><p>학부모님께 보낼 글</p></a>
+<a class="f-w f-sq f-buy" href="https://hanultari.kr/tools/purchase-list.html"><span class="f-ic" id="fBuy"></span><h3>품의 작성기</h3><p>사진으로 품목 정리</p></a>
 </div><p class="f-tip" id="fTip"></p></div><div class="f-gs" id="flatBody"></div></main>
 <nav class="f-dock" id="fDock" aria-label="건물별로 보기"></nav>
 </div>
@@ -350,14 +349,12 @@ document.getElementById('to3d').onclick = function () { b.classList.remove('flat
 setTimeout(function () { var h = document.getElementById('hint'); if (h) h.classList.add('gone'); }, 9000);
 // 간편 보기: 휴대폰 첫 화면처럼 앱을 늘어놓는다
 (function () {
-var H = window.HANUL, $ = function (i) { return document.getElementById(i); }, box = $('flatBody'), dock = $('fDock'), all = {}, now = new Date(), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+var H = window.HANUL, $ = function (i) { return document.getElementById(i); }, box = $('flatBody'), dock = $('fDock'), now = new Date(), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 var link = function (a, href, dl) { a.href = href; if (dl) a.setAttribute('download', ''); if (/\.(pdf|zip|exe|txt|xlsx)$/i.test(href) || (/^https?:/.test(href) && href.indexOf(location.origin) !== 0 && href.indexOf('https://hanultari.kr') !== 0)) { a.target = '_blank'; a.rel = 'noopener'; } return a; };
-var rec = []; try { rec = JSON.parse(localStorage.getItem('hanul-recent') || '[]'); } catch (e) {}
-var note = function (t) { rec = [t].concat(rec.filter(function (x) { return x !== t; })).slice(0, 3); try { localStorage.setItem('hanul-recent', JSON.stringify(rec)); } catch (e) {} };
 function sheet(it, id) {
 $('fSi').innerHTML = HANUL_ART(it.t, id); $('fSt').textContent = it.t; $('fSp').textContent = it.s;
 var ac = $('fSa'); ac.innerHTML = '';
-[{ t:it.go || (it.dl ? '내려받기' : '열기'), href:it.href, dl:it.dl }].concat(it.more || []).forEach(function (m) { var a = link(document.createElement('a'), m.href, m.dl); a.textContent = m.t; a.onclick = function () { note(it.t); }; ac.append(a); });
+[{ t:it.go || (it.dl ? '내려받기' : '열기'), href:it.href, dl:it.dl }].concat(it.more || []).forEach(function (m) { var a = link(document.createElement('a'), m.href, m.dl); a.textContent = m.t; ac.append(a); });
 var c = document.createElement('button'); c.textContent = '닫기'; c.onclick = function () { $('fSheet').close(); }; ac.append(c); $('fSheet').showModal();
 }
 $('fSheet').addEventListener('click', function (e) { if (e.target === this) this.close(); });
@@ -366,12 +363,12 @@ var z = H.DATA[id]; if (!z.items.length) return;
 var g = document.createElement('section'); g.className = 'f-g';
 g.innerHTML = '<h2></h2><div class="f-apps"></div>'; g.firstChild.textContent = z.name; var sm = document.createElement('small'); sm.textContent = z.cat; g.firstChild.append(sm);
 z.items.forEach(function (it) {
-all[it.t] = it; var a = link(document.createElement('a'), it.href, it.dl), tm, held = false; a.className = 'f-app'; a.title = it.s; a.draggable = false;
+var a = link(document.createElement('a'), it.href, it.dl), tm, held = false; a.className = 'f-app'; a.title = it.s; a.draggable = false;
 a.innerHTML = '<span class="f-ic">' + HANUL_ART(it.t, id) + '</span><span class="f-nm"></span>'; if (it.lock) a.className += ' f-lk'; a.lastChild.textContent = HANUL_NAME(it.t);
 a.addEventListener('pointerdown', function () { held = false; tm = setTimeout(function () { held = true; sheet(it, id); }, 480); });
 ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (k) { a.addEventListener(k, function () { clearTimeout(tm); }); });
 a.addEventListener('contextmenu', function (e) { e.preventDefault(); clearTimeout(tm); if (!$('fSheet').open) sheet(it, id); });
-a.addEventListener('click', function (e) { if (held) { e.preventDefault(); held = false; } else if (it.more && it.more.length) { e.preventDefault(); sheet(it, id); } else note(it.t); });
+a.addEventListener('click', function (e) { if (held) { e.preventDefault(); held = false; } else if (it.more && it.more.length) { e.preventDefault(); sheet(it, id); } });
 g.lastChild.append(a);
 });
 box.append(g);
@@ -379,22 +376,22 @@ var b = document.createElement('button'); b.className = 'z-' + id; b.innerHTML =
 b.onclick = function () { g.scrollIntoView({ behavior:still ? 'auto' : 'smooth', block:'center' }); g.classList.remove('f-hit'); void g.offsetWidth; g.classList.add('f-hit'); }; dock.append(b);
 });
 $('fWd').textContent = now.toLocaleDateString('ko-KR', { weekday:'long' }); $('fDt').textContent = now.toLocaleDateString('ko-KR', { month:'long', day:'numeric' });
-rec = rec.filter(function (t) { return all[t]; }); $('fRh').textContent = rec.length ? '최근에 연 앱' : '바로 열기';
-(rec.length ? rec : ['살아나는 과학 노트', '학생용 시간표', '수행평가 채점기'].filter(function (t) { return all[t]; })).slice(0, 3).forEach(function (t, i) { var li = document.createElement('li'), a = link(document.createElement('a'), all[t].href, all[t].dl); a.innerHTML = '<i style="--c:' + ['#8fb0ff', '#63dc8f', '#ffb25c'][i] + '"></i><span></span>'; a.lastChild.textContent = t; a.onclick = function () { note(t); }; li.append(a); $('fRc').append(li); });
-$('fTip').textContent = matchMedia('(hover: hover)').matches ? '앱에 마우스를 올려 두면 설명이 나와요' : '앱을 길게 누르면 설명이 나와요';
+$('fLet').innerHTML = HANUL_ART('가정통신문 메이커', 'study'); $('fBuy').innerHTML = HANUL_ART('품의 작성기 (웹)', 'study');
+try { localStorage.removeItem('hanul-recent'); } catch (e) {}
+// 날씨: 학교가 있는 서산 (Open-Meteo). 받지 못하면 날짜와 달만 보인다
+fetch('https://api.open-meteo.com/v1/forecast?latitude=36.78&longitude=126.45&current=temperature_2m,weather_code,is_day&daily=temperature_2m_max,temperature_2m_min&timezone=Asia%2FSeoul&forecast_days=1').then(function (q) { return q.json(); }).then(function (q) {
+var c = q.current, k = c.weather_code, sun = c.is_day ? '<g fill="#ffd45e"><circle cx="24" cy="24" r="10"/><path d="M24 4v6M24 38v6M4 24h6M38 24h6M9.900 9.900l4.200 4.200M33.900 33.900l4.200 4.200M9.900 38.100l4.200-4.200M33.900 14.100l4.200-4.200" stroke="#ffd45e" stroke-width="3.500" stroke-linecap="round"/></g>' : '<path fill="#ffe9ad" d="M20 8l2.600 8.400L31 19l-8.400 2.600L20 30l-2.600-8.400L9 19l8.400-2.600zM35 25l1.700 5.300L42 32l-5.300 1.700L35 39l-1.700-5.300L28 32l5.300-1.700z"/>';
+var cl = function (y) { return '<path transform="translate(0 ' + y + ')" fill="#fff" d="M14 38a9 9 0 0 1-.6-18 12 12 0 0 1 22.800 2.600A7.800 7.800 0 0 1 35.500 38z"/>'; }, drop = function (d, col) { return cl(-8) + '<path d="' + d + '" stroke="' + col + '" stroke-width="4" stroke-linecap="round" fill="none"/>'; };
+var w = k < 2 ? ['맑음', sun] : k === 2 ? ['구름 조금', '<g transform="translate(16 -2) scale(.62)">' + sun + '</g>' + cl(4)] : k === 3 ? ['흐림', cl(-4)] : k < 50 ? ['안개', cl(-8) + '<path d="M10 37h28M16 44h16" stroke="#cfd9f2" stroke-width="3.500" stroke-linecap="round"/>'] : (k > 70 && k < 78) || k === 85 || k === 86 ? ['눈', drop('M15 37h.1M25 37h.1M35 37h.1M20 44h.1M30 44h.1', '#e4f1ff')] : k > 94 ? ['천둥 번개', cl(-8) + '<path d="M26 31l-6 8h8l-5 8" fill="none" stroke="#ffd45e" stroke-width="3.500" stroke-linejoin="round" stroke-linecap="round"/>'] : ['비', drop('M16 36l-2.500 7M26 36l-2.500 7M36 36l-2.500 7', '#7fc8ff')];
+var R = function (v) { return String(Math.round(v) || 0).replace('-', '−'); };
+$('fSkyI').innerHTML = w[1]; $('fT').textContent = R(c.temperature_2m) + '°'; $('fSkyT').textContent = w[0]; $('fSky').title = '서산 ' + w[0] + ' · 최저 ' + R(q.daily.temperature_2m_min[0]) + '° 최고 ' + R(q.daily.temperature_2m_max[0]) + '° · Open-Meteo'; $('fSky').hidden = false;
+}).catch(function () {});
+$('fTip').textContent = matchMedia('(hover: hover)').matches && !(navigator.maxTouchPoints && innerWidth < 900) ? '앱에 마우스를 올려 두면 설명이 나와요' : '앱을 길게 누르면 설명이 나와요';
 if (H.ADMIN) { $('fKey').href = 'https://hanultari.kr/'; $('fKey').textContent = '공개 화면'; }
 // 달: 삭망월로 셈한 오늘 밤 9시의 모양
 (function () { var d = new Date(now); d.setHours(21, 0, 0, 0); var S = 29.530588, a = ((d - Date.UTC(2000, 0, 6, 18, 14)) / 864e5 % S + S) % S, p = a / S, c = Math.cos(p * 2 * Math.PI), w = p < .5;
 $('fMoon').setAttribute('d', 'M0 -50A50 50 0 0 ' + (w ? 1 : 0) + ' 0 50A' + Math.abs(c * 50).toFixed(2) + ' 50 0 0 ' + ((w ? c > 0 : c < 0) ? 0 : 1) + ' 0 -50Z');
 $('fMt').textContent = a < 1.5 || a > 28 ? '삭' : a < 6.4 ? '초승달' : a < 8.4 ? '상현달' : a < 13.3 ? '차오르는 달' : a < 16.3 ? '보름달' : a < 21.1 ? '기우는 달' : a < 23.1 ? '하현달' : '그믐달'; })();
-// 파동 위젯은 간편 보기를 보고 있을 때만 그린다
-(function () { var c = $('fWave'), g = c.getContext('2d');
-function f(t) { requestAnimationFrame(f); if (!document.body.classList.contains('flat')) return; var w = c.clientWidth, h = c.clientHeight, d = Math.min(2, devicePixelRatio || 1); if (!w) return; if (still && c.dataset.w === String(w)) return; c.dataset.w = w;
-if (c.width !== Math.round(w * d)) { c.width = Math.round(w * d); c.height = Math.round(h * d); } if (still) t = 0;
-g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h); g.fillStyle = 'rgba(255,255,255,.06)'; for (var x = 0; x < w; x += 22) g.fillRect(x, 0, 1, h); for (var y = 0; y < h; y += 22) g.fillRect(0, y, w, 1);
-var G = g.createLinearGradient(0, 0, w, 0); G.addColorStop(0, '#ffce60'); G.addColorStop(1, '#4fd6be'); g.strokeStyle = G;
-[[12, .12], [6, .22], [2.6, 1]].forEach(function (q) { g.globalAlpha = q[1]; g.lineWidth = q[0]; g.beginPath(); for (var x = -4; x <= w + 4; x += 3) { var y = h * .52 - Math.sin(x / w * 11 - t / 700) * h * .15; if (x < 0) g.moveTo(x, y); else g.lineTo(x, y); } g.stroke(); }); g.globalAlpha = 1; }
-requestAnimationFrame(f); })();
 })();
 // 관리자 / 공개 화면 전환 버튼
 (function () {
@@ -1102,7 +1099,7 @@ b.onclick = () => focusZone(zones[id]); pList.append(b);
 }
 }
 const n = z.id === 'gate' ? ORDER.reduce((s, i) => s + zones[i].items.length, 0) : z.items.length;
-document.getElementById('pCount').textContent = z.id === 'gate' ? `전체 ${n}곳이 연결되어 있어요` : `앱 ${n}개 · ${matchMedia('(hover: hover)').matches ? '올려 두면' : '길게 누르면'} 설명`;
+document.getElementById('pCount').textContent = z.id === 'gate' ? `전체 ${n}곳이 연결되어 있어요` : `앱 ${n}개 · ${matchMedia('(hover: hover)').matches && !(navigator.maxTouchPoints && innerWidth < 900) ? '올려 두면' : '길게 누르면'} 설명`;
 panel.classList.add('open'); panel.setAttribute('aria-hidden', 'false'); pList.scrollTop = 0;
 }
 function closePanel() { panel.classList.remove('open'); panel.setAttribute('aria-hidden', 'true'); }
