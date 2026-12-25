@@ -122,6 +122,7 @@ body.ui-light .brand p, body.ui-light .brand .kicker, body.ui-light .brand .en {
 .app { display:block; text-align:center; color:var(--panel-ink); text-decoration:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; border-radius:16px; }
 .app .ic { display:block; width:64px; height:64px; margin:auto; transition:transform .18s; filter:drop-shadow(0 4px 7px rgba(10,16,50,.24)); }
 .app .ic svg { display:block; width:100%; height:100%; }
+.app.lk { position:relative; } .app.lk::before { content:'🔒'; position:absolute; z-index:1; left:50%; top:-8px; margin-left:20px; font-size:14px; }
 .app:hover .ic { transform:scale(1.07); } .app:active .ic { transform:scale(.92); }
 .app .nm { display:block; margin-top:7px; font-size:12.5px; font-weight:600; letter-spacing:-.03em; white-space:nowrap; }
 .app.on .ic { transform:scale(1.07); } .app.on .nm { color:var(--accent); }
@@ -134,30 +135,54 @@ body.ui-light .brand p, body.ui-light .brand .kicker, body.ui-light .brand .en {
 #loading div { font-family:var(--serif); font-size:18px; color:#fff; letter-spacing:.04em; opacity:.85; }
 #loading.gone { opacity:0; }
 /* 간편 보기 */
-#flat { position:fixed; inset:0; z-index:20; overflow:auto; background:#f6f5f2; color:#1d2236; display:none; }
+#flat { position:fixed; inset:0; z-index:20; overflow:auto; display:none; color:#fff; --k:1; --ic:clamp(58px,16.5vw,72px); -webkit-tap-highlight-color:transparent; scroll-padding:20px 0 130px; }
 body.flat #flat { display:block; }
 body.flat .top, body.flat .dock, body.flat #labels, body.flat #lines, body.flat #panel, body.flat #tip, body.flat #scene, body.flat #loading, body.flat .sparkle, body.flat .hint, body.flat #sky { display:none; }
 body.no3d #to3d { display:none; }
-.flat-hero { background:linear-gradient(180deg,#141a3a,#3b3f6b 70%,#6b5f86); color:#fff; padding:56px 20px 64px; }
-.flat-in { max-width:960px; margin:0 auto; }
-.flat-hero .k { font-size:12.5px; letter-spacing:.32em; opacity:.7; }
-.flat-hero h1 { font-family:var(--serif); font-size:44px; margin:10px 0 10px; }
-.flat-hero p { margin:0; opacity:.78; }
-.flat-hero .en { font-size:13px; letter-spacing:.46em; opacity:.6; margin:-2px 0 14px; font-weight:600; }
-.flat-hero .btn { margin-top:22px; border:1px solid rgba(255,255,255,.35); background:rgba(255,255,255,.12); color:#fff; padding:11px 18px; border-radius:999px; font-weight:600; cursor:pointer; }
-.flat-body { max-width:960px; margin:-28px auto 0; padding:0 20px 60px; display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); gap:16px; }
-.zone { background:#fff; border:1px solid #e6e4ee; border-radius:22px; padding:22px; box-shadow:0 10px 30px rgba(29,34,54,.06); }
-.zone h2 { font-family:var(--serif); font-size:20px; margin:0 0 4px; }
-.zone h2::before { content:''; display:inline-block; width:12px; height:12px; border-radius:50%; margin-right:9px; vertical-align:2px; background:linear-gradient(135deg,var(--c1),var(--c2)); }
-.zone.z-plaza { --c1:#5eead4; --c2:#0891b2; } .zone.z-learn { --c1:#a5b4fc; --c2:#6d28d9; } .zone.z-workshop { --c1:#fcd34d; --c2:#ea580c; } .zone.z-study { --c1:#93c5fd; --c2:#1d4ed8; } .zone.z-gallery { --c1:#f9a8d4; --c2:#e11d48; }
-.zone .sub { font-size:12.5px; color:#7a7d90; margin:0 0 12px; }
-.zone ul { list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:8px; }
-.zone a { display:block; padding:12px 14px; border-radius:14px; background:#f6f5fa; color:#1d2236; text-decoration:none; font-weight:700; font-size:14.5px; border:1px solid transparent; }
-.zone a:hover { border-color:#b69cff; }
-.zone .more { display:flex; flex-wrap:wrap; gap:6px; margin:6px 0 2px 4px; }
-.zone .more a { display:inline-block; padding:5px 11px; font-size:12px; font-weight:600; border-radius:999px; background:#fff; border:1px solid #e6e4ee; color:#475569; }
-.zone a small { display:block; font-weight:400; color:#7a7d90; font-size:12px; margin-top:3px; }
-.flat-foot { text-align:center; color:#9a9cad; font-size:12.5px; padding:0 0 40px; }
+/* 간편 보기: 휴대폰 첫 화면 모양 */
+.f-bg { position:fixed; inset:0; z-index:-1; background:radial-gradient(90% 60% at 78% 0,#4d7de8 0,transparent 62%),radial-gradient(80% 55% at 0 100%,#1f8f8e 0,transparent 60%),linear-gradient(165deg,#1b2f86,#101d5c 55%,#0b1440); }
+body.ph-day .f-bg { background:radial-gradient(90% 60% at 78% 0,#6aa8f2 0,transparent 62%),radial-gradient(80% 55% at 0 100%,#2f9d92 0,transparent 60%),linear-gradient(165deg,#3a70d0,#2a57b8 55%,#224594); }
+.f-top { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:max(20px, env(safe-area-inset-top)) 22px 6px; max-width:1240px; margin:auto; }
+.f-top h1 { font-family:var(--serif); font-size:28px; margin:0; letter-spacing:-.02em; white-space:nowrap; }
+.f-top div { display:flex; gap:8px; }
+.f-top a, .f-top button { font:600 14px/1 var(--sans); color:#fff; text-decoration:none; border:0; background:rgba(10,24,80,.3); border-radius:22px; height:44px; padding:0 16px; display:inline-flex; align-items:center; cursor:pointer; white-space:nowrap; }
+.f-main { max-width:1240px; margin:auto; padding:12px 22px 140px; }
+.f-ws { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+.f-w { position:relative; display:block; color:#fff; text-decoration:none; border-radius:calc(24px*var(--k)); padding:16px 18px; overflow:hidden; min-width:0; }
+.f-w h3 { margin:0; font-size:15px; font-weight:600; position:relative; }
+.f-day { grid-column:1/-1; background:rgba(12,20,52,.5); min-height:148px; display:grid; grid-template-columns:auto minmax(0,1fr); gap:4px 22px; }
+.f-day > div { grid-row:1/3; align-self:center; } .f-day b { display:block; font:700 28px/1.2 var(--serif); } .f-day div span { font-size:14px; opacity:.88; }
+.f-day h3 { font-size:13px; font-weight:500; opacity:.88; }
+.f-day ul { list-style:none; margin:0; padding:0; display:grid; align-content:center; min-width:0; }
+.f-day li a { display:flex; align-items:center; gap:10px; min-height:36px; color:#fff; text-decoration:none; font-size:15px; font-weight:600; }
+.f-day li i { width:4px; height:20px; border-radius:2px; background:var(--c); flex:none; } .f-day li span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.f-sq { aspect-ratio:1; display:flex; flex-direction:column; } .f-sq p { margin:auto 0 0; font-size:14px; line-height:1.4; position:relative; } .f-sq strong { font-size:22px; letter-spacing:-.02em; }
+.f-wave { background:#07090b; } .f-wave canvas { position:absolute; inset:0; width:100%; height:100%; }
+.f-moon { background:linear-gradient(170deg,#31407f,#101638); } .f-moon svg { width:46%; margin:8px auto 0; display:block; }
+.f-g h2 { font-size:15px; font-weight:600; margin:26px 2px 12px; display:flex; flex-wrap:wrap; gap:0 8px; align-items:baseline; } .f-g h2 small { font-size:13px; font-weight:400; opacity:.88; }
+.f-apps { display:grid; grid-template-columns:repeat(4,1fr); gap:16px 6px; }
+.f-app { color:#fff; text-decoration:none; text-align:center; display:block; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
+.f-ic { display:block; width:var(--ic); height:var(--ic); margin:auto; transition:transform .18s; filter:drop-shadow(0 4px 8px rgba(0,8,40,.28)); } .f-ic svg { display:block; width:100%; height:100%; }
+.f-lk { position:relative; } .f-lk::before { content:'🔒'; position:absolute; z-index:1; left:50%; top:-8px; margin-left:calc(var(--ic)/2 - 14px); font-size:15px; }
+.f-app:hover .f-ic { transform:scale(1.07); } .f-app:active .f-ic { transform:scale(.92); }
+.f-nm { display:block; margin-top:7px; font-size:13px; font-weight:500; white-space:nowrap; letter-spacing:-.03em; text-shadow:0 1px 4px rgba(0,8,40,.5); }
+.f-tip { text-align:center; font-size:13px; opacity:.88; margin:30px 0 0; }
+.f-dock { position:fixed; left:50%; bottom:max(14px, env(safe-area-inset-bottom)); transform:translateX(-50%); display:flex; justify-content:space-between; gap:4px; padding:10px 12px; background:rgba(52,88,176,.78); backdrop-filter:blur(22px) saturate(1.5); -webkit-backdrop-filter:blur(22px) saturate(1.5); border-radius:calc(30px*var(--k)); width:min(430px, calc(100vw - 24px)); }
+.f-dock button { border:0; background:none; color:#fff; font:600 13px/1 var(--sans); display:grid; justify-items:center; gap:6px; cursor:pointer; flex:1; padding:0; white-space:nowrap; }
+.f-dock i { width:46px; height:46px; border-radius:calc(12px*var(--k)); display:grid; place-items:center; background:linear-gradient(160deg,var(--c1),var(--c2)); } .f-dock svg { width:24px; height:24px; }
+.f-hit .f-ic { animation:f-hit .7s; } @keyframes f-hit { 40% { transform:scale(1.14); } }
+#fSheet { --k:1; border:0; padding:24px; width:min(400px, calc(100vw - 32px)); border-radius:calc(30px*var(--k)); background:rgba(248,249,253,.98); color:#17203c; font-family:var(--sans); } #fSheet::backdrop { background:rgba(6,10,34,.55); backdrop-filter:blur(8px); }
+.f-sh { display:grid; grid-template-columns:72px 1fr; gap:16px; align-items:center; } .f-sh .f-ic { width:72px; height:72px; } .f-sh h2 { margin:0; font-size:20px; line-height:1.3; }
+#fSheet p { margin:14px 0 18px; font-size:16px; line-height:1.6; color:#46506e; word-break:keep-all; } .f-ac { display:grid; gap:8px; }
+.f-ac a, .f-ac button { display:block; text-align:center; font:600 16px/1 var(--sans); padding:16px; border-radius:26px; border:0; text-decoration:none; background:#e5eaf5; color:#17203c; cursor:pointer; } .f-ac a:first-child { background:#234fc0; color:#fff; }
+#flat :is(a,button):focus-visible, #fSheet :is(a,button):focus-visible { outline:3px solid #ffe08a; outline-offset:3px; }
+@media (min-width:900px) {
+#flat { --ic:76px; } .f-top { padding:26px 40px 8px; } .f-top h1 { font-size:36px; } .f-main { padding:18px 40px 140px; display:grid; grid-template-columns:372px minmax(0,1fr); gap:52px; align-items:start; }
+.f-gs { display:flex; flex-wrap:wrap; gap:0 48px; } .f-g { margin-bottom:26px; } .f-g h2 { margin:0 0 14px; padding:2px 0 0 13px; } .f-apps { display:flex; flex-wrap:wrap; gap:18px 2px; } .f-app { width:102px; }
+.f-tip { text-align:left; margin:18px 4px; } .f-dock { width:auto; gap:18px; padding:10px 20px; } .f-day { min-height:172px; }
+}
+@supports (corner-shape:superellipse(1.7)) { #flat, #fSheet { --k:1.528; } .f-w, .f-dock, .f-dock i, #fSheet { corner-shape:superellipse(1.7); } }
+@media (prefers-reduced-motion: reduce) { .f-ic, .f-hit .f-ic { animation:none; transition:none; } }
 @media (max-width:700px) {
 .top { padding:max(18px, env(safe-area-inset-top)) 16px 0; }
 .brand .kicker { font-size:11px; letter-spacing:.24em; }
@@ -219,17 +244,17 @@ body.no3d #to3d { display:none; }
 <div id="loading"><div>✦ 울타리를 세우는 중</div></div>
 <!-- 간편 보기 (2D 카드). 3D를 쓸 수 없는 기기에서도 이 화면이 보여요. -->
 <div id="flat">
-<div class="flat-hero"><div class="flat-in">
-<div class="k">하나의 울타리</div>
-<h1>한-울타리</h1>
-<div class="en">hanultari</div>
-<p>한 울타리 안에서 함께 배우고, 만들고, 기록하는 한울의 열린 마당</p>
-<button class="btn" id="to3d">✦ 3D 마을로 보기</button>
-</div></div>
-<div class="flat-body" id="flatBody"></div>
-<p class="flat-foot">한울타리 · 한울</p>
+<div class="f-bg"></div>
+<header class="f-top"><h1>한울타리</h1><div><button id="to3d">3D 마을</button><a id="fKey" href="https://admin.hanultari.kr/">관리자</a></div></header>
+<main class="f-main"><div><div class="f-ws">
+<section class="f-w f-day"><div><b id="fWd"></b><span id="fDt"></span></div><h3 id="fRh"></h3><ul id="fRc"></ul></section>
+<a class="f-w f-sq f-wave" href="https://hanultari.kr/science-dashboard/wave_properties.html"><canvas id="fWave"></canvas><h3>파동의 모양</h3><p>마루를 끌어 바꿔요</p></a>
+<a class="f-w f-sq f-moon" href="https://hanultari.kr/science-dashboard/maruvi-planetarium.html"><h3>오늘 밤의 달</h3><svg viewBox="-52 -52 104 104" aria-hidden="true"><circle r="50" fill="#2a3363"/><path id="fMoon" fill="#ffeec0"/><g fill="#000" opacity=".07"><circle cx="-14" cy="-16" r="13"/><circle cx="16" cy="6" r="9"/><circle cx="-8" cy="22" r="7"/></g></svg><p><strong id="fMt"></strong></p></a>
+</div><p class="f-tip" id="fTip"></p></div><div class="f-gs" id="flatBody"></div></main>
+<nav class="f-dock" id="fDock" aria-label="건물별로 보기"></nav>
 </div>
-<script src="app-icons.js"></script>
+<dialog id="fSheet"><div class="f-sh"><span class="f-ic" id="fSi"></span><h2 id="fSt"></h2></div><p id="fSp"></p><div class="f-ac" id="fSa"></div></dialog>
+<script src="app-icons.js?v=2"></script>
 <script>
 /* ═════════ 내용 (링크와 설명은 여기서 고치면 돼요) ═════════
 href 앞에 / 가 붙은 주소는 hanultari.kr 안의 주소예요.
@@ -323,21 +348,53 @@ if (!window.__hanul3d) { b.classList.add('flat', 'no3d'); var l = document.getEl
 document.getElementById('toFlat').onclick = function () { b.classList.add('flat'); try { localStorage.setItem('hanul-view', 'flat'); } catch (e) {} };
 document.getElementById('to3d').onclick = function () { b.classList.remove('flat'); try { localStorage.setItem('hanul-view', '3d'); } catch (e) {} window.dispatchEvent(new Event('resize')); };
 setTimeout(function () { var h = document.getElementById('hint'); if (h) h.classList.add('gone'); }, 9000);
-// 간편 보기 카드 만들기
+// 간편 보기: 휴대폰 첫 화면처럼 앱을 늘어놓는다
 (function () {
-var H = window.HANUL, box = document.getElementById('flatBody'); if (!box) return;
+var H = window.HANUL, $ = function (i) { return document.getElementById(i); }, box = $('flatBody'), dock = $('fDock'), all = {}, now = new Date(), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+var link = function (a, href, dl) { a.href = href; if (dl) a.setAttribute('download', ''); if (/\.(pdf|zip|exe|txt|xlsx)$/i.test(href) || (/^https?:/.test(href) && href.indexOf(location.origin) !== 0 && href.indexOf('https://hanultari.kr') !== 0)) { a.target = '_blank'; a.rel = 'noopener'; } return a; };
+var rec = []; try { rec = JSON.parse(localStorage.getItem('hanul-recent') || '[]'); } catch (e) {}
+var note = function (t) { rec = [t].concat(rec.filter(function (x) { return x !== t; })).slice(0, 3); try { localStorage.setItem('hanul-recent', JSON.stringify(rec)); } catch (e) {} };
+function sheet(it, id) {
+$('fSi').innerHTML = HANUL_ART(it.t, id); $('fSt').textContent = it.t; $('fSp').textContent = it.s;
+var ac = $('fSa'); ac.innerHTML = '';
+[{ t:it.go || (it.dl ? '내려받기' : '열기'), href:it.href, dl:it.dl }].concat(it.more || []).forEach(function (m) { var a = link(document.createElement('a'), m.href, m.dl); a.textContent = m.t; a.onclick = function () { note(it.t); }; ac.append(a); });
+var c = document.createElement('button'); c.textContent = '닫기'; c.onclick = function () { $('fSheet').close(); }; ac.append(c); $('fSheet').showModal();
+}
+$('fSheet').addEventListener('click', function (e) { if (e.target === this) this.close(); });
 H.ORDER.forEach(function (id) {
 var z = H.DATA[id]; if (!z.items.length) return;
-var sec = document.createElement('section'); sec.className = 'zone z-' + id;
-var h = '<h2>' + z.cat + '</h2><p class="sub">' + z.name + ' · ' + z.sub + '</p><ul>';
+var g = document.createElement('section'); g.className = 'f-g';
+g.innerHTML = '<h2></h2><div class="f-apps"></div>'; g.firstChild.textContent = z.name; var sm = document.createElement('small'); sm.textContent = z.cat; g.firstChild.append(sm);
 z.items.forEach(function (it) {
-var tgt = function (u, dl) { return (dl ? ' download' : '') + (/\.(pdf|zip|exe|txt|xlsx)$/i.test(u) ? ' target="_blank" rel="noopener"' : ''); };
-h += '<li><a href="' + it.href + '"' + tgt(it.href, it.dl) + '>' + (it.lock ? '🔒 ' : '') + it.t + '<small>' + it.tag + ' · ' + it.s + '</small></a>';
-if (it.more) { h += '<div class="more">'; it.more.forEach(function (m) { h += '<a href="' + m.href + '"' + tgt(m.href) + '>' + m.t + '</a>'; }); h += '</div>'; }
-h += '</li>';
+all[it.t] = it; var a = link(document.createElement('a'), it.href, it.dl), tm, held = false; a.className = 'f-app'; a.title = it.s; a.draggable = false;
+a.innerHTML = '<span class="f-ic">' + HANUL_ART(it.t, id) + '</span><span class="f-nm"></span>'; if (it.lock) a.className += ' f-lk'; a.lastChild.textContent = HANUL_NAME(it.t);
+a.addEventListener('pointerdown', function () { held = false; tm = setTimeout(function () { held = true; sheet(it, id); }, 480); });
+['pointerup', 'pointerleave', 'pointercancel'].forEach(function (k) { a.addEventListener(k, function () { clearTimeout(tm); }); });
+a.addEventListener('contextmenu', function (e) { e.preventDefault(); clearTimeout(tm); if (!$('fSheet').open) sheet(it, id); });
+a.addEventListener('click', function (e) { if (held) { e.preventDefault(); held = false; } else if (it.more && it.more.length) { e.preventDefault(); sheet(it, id); } else note(it.t); });
+g.lastChild.append(a);
 });
-sec.innerHTML = h + '</ul>'; box.appendChild(sec);
+box.append(g);
+var b = document.createElement('button'); b.className = 'z-' + id; b.innerHTML = '<i>' + H.ICON[id] + '</i><span>' + z.short + '</span>';
+b.onclick = function () { g.scrollIntoView({ behavior:still ? 'auto' : 'smooth', block:'center' }); g.classList.remove('f-hit'); void g.offsetWidth; g.classList.add('f-hit'); }; dock.append(b);
 });
+$('fWd').textContent = now.toLocaleDateString('ko-KR', { weekday:'long' }); $('fDt').textContent = now.toLocaleDateString('ko-KR', { month:'long', day:'numeric' });
+rec = rec.filter(function (t) { return all[t]; }); $('fRh').textContent = rec.length ? '최근에 연 앱' : '바로 열기';
+(rec.length ? rec : ['살아나는 과학 노트', '학생용 시간표', '수행평가 채점기'].filter(function (t) { return all[t]; })).slice(0, 3).forEach(function (t, i) { var li = document.createElement('li'), a = link(document.createElement('a'), all[t].href, all[t].dl); a.innerHTML = '<i style="--c:' + ['#8fb0ff', '#63dc8f', '#ffb25c'][i] + '"></i><span></span>'; a.lastChild.textContent = t; a.onclick = function () { note(t); }; li.append(a); $('fRc').append(li); });
+$('fTip').textContent = matchMedia('(hover: hover)').matches ? '앱에 마우스를 올려 두면 설명이 나와요' : '앱을 길게 누르면 설명이 나와요';
+if (H.ADMIN) { $('fKey').href = 'https://hanultari.kr/'; $('fKey').textContent = '공개 화면'; }
+// 달: 삭망월로 셈한 오늘 밤 9시의 모양
+(function () { var d = new Date(now); d.setHours(21, 0, 0, 0); var S = 29.530588, a = ((d - Date.UTC(2000, 0, 6, 18, 14)) / 864e5 % S + S) % S, p = a / S, c = Math.cos(p * 2 * Math.PI), w = p < .5;
+$('fMoon').setAttribute('d', 'M0 -50A50 50 0 0 ' + (w ? 1 : 0) + ' 0 50A' + Math.abs(c * 50).toFixed(2) + ' 50 0 0 ' + ((w ? c > 0 : c < 0) ? 0 : 1) + ' 0 -50Z');
+$('fMt').textContent = a < 1.5 || a > 28 ? '삭' : a < 6.4 ? '초승달' : a < 8.4 ? '상현달' : a < 13.3 ? '차오르는 달' : a < 16.3 ? '보름달' : a < 21.1 ? '기우는 달' : a < 23.1 ? '하현달' : '그믐달'; })();
+// 파동 위젯은 간편 보기를 보고 있을 때만 그린다
+(function () { var c = $('fWave'), g = c.getContext('2d');
+function f(t) { requestAnimationFrame(f); if (!document.body.classList.contains('flat')) return; var w = c.clientWidth, h = c.clientHeight, d = Math.min(2, devicePixelRatio || 1); if (!w) return; if (still && c.dataset.w === String(w)) return; c.dataset.w = w;
+if (c.width !== Math.round(w * d)) { c.width = Math.round(w * d); c.height = Math.round(h * d); } if (still) t = 0;
+g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h); g.fillStyle = 'rgba(255,255,255,.06)'; for (var x = 0; x < w; x += 22) g.fillRect(x, 0, 1, h); for (var y = 0; y < h; y += 22) g.fillRect(0, y, w, 1);
+var G = g.createLinearGradient(0, 0, w, 0); G.addColorStop(0, '#ffce60'); G.addColorStop(1, '#4fd6be'); g.strokeStyle = G;
+[[12, .12], [6, .22], [2.6, 1]].forEach(function (q) { g.globalAlpha = q[1]; g.lineWidth = q[0]; g.beginPath(); for (var x = -4; x <= w + 4; x += 3) { var y = h * .52 - Math.sin(x / w * 11 - t / 700) * h * .15; if (x < 0) g.moveTo(x, y); else g.lineTo(x, y); } g.stroke(); }); g.globalAlpha = 1; }
+requestAnimationFrame(f); })();
 })();
 // 관리자 / 공개 화면 전환 버튼
 (function () {
@@ -1000,10 +1057,6 @@ b.innerHTML = `${chip(id)}<span class="nm"><span class="l">${z.name}</span><span
 b.onclick = () => (activeZone === z ? closeZone() : focusZone(z));
 dock.append(b); z.dockBtn = b;
 }
-const ICON_BG = { plaza:['#5eead4','#0891b2'], learn:['#a5b4fc','#6d28d9'], workshop:['#fcd34d','#ea580c'], study:['#93c5fd','#1d4ed8'], gallery:['#f9a8d4','#e11d48'], gate:['#86efac','#15803d'] };
-let icN = 0;
-function letterIcon(t, id) { const [a, b] = ICON_BG[id] || ICON_BG.gate, k = 'lt' + icN++, c = (t.match(/[가-힣A-Za-z0-9]/) || ['·'])[0];
-return `<svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="${k}" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><path d="M62 0L74.2 0.3L80.5 1.2L85.4 2.6L89.4 4.6L92.7 7.3L95.4 10.6L97.4 14.6L98.8 19.5L99.7 25.8L100 38L100 62L99.7 74.2L98.8 80.5L97.4 85.4L95.4 89.4L92.7 92.7L89.4 95.4L85.4 97.4L80.5 98.8L74.2 99.7L62 100L38 100L25.8 99.7L19.5 98.8L14.6 97.4L10.6 95.4L7.3 92.7L4.6 89.4L2.6 85.4L1.2 80.5L0.3 74.2L0 62L0 38L0.3 25.8L1.2 19.5L2.6 14.6L4.6 10.6L7.3 7.3L10.6 4.6L14.6 2.6L19.5 1.2L25.8 0.3L38 0Z" fill="url(#${k})"/><text x="50" y="66" text-anchor="middle" font-size="46" font-weight="800" fill="#fff">${c}</text></svg>`; }
 const panel = document.getElementById('panel'), pList = document.getElementById('pList');
 function openPanel(z) {
 document.getElementById('pBadge').innerHTML = `${chip(z.id)}<span>${z.cat}</span>`;
@@ -1029,10 +1082,10 @@ const mainLink = mk((it.dl ? '⤓ ' : '') + (it.go || '열기'), it.href, true, 
 (it.more || []).forEach(m => mk(m.t, m.href, false, false));
 a.addEventListener('click', e => { if (!e.target.closest('a')) mainLink.click(); });
 // 휴대폰 첫 화면처럼 그림으로 늘어놓는다. 누르면 바로 열리고, 길게 누르거나 딸린 자료가 있으면 설명 카드가 나온다
-const p = (window.HANUL_ICON || {})[it.t], app = document.createElement('a'); app.className = 'app'; app.href = it.href; app.title = it.s;
+const app = document.createElement('a'); app.className = 'app'; app.href = it.href; app.title = it.s;
 if (mainLink.target) { app.target = mainLink.target; app.rel = mainLink.rel; } if (it.dl) app.setAttribute('download', '');
-app.innerHTML = '<span class="ic"></span><span class="nm"></span>'; app.querySelector('.ic').innerHTML = p ? p.s : letterIcon(it.t, z.id);
-app.querySelector('.nm').textContent = (it.lock ? '🔒 ' : '') + (p ? p.n : it.t.length > 7 ? it.t.slice(0, 6) + '…' : it.t);
+app.innerHTML = '<span class="ic"></span><span class="nm"></span>'; app.querySelector('.ic').innerHTML = HANUL_ART(it.t, z.id);
+if (it.lock) app.classList.add('lk'); app.querySelector('.nm').textContent = HANUL_NAME(it.t);
 const show = () => { grid.querySelectorAll('.on').forEach(x => x.classList.remove('on')); app.classList.add('on'); info.replaceChildren(a); a.scrollIntoView({ block:'nearest', behavior:'smooth' }); };
 let tm = 0, held = false; app.draggable = false;
 app.addEventListener('pointerdown', () => { held = false; tm = setTimeout(() => { held = true; show(); }, 480); });
