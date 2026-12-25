@@ -134,6 +134,12 @@ body.ui-light .now { text-shadow:0 1px 12px rgba(255,255,255,.55); }
 .app:focus-visible { outline:3px solid var(--accent); outline-offset:4px; }
 .intro { font-size:13.5px; line-height:1.75; color:var(--panel-sub); margin:0 0 6px; word-break:keep-all; }
 .intro strong { color:var(--panel-ink); }
+/* 아래 메뉴: 건물 창과 같은 유리, 고른 건물은 한 겹 더 밝은 유리 */
+.dock { border:0; border-radius:28px; background:linear-gradient(160deg,rgba(255,255,255,.62),rgba(255,255,255,.4) 50%,rgba(255,255,255,.5)); box-shadow:inset 0 1px 1px rgba(255,255,255,.95),inset 0 -1px 1px rgba(255,255,255,.45),0 16px 40px rgba(8,16,50,.24); backdrop-filter:blur(24px) saturate(1.8); -webkit-backdrop-filter:blur(24px) saturate(1.8); }
+.dock button { color:#10162c; border-radius:21px; } .dock button:hover { background:rgba(255,255,255,.35); }
+.dock button.on { background:rgba(255,255,255,.72); color:#10162c; box-shadow:inset 0 1px 1px #fff,0 4px 14px rgba(8,16,50,.16); } .dock button.on .nm { font-weight:700; } .dock button.on .ico { box-shadow:0 3px 10px color-mix(in srgb, var(--c2) 45%, transparent), inset 0 1px 0 rgba(255,255,255,.45); }
+body:not(.ui-light) .dock { background:linear-gradient(160deg,rgba(74,88,160,.44),rgba(20,26,66,.5) 45%,rgba(38,46,98,.46)); box-shadow:inset 0 1px 1px rgba(255,255,255,.45),inset 0 -1px 1px rgba(255,255,255,.18),0 16px 40px rgba(0,0,0,.36); }
+body:not(.ui-light) .dock button { color:#fff; } body:not(.ui-light) .dock button:hover { background:rgba(255,255,255,.1); } body:not(.ui-light) .dock button.on { background:rgba(255,255,255,.22); color:#fff; box-shadow:inset 0 1px 1px rgba(255,255,255,.5),0 4px 14px rgba(0,0,0,.2); }
 /* 건물 창: 간편 보기 폴더와 같은 유리 */
 #panel { --k:1; --gt:255,255,255; background:linear-gradient(160deg,rgba(var(--gt),.62),rgba(var(--gt),.4) 45%,rgba(var(--gt),.5)); border:0; border-radius:calc(34px*var(--k)); box-shadow:inset 0 1px 1px rgba(255,255,255,.95),inset 1px 0 1px rgba(255,255,255,.5),inset 0 -1px 1px rgba(255,255,255,.45),0 24px 60px rgba(8,16,50,.3); backdrop-filter:blur(26px) saturate(1.8); -webkit-backdrop-filter:blur(26px) saturate(1.8); --panel-ink:#10162c; --panel-sub:#2b3350; }
 body:not(.ui-light) #panel { background:linear-gradient(160deg,rgba(74,88,160,.44),rgba(20,26,66,.5) 45%,rgba(38,46,98,.46)); box-shadow:inset 0 1px 1px rgba(255,255,255,.5),inset 1px 0 1px rgba(255,255,255,.18),inset 0 -1px 1px rgba(255,255,255,.2),0 24px 60px rgba(0,0,0,.42); --panel-ink:#fff; --panel-sub:rgba(240,243,255,.88); }
@@ -1232,7 +1238,7 @@ const wet = n === '비' || n === '천둥 번개', snow = n === '눈', gray = wet
 wxNow.dimGoal = wet ? .5 : n === '안개' ? .6 : n === '흐림' ? .62 : snow ? .72 : 1; wxNow.snowGoal = snow ? .92 : 0; wxNow.storm = n === '천둥 번개';
 document.getElementById('veil').style.opacity = wet ? .85 : n === '안개' ? .8 : gray ? .62 : 0; if (snow) snowCover();
 scene.fog = n === '안개' ? new THREE.Fog(modeName === 'night' ? 0x2b3142 : 0xd3dae4, camera.position.length() * .62, camera.position.length() * 1.55) : null;
-wxGroup.traverse(o => { if (o.geometry) o.geometry.dispose(); }); wxGroup.clear(); wxNow.fall = null; wxNow.puffs = [];
+wxGroup.traverse(o => { if (o.geometry) o.geometry.dispose(); }); wxGroup.clear(); wxNow.fall = null; wxNow.puffs = []; wxNow.near = 1;
 const cn = gray && n !== '안개' ? 7 : n === '구름 조금' ? 3 : 0, cm = new THREE.MeshStandardMaterial({ color:wet ? 0x9aa6b8 : 0xffffff, flatShading:true, roughness:1, transparent:true, opacity:.94, emissive:0xffffff, emissiveIntensity:modeName === "night" ? .02 : wet ? .1 : .34 });
 for (let i = 0; i < cn; i++) { const g = new THREE.Group(), a = i / cn * 6.283 + .5, q = i % 2 ? 12.5 : 8;
 [[0, 0, 0, 1.5], [1.5, -.2, .3, 1.1], [-1.5, -.25, .1, 1.05], [.5, .55, -.4, 1.05], [2.4, -.5, 0, .65], [-2.3, -.5, .1, .6]].forEach(p => { const m = new THREE.Mesh(new THREE.IcosahedronGeometry(p[3], 1), cm); m.position.set(p[0], p[1], p[2]); m.scale.y = .72; g.add(m); });
@@ -1247,7 +1253,9 @@ function wxFrame(t, dt, motion) {
 const e = 1 - Math.exp(-dt * 1.5), w = wxNow; w.dim += (w.dimGoal - w.dim) * e; w.snow.value += (w.snowGoal - w.snow.value) * e;
 if (w.storm && motion && Math.random() < dt * .12) w.flash = 1; w.flash *= Math.exp(-dt * 6);
 sun.intensity *= w.dim; hemi.intensity *= .45 + .55 * w.dim + w.flash * .8;
-(w.puffs || []).forEach((g, i) => { g.position.y = g.userData.y + Math.sin(t * .5 + i) * .18 * motion; });
+// 건물로 다가가면 구름이 눈앞을 가리지 않게 옅어진다
+w.near += ((activeZone ? 0 : THREE.MathUtils.smoothstep(camera.position.length(), 28, 46)) - w.near) * (1 - Math.exp(-dt * 5));
+(w.puffs || []).forEach((g, i) => { g.visible = w.near > .03; g.children[0].material.opacity = .94 * w.near; g.position.y = g.userData.y + Math.sin(t * .5 + i) * .18 * motion; });
 if (!w.fall) return; const a = w.fall.g.attributes.position.array, H = 11;
 w.fall.v.forEach((v, i) => { v[1] -= dt * v[3] * (w.fall.wet ? 15 : 1.5) * motion; if (v[1] < 0) v[1] += H;
 if (w.fall.wet) { const j = i * 6; a[j] = a[j + 3] = v[0]; a[j + 2] = a[j + 5] = v[2]; a[j + 1] = v[1]; a[j + 4] = v[1] + .75; }
