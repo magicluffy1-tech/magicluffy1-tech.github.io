@@ -53,7 +53,7 @@ h1{font-size:26px;font-weight:600;letter-spacing:-.03em}
 .cap .info{padding:9px 11px 10px;font-size:14px;display:grid;gap:2px;align-content:start}
 .cap .top{display:flex;justify-content:space-between;gap:8px}
 .cap .names{color:var(--soft);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.none{color:var(--red)}.done{color:var(--ok)}
+.gap{color:var(--amber)}.fixb{display:block;font-size:14px;margin:-6px 6px 6px;color:var(--main)}.none{color:var(--red)}.done{color:var(--ok)}
 .cap.reading .pic img{animation:pulse 1.1s ease-in-out infinite alternate}@keyframes pulse{to{opacity:.35}}
 .act{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-top:14px}
 #st{flex:1 1 260px;color:var(--soft)}#st.err{color:var(--red)}#st.ok{color:var(--ok)}
@@ -114,7 +114,7 @@ dialog{border:0;border-radius:calc(14px*var(--k));corner-shape:superellipse(1.7)
 @media (max-width:719px){
   thead{display:none}tbody tr{display:grid;grid-template-columns:26px 1fr 1fr 1fr;padding:8px 8px 10px;border-bottom:1px solid var(--line);align-items:center}
   td{border:0;width:auto!important}td.name{grid-column:2/-1}td.spec{grid-column:2/-1}td.n{grid-row:1;align-self:start}td.name textarea{font-weight:600}
-  td.qty{grid-column:2}td.unit{grid-column:3}td.price{grid-column:4}td.amt{grid-column:2/4;text-align:left;padding-left:10px}td.act2{grid-column:4}td.spec textarea,td.qty input,td.unit input,td.price input{border-color:var(--line)}
+  td.qty{grid-column:2}td.unit{grid-column:3}td.price{grid-column:4}td.amt{grid-column:2/4;text-align:left;padding-left:10px}td.act2{grid-column:4;padding-right:2px;margin-left:-40px}td.spec textarea,td.qty input,td.unit input,td.price input{border-color:var(--line)}
   .sum{margin-left:0;width:100%;justify-content:space-between}.foot .btn.main{width:100%}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
@@ -242,12 +242,19 @@ function loadImage(file) {
   return new Promise(function (res, rej) {
     var url = URL.createObjectURL(file), im = new Image();
     im.onload = function () {
-      var max = 1800, w = im.naturalWidth, h = im.naturalHeight, k = Math.min(1, max / Math.max(w, h));
-      var c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k);
-      var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height);
+      var w = im.naturalWidth, h = im.naturalHeight, parts = [], shot = function (sy, sh, k) {
+        var c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(sh * k));
+        var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, sy, w, sh, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', 0.88);
+      };
+      var whole = shot(0, h, Math.min(1, 1800 / Math.max(w, h)));
+      if (h > w * 2) {                       // 세로로 긴 캡처는 통째로 줄이면 글자가 뭉개진다: 조금씩 겹치게 잘라 보낸다
+        var k = Math.min(1, 1100 / w), th = Math.max(w * 1.5, h / 10), y = 0, lap = Math.min(th * 0.3, 260 / k);
+        while (y < h) { parts.push(shot(y, Math.min(th, h - y), k)); if (y + th >= h) break; y += th - lap; }
+        whole = shot(0, h, Math.min(1, 900 / w, 9000 / h));
+      } else parts.push(whole);
       URL.revokeObjectURL(url);
-      var d = c.toDataURL('image/jpeg', 0.88);
-      res({ name: file.name || '붙여넣은 이미지', mime: 'image/jpeg', b64: d.split(',')[1], url: d });
+      parts = parts.map(function (d) { return d.split(',')[1]; });
+      res({ name: file.name || '붙여넣은 이미지', mime: 'image/jpeg', parts: parts, b64: parts.join(), url: whole });
     };
     im.onerror = function () { URL.revokeObjectURL(url); rej(new Error('이미지를 열 수 없습니다(' + (file.name || '') + ')')); };
     im.src = url;
@@ -272,15 +279,17 @@ async function addFiles(list) {
   else if (dup) setSt('이미 받은 캡처예요.');
 }
 function waiting() { return imgs.filter(function (m) { return m.state === 'wait'; }); }
+var TOUCH = window.matchMedia && matchMedia('(hover:none) and (pointer:coarse)').matches;
 function renderThumbs() {
   $('#thumbs').classList.toggle('empty', !imgs.length);
   $('#capHead').textContent = imgs.length ? imgs.length + '장' : '';
   $('#thumbs').innerHTML = imgs.map(function (m, i) {
+    var re = '<button class="link" style="justify-self:start" data-re="' + i + '"' + (busy ? ' disabled' : '') + '>다시 읽기</button>';
     var st = m.state === 'wait' ? '<span class="small">읽기 전</span>' : m.state === 'read' ? '<span>읽는 중</span>' :
-      m.state === 'none' ? '<span class="none">품목을 못 찾았어요</span><button class="link" style="justify-self:start" data-re="' + i + '">다시 읽기</button>' :
-      '<span class="done">' + (m.items.length ? '품목 ' + m.items.length + '개' : '표에 넣었어요') + '</span><span class="names">' + esc(m.items.join(', ')) + '</span>';
+      m.state === 'none' ? '<span class="none">품목을 못 찾았어요</span>' + re :
+      '<span class="done">' + (m.items.length ? '품목 ' + m.items.length + '개' : '표에 넣었어요') + '</span><span class="names">' + esc(m.items.join(', ')) + '</span><span class="gap" data-gap="' + i + '" hidden></span>' + re;
     return '<li class="cap' + (m.state === 'read' ? ' reading' : '') + '" data-no="' + m.no + '"><button class="pic" data-zoom="' + i + '" aria-label="' + m.no + '번 캡처 크게 보기"><img src="' + m.url + '" alt=""></button><div class="info"><div class="top"><span><b>' + m.no + '번</b> <span class="small">' + esc(m.time) + '</span></span><button class="link" style="min-height:0" data-rm="' + i + '" title="표에 넣은 품목은 남아요">빼기</button></div>' + st + '</div></li>';
-  }).join('') + '<li><button class="drop" id="drop"><b>' + (imgs.length ? '더 넣기' : '장바구니 화면을 캡처해 넣으세요') + '</b><span>' + (imgs.length ? 'Ctrl+V, 끌어 놓기, 클릭' : 'Win+Shift+S로 캡처하고 Ctrl+V. 파일을 끌어 놓거나 클릭해도 돼요.') + '</span></button></li>';
+  }).join('') + '<li><button class="drop" id="drop"><b>' + (imgs.length ? '더 넣기' : '장바구니 화면을 캡처해 넣으세요') + '</b><span>' + (imgs.length ? TOUCH ? '사진에서 고르기' : 'Ctrl+V, 끌어 놓기, 클릭' : TOUCH ? '여기를 눌러 사진에서 고르세요. 길게 이어진 캡처도 돼요.' : 'Win+Shift+S로 캡처하고 Ctrl+V. 파일을 끌어 놓거나 클릭해도 돼요.') + '</span></button></li>';
   refresh();
 }
 function zoom(m) { if (!m) return; $('#zoom img').src = m.url; $('#zoomNo').textContent = m.no + '번 캡처'; $('#zoom').showModal(); }
@@ -290,7 +299,7 @@ $('#thumbs').addEventListener('click', function (e) {
   else if (b.dataset.zoom) zoom(imgs[+b.dataset.zoom]);
   else if (busy) return;                                    // 읽는 동안에는 목록을 바꾸지 않는다
   else if (b.dataset.rm) { imgs.splice(+b.dataset.rm, 1); renderThumbs(); renderRows(); }
-  else if (b.dataset.re) { imgs[+b.dataset.re].state = 'wait'; renderThumbs(); analyze(); }
+  else if (b.dataset.re) { var m = imgs[+b.dataset.re]; m.redo = rows.some(function (r) { return r.cap === m.no; }); m.state = 'wait'; analyze([m]); }
 });
 function refresh() {
   var w = waiting().length, ok = aiReady();
@@ -306,26 +315,35 @@ document.addEventListener('drop', function (e) { e.preventDefault(); document.bo
 document.addEventListener('paste', function (e) {
   var items = (e.clipboardData && e.clipboardData.items) || [], fs = [];
   for (var i = 0; i < items.length; i++) if (items[i].kind === 'file' && /^image\//.test(items[i].type)) fs.push(items[i].getAsFile());
+  if (/^(INPUT|TEXTAREA)$/.test(e.target.tagName || '') && plain(e.clipboardData.getData('text/plain'))) return;   // 엑셀 칸을 복사하면 그림도 함께 온다: 글 칸에는 글로 붙인다
   if (fs.length) { e.preventDefault(); addFiles(fs); }
 });
 $('#btnClear').onclick = function () { var old = imgs; imgs = []; renderThumbs(); renderRows(); setSt(''); toast('캡처를 모두 뺐어요. 품목은 그대로 있어요.', function () { imgs = old.concat(imgs); renderThumbs(); renderRows(); }); };
 
 /* ---------- AI 호출 ---------- */
-var PROMPT = '다음 이미지는 온라인 쇼핑몰의 장바구니 또는 주문 화면 스크린샷입니다.\n' +
-  '화면에 보이는 "실제 구매 상품" 각 항목과, 만약 있다면 "배송비" 항목까지 함께 JSON 배열로만 응답하세요. 다른 설명 문장, 마크다운 코드블록 표시(```) 없이 순수 JSON 배열만 출력하세요.\n\n' +
-  '각 배열 원소는 다음 필드를 가집니다:\n' +
-  '- name: 상품명 (옵션 정보는 제외한 순수 상품명)\n' +
-  '- spec: 색상/사이즈 등 옵션 정보 (없으면 빈 문자열 "")\n' +
-  '- qty: 수량 (숫자만)\n' +
-  '- unit: 단위, 화면에 명시되어 있지 않으면 "개"\n' +
-  '- amount: 해당 항목에 표시된 금액(원), 숫자만 (쉼표/원 표시 제외)\n' +
-  '- image: 그 항목이 나온 이미지의 순서 (첫 번째 이미지는 1)\n\n' +
+var PROMPT = '다음 이미지는 온라인 쇼핑몰의 장바구니 또는 주문 화면 캡처입니다. 화면에 보이는 실제 구매 상품과 배송비를 JSON으로만 답하세요. 설명 문장이나 코드블록 표시는 쓰지 마세요.\n\n' +
+  'items의 각 항목:\n' +
+  '- name: 상품명 (옵션 정보는 뺀 순수 상품명)\n' +
+  '- spec: 색상, 크기 등 옵션 (없으면 "")\n' +
+  '- qty: 수량 (숫자)\n' +
+  '- unit: 단위, 화면에 없으면 "개"\n' +
+  '- amount: 그 상품 줄의 전체 금액(수량을 곱한 값, 원). 화면에 개당 가격만 보이면 0\n' +
+  '- each: 화면에 보이는 개당 가격(원). 보이지 않으면 0\n' +
+  '- image: 그 항목이 나온 캡처의 번호\n' +
+  'totals: 캡처에 최종 결제 금액(총 주문 금액, 결제 예정 금액)이 보이면 {"image": 캡처 번호, "total": 금액}. 없으면 []\n\n' +
   '규칙:\n' +
-  '- 할인금액, 쿠폰, 합계/총 주문금액 같은 항목은 제외하세요.\n' +
-  '- "배송비"(배송료·택배비 포함)가 0원보다 크게 화면에 표시되어 있다면, 그 화면의 상품 항목들 뒤에 별도의 한 줄로 추가하세요(이미지마다 배송비가 있으면 각각 추가): name은 "배송비", spec은 "", qty는 1, unit은 "건", amount는 배송비 금액.\n' +
-  '- 배송비가 0원이거나 화면에 없다면 배송비 항목은 아예 포함하지 마세요.\n' +
-  '- 여러 장의 이미지가 주어지면 모든 이미지의 항목을 순서대로 하나의 배열로 합치세요.\n\n' +
-  '예시 형식: [\n  {"name": "모나미 네임펜F 12색 세트", "spec": "", "qty": 8, "unit": "개", "amount": 100000, "image": 1},\n  {"name": "배송비", "spec": "", "qty": 1, "unit": "건", "amount": 3000, "image": 1}\n]';
+  '- 할인, 쿠폰, 적립금, 합계 줄은 items에 넣지 마세요. 할인 전 가격과 할인된 가격이 함께 보이면 실제로 내는 가격을 쓰세요.\n' +
+  '- 선택이 해제된 상품, 품절 상품, 추천 상품, 광고는 넣지 마세요.\n' +
+  '- 배송비가 0원보다 크게 보이면 그 캡처의 상품들 뒤에 한 줄로 넣으세요: name "배송비", spec "", qty 1, unit "건", amount 배송비.\n' +
+  '- 글자나 숫자가 잘려 확실하지 않으면 보이는 만큼만 쓰고 지어내지 마세요.\n\n' +
+  '예: {"items":[{"name":"모나미 네임펜F 12색 세트","spec":"","qty":8,"unit":"개","amount":100000,"each":12500,"image":1},{"name":"배송비","spec":"","qty":1,"unit":"건","amount":3000,"each":0,"image":1}],"totals":[{"image":1,"total":103000}]}';
+// 첨부가 어느 캡처의 어느 조각인지 알려 준다
+function mapText(list) {
+  var n = 0;
+  return '\n\n첨부 순서:\n' + list.map(function (m, i) {
+    return m.parts.map(function (p, j) { return '- 첨부 ' + (++n) + ': ' + (i + 1) + '번 캡처' + (m.parts.length > 1 ? '의 위에서 ' + (j + 1) + '번째 조각(모두 ' + m.parts.length + '조각)' : ''); }).join('\n');
+  }).join('\n') + (list.some(function (m) { return m.parts.length > 1; }) ? '\n한 캡처의 조각들은 위아래가 조금씩 겹칩니다. 겹친 곳에 두 번 보이는 상품은 한 번만 넣으세요.' : '');
+}
 
 function parseItems(text) {
   var s = String(text || '').replace(/^\s*```(?:json)?\s*|\s*```\s*$/gi, '').trim();
@@ -333,84 +351,96 @@ function parseItems(text) {
   if (a < 0 || b <= a) throw new Error('AI 답에서 표를 찾지 못했어요. 다시 시도해 주세요. (' + s.slice(0, 80) + ')');
   var data;
   try { data = JSON.parse(s.slice(a, b + 1)); } catch (e) { throw new Error('JSON을 해석하지 못했어요. 다시 시도해 주세요.'); }
-  if (!Array.isArray(data)) { // {"items":[...]} 처럼 감싼 경우
-    var inner = data && Object.keys(data).map(function (k) { return data[k]; }).find(Array.isArray);
-    data = inner || [];
+  var tot = [];
+  if (!Array.isArray(data)) {
+    data = data || {}; tot = Array.isArray(data.totals) ? data.totals : [];
+    data = Array.isArray(data.items) ? data.items : Object.keys(data).filter(function (k) { return k !== 'totals'; }).map(function (k) { return data[k]; }).find(Array.isArray) || [];
   }
-  return data.filter(function (x) { return x && typeof x === 'object'; });
+  var obj = function (x) { return x && typeof x === 'object'; };
+  return { items: data.filter(obj), totals: tot.filter(obj) };
 }
 
 async function callGeminiApi(key, model, parts) {
-  var models = [model]; if (model !== 'gemini-3.6-flash') models.push('gemini-3.6-flash');
+  var models = [model, 'gemini-3.6-flash', 'gemini-3.5-flash-lite'].filter(function (m, i, L) { return L.indexOf(m) === i; });
   var lastErr = null;
   for (var mi = 0; mi < models.length; mi++) {
     for (var at = 0; at < 3; at++) {
+      var ctrl = new AbortController(), timer = setTimeout(function () { ctrl.abort(); }, 120000);
       try {
         var r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(models[mi]) + ':generateContent', {
-          method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+          method: 'POST', signal: ctrl.signal, headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
           body: JSON.stringify({ contents: [{ role: 'user', parts: parts }], generationConfig: { temperature: 0, responseMimeType: 'application/json' } })
         });
         var d = await r.json().catch(function () { return {}; });
         if (!r.ok) {
-          var msg = (d.error && d.error.message) || ('HTTP ' + r.status), e = new Error('Gemini API 오류 (' + r.status + '): ' + msg); e.status = r.status; throw e;
+          var msg = (d.error && d.error.message) || '', e = new Error(r.status === 401 || r.status === 403 || /api key/i.test(msg) ? 'AI 키가 맞지 않아요. 위의 AI 단추에서 확인해 주세요.' : r.status === 429 ? 'AI 사용 한도를 넘었어요. 조금 뒤에 다시 해 주세요.' : r.status === 404 ? '쓸 수 있는 AI 모델이 없어요. 모델 이름을 확인해 주세요.' : r.status === 400 || r.status === 413 ? 'AI가 캡처를 받지 못했어요. 캡처를 나누어 넣어 주세요. (' + msg.slice(0, 80) + ')' : 'AI 서버가 바빠요. 조금 뒤에 다시 해 주세요.'); e.status = r.status; throw e;
         }
         var c = d.candidates && d.candidates[0], txt = ((c && c.content && c.content.parts) || []).filter(function (p) { return !p.thought; }).map(function (p) { return p.text || ''; }).join('');
+        if (c && c.finishReason === 'MAX_TOKENS') { var cut = new Error('품목이 많아 AI 답이 중간에 끊겼어요. 캡처를 몇 장씩 나누어 읽어 주세요.'); cut.status = 400; throw cut; }
         if (!txt.trim()) throw new Error('AI가 답을 내지 못했어요. (' + ((d.promptFeedback && d.promptFeedback.blockReason) || (c && c.finishReason) || '빈 응답') + ')');
         return txt;
       } catch (e) {
-        lastErr = e;
+        lastErr = e.status ? e : e.name === 'AbortError' ? new Error('AI 답이 너무 늦어요. 다시 눌러 주세요.') : e instanceof TypeError ? new Error('AI에 연결하지 못했어요. 인터넷이나 학교망을 확인해 주세요.') : e;
+        if (e.name === 'AbortError') throw lastErr;
         if (e.status === 404) break;                                   // 모델 없음 → 다음 모델
-        if (e.status === 400 || e.status === 401 || e.status === 403) throw e; // 키·요청 문제는 바로 알림
+        if (e.status === 400 || e.status === 401 || e.status === 403 || e.status === 413) throw e; // 키·요청 문제는 바로 알림
         if (at < 2) { setSt('서버가 혼잡해요. 잠시 뒤 다시 시도합니다… (' + (at + 1) + '/2)'); await new Promise(function (r2) { setTimeout(r2, 4000 * (at + 1)); }); }
-      }
+      } finally { clearTimeout(timer); }
     }
   }
   throw lastErr || new Error('사용할 수 있는 모델이 없어요.');
 }
 
 async function extract(list) {
+  var ask = PROMPT + mapText(list), pics = [];
+  list.forEach(function (m) { m.parts.forEach(function (d) { pics.push({ mime: m.mime, data: d }); }); });
   if (AIEngine.isCli()) {
     if (!AIEngine.ready()) { openAi(); } if (!AIEngine.ready()) throw new Error(AIEngine.problem() || '구독 연결을 확인해 주세요.');
-    var files = list.map(function (m) { return { mime: m.mime, data: m.b64 }; });
-    if (!files.every(function (f) { return AIEngine.canSee(f.mime); })) throw new Error('이 구독 모델·연결 도우미로는 사진을 읽을 수 없어요. 연결 도우미를 최신 버전으로 바꾸거나 AI 엔진을 Gemini API로 바꿔 주세요.');
-    var t = await AIEngine.call({ prompt: PROMPT, files: files, json: true, onProgress: function (m) { setSt(m); } });
+    if (!pics.every(function (f) { return AIEngine.canSee(f.mime); })) throw new Error('이 구독 모델·연결 도우미로는 사진을 읽을 수 없어요. 연결 도우미를 최신 버전으로 바꾸거나 AI 엔진을 Gemini API로 바꿔 주세요.');
+    var t = await AIEngine.call({ prompt: ask, files: pics, json: true, onProgress: function (m) { setSt(m); } });
     return parseItems(t);
   }
   var key = $('#apikey').value.trim();
   if (!key) { openAi(); throw new Error('AI를 먼저 연결해 주세요.'); }
   var model = $('#model').value.trim() || 'gemini-3.8-flash';
-  var parts = [{ text: PROMPT }].concat(list.map(function (m) { return { inline_data: { mime_type: m.mime, data: m.b64 } }; }));
+  var parts = [{ text: ask }].concat(pics.map(function (f) { return { inline_data: { mime_type: f.mime, data: f.data } }; }));
   return parseItems(await callGeminiApi(key, model, parts));
 }
 
-$('#btnAnalyze').onclick = analyze;
-async function analyze() {
-  var list = waiting();
+$('#btnAnalyze').onclick = function () { analyze(); };
+async function analyze(only) {
+  var list = Array.isArray(only) ? only : waiting();
   if (busy || !list.length) return;
   busy = true; list.forEach(function (m) { m.state = 'read'; }); renderThumbs(); setSt('캡처 ' + list.length + '장을 읽고 있어요.');
   try {
-    var items = await extract(list), n = 0;
-    list.forEach(function (m) { m.items = []; });
+    var got = await extract(list), items = got.items, n = 0, was = rows.slice(), redo = list.filter(function (m) { return m.redo; }).map(function (m) { return m.no; });
+    var at = -1, tail = [], names = list.map(function (m) { return m.items; });
+    if (redo.length && items.length) { at = rows.findIndex(function (r) { return redo.indexOf(r.cap) >= 0; }); tail = rows.slice(at).filter(function (r) { return redo.indexOf(r.cap) < 0; }); rows = rows.slice(0, at); }   // 다시 읽은 캡처의 옛 줄은 새 줄로 바꾼다
+    list.forEach(function (m) { m.items = []; m.total = 0; });
+    got.totals.forEach(function (t) { var m = list.length === 1 ? list[0] : list[num(t.image) - 1]; if (m) m.total = num(t.total); });
     items.forEach(function (it) {
-      var name = String(it.name || '').trim(), qty = num(it.qty) || 1, amount = num(it.amount);
+      var name = String(it.name || '').trim(), qty = num(it.qty) || 1, each = num(it.each), amount = num(it.amount) || each * qty;
       if (!name) return;
       var from = list.length === 1 ? list[0] : list[num(it.image) - 1]; if (from) from.items.push(name);
       rows.push({ name: name, spec: String(it.spec || '').trim(), qty: qty, unit: String(it.unit || '개').trim() || '개', unit_price: Math.round(amount / qty), cap: from ? from.no : 0, seen: amount });
       n++;
     });
+    rows = rows.concat(tail);
+    if (redo.length && !n) { rows = was; list.forEach(function (m, i) { m.items = names[i]; }); }
     var known = list.some(function (m) { return m.items.length; });   // AI가 이미지 번호를 빠뜨리면 '못 찾음'으로 단정하지 않는다
-    list.forEach(function (m) { m.state = m.items.length || (n && !known) ? 'done' : 'none'; });
+    list.forEach(function (m) { m.state = m.items.length || (n && !known) || m.redo ? 'done' : 'none'; m.redo = false; });
     var miss = list.filter(function (m) { return m.state === 'none'; }).map(function (m) { return m.no + '번'; });
-    if (!n) setSt('품목을 찾지 못했어요. 상품과 금액이 보이게 다시 캡처해 주세요.', 'err');
+    if (!n) setSt(redo.length ? '다시 읽었지만 품목을 찾지 못해 그대로 두었어요.' : '품목을 찾지 못했어요. 상품과 금액이 보이게 다시 캡처해 주세요.', 'err');
     else if (miss.length) setSt('품목 ' + n + '개를 넣었어요. ' + miss.join(', ') + ' 캡처에서는 찾지 못했어요.', 'err');
     else setSt('품목 ' + n + '개를 넣었어요. 캡처와 맞는지 확인해 주세요.', 'ok');
-  } catch (e) { list.forEach(function (m) { m.state = 'wait'; }); setSt('읽지 못했어요. ' + (e && e.message || e), 'err'); }
+    if (redo.length && n) toast('다시 읽어 바꿨어요.', function () { rows = was; list.forEach(function (m, i) { m.items = names[i]; }); renderThumbs(); renderRows(); });
+  } catch (e) { list.forEach(function (m) { m.state = m.redo ? 'done' : 'wait'; m.redo = false; }); setSt('읽지 못했어요. ' + (e && e.message || e), 'err'); }
   busy = false; renderThumbs(); renderRows();
 }
 
 /* ---------- 캡처 자동 받기 (클립보드 감시) ---------- */
 var WATCH = '받는 사람 이름, 주소, 전화번호는 빼고 캡처해 주세요. 캡처는 AI 서비스로 보내져요.';
-$('#watchSt').textContent = WATCH;
+$('#watchSt').textContent = WATCH; if (TOUCH) $('#btnWatch').hidden = true;
 var watching = false, lastSig = '', watchTimer = null, reading = false;
 async function sigOf(blob) {
   var b = new Uint8Array(await blob.arrayBuffer()), h = 2166136261 >>> 0, step = Math.max(1, Math.floor(b.length / 4000));
@@ -452,22 +482,32 @@ window.addEventListener('focus', function () { setTimeout(function () { pollClip
 document.addEventListener('visibilitychange', function () { if (!document.hidden) setTimeout(function () { pollClipboard(false); }, 250); });
 
 /* ---------- 표 ---------- */
+// 캡처에 적힌 결제 금액과 그 캡처에서 읽은 품목의 합이 다르면 알린다 (여러 장에 걸친 장바구니는 전체 합과도 견준다)
+function gapOf(m) {
+  if (!m.total || m.state !== 'done') return '';
+  var own = 0, all = 0; rows.forEach(function (r) { all += amt(r); if (r.cap === m.no) own += amt(r); });
+  return own === m.total || all === m.total ? '' : '결제 금액 ' + won(m.total) + '원, 품목 합 ' + won(own) + '원이에요. 할인이나 빠진 품목이 있는지 봐 주세요.';
+}
+// 금액이 수량으로 나누어떨어지지 않으면 묶음 하나로 바꾼다
+function bundle(r) { r.spec = (plain(r.spec) ? plain(r.spec) + ', ' : '') + num(r.qty) + (plain(r.unit) || '개'); r.qty = 1; r.unit = '식'; r.unit_price = r.seen; }
 function amt(r) { return num(r.qty) * num(r.unit_price); }
 function warnOf(r, i) {
   var w = [], key = plain(r.name) + '|' + plain(r.spec);
   if (!plain(r.name)) w.push('내용을 적어 주세요');
   else if (plain(r.name) !== '배송비') for (var j = 0; j < i; j++) if (plain(rows[j].name) + '|' + plain(rows[j].spec) === key) { w.push((j + 1) + '번 줄과 같은 품목이에요'); break; }
+  if (plain(r.name) === '배송비') for (j = 0; j < i; j++) if (plain(rows[j].name) === '배송비' && amt(rows[j]) === amt(r)) { w.push((j + 1) + '번 줄과 같은 배송비예요. 두 번 들어갔는지 봐 주세요'); break; }
   if (plain(r.name) && !num(r.unit_price)) w.push('단가가 0원이에요');
   if (num(r.qty) <= 0) w.push('수량을 확인해 주세요');
-  if (r.seen && amt(r) !== r.seen) w.push('캡처 금액은 ' + won(r.seen) + '원이에요');
+  if (r.seen && amt(r) !== r.seen) w.push('캡처 금액은 ' + won(r.seen) + '원이에요. 수량으로 나누어떨어지지 않아요');
   return w.join('. ');
 }
 function renderRows() {
+  $$('.cap.hot').forEach(function (x) { x.classList.remove('hot'); });
   $('#rows').innerHTML = rows.map(function (r, i) {
     var f = function (k, cls, mode, v, ph) { return '<input data-f="' + k + '"' + (mode ? ' inputmode="numeric"' : '') + ' aria-label="' + (i + 1) + '번 ' + cls + '" placeholder="' + (ph || '') + '" value="' + esc(v) + '">'; };
     var g = function (k, cls, v) { return '<textarea rows="1" data-f="' + k + '" aria-label="' + (i + 1) + '번 ' + cls + '" placeholder="' + cls + '">' + esc(v) + '</textarea>'; };
     var cap = imgs.some(function (m) { return m.no === r.cap; });
-    return '<tr data-i="' + i + '"><td class="n">' + (i + 1) + '</td><td class="name">' + g('name', '내용', r.name) + '<span class="warn" hidden></span></td><td class="spec">' + g('spec', '규격', r.spec) + '</td>' +
+    return '<tr data-i="' + i + '"><td class="n">' + (i + 1) + '</td><td class="name">' + g('name', '내용', r.name) + '<span class="warn" hidden></span><button class="link fixb" data-fix="' + i + '" hidden></button></td><td class="spec">' + g('spec', '규격', r.spec) + '</td>' +
       '<td class="num qty">' + f('qty', '수량', 1, r.qty) + '</td><td class="unit">' + f('unit', '단위', 0, r.unit) + '</td><td class="num price">' + f('unit_price', '예상단가', 1, won(num(r.unit_price))) + '</td>' +
       '<td class="num amt"></td><td class="act2">' + (cap ? '<button data-cap="' + r.cap + '">' + r.cap + '번 캡처</button>' : '') + '<button data-del="' + i + '" aria-label="' + (i + 1) + '번 줄 지우기">지우기</button></td></tr>';
   }).join('');
@@ -476,7 +516,8 @@ function renderRows() {
 }
 // 입력 중인 칸은 건드리지 않고 금액·안내·합계·공문만 고친다
 function update() {
-  $$('#rows tr').forEach(function (tr, i) { var r = rows[i], w = warnOf(r, i), e = tr.querySelector('.warn'); tr.querySelector('.amt').textContent = won(amt(r)); e.textContent = w; e.hidden = !w; });
+  $$('#rows tr').forEach(function (tr, i) { var r = rows[i], w = warnOf(r, i), e = tr.querySelector('.warn'); tr.querySelector('.amt').textContent = won(amt(r)); e.textContent = w; e.hidden = !w; var b = tr.querySelector('.fixb'), x = r.seen && amt(r) !== r.seen; b.hidden = !x; if (x) b.textContent = '1식 ' + won(r.seen) + '원으로 맞추기'; });
+  $$('[data-gap]').forEach(function (e) { var t = gapOf(imgs[+e.dataset.gap]); e.textContent = t; e.hidden = !t; });
   var s = rows.reduce(function (a, r) { return a + amt(r); }, 0);
   $('#total').textContent = won(s) + '원'; $('#cnt').textContent = rows.length ? '품목 ' + rows.length + '개 합계' : '';
   paintDoc(); save();
@@ -493,13 +534,14 @@ $('#rows').addEventListener('keydown', function (e) {
 $('#rows').addEventListener('click', function (e) {
   var b = e.target.closest('button'); if (!b) return;
   if (b.dataset.cap) { zoom(imgs.find(function (m) { return m.no === +b.dataset.cap; })); return; }
+  if (b.dataset.fix) { var fr = rows[+b.dataset.fix], keep = Object.assign({}, fr); bundle(fr); renderRows(); toast('캡처 금액에 맞췄어요.', function () { Object.assign(fr, keep); renderRows(); }); return; }
   var i = +b.dataset.del, old = rows.splice(i, 1)[0]; renderRows();
   toast('"' + (plain(old.name).slice(0, 18) || '빈 줄') + '" 지웠어요.', function () { rows.splice(i, 0, old); renderRows(); });
 });
-['mouseover', 'mouseout'].forEach(function (t) { $('#rows').addEventListener(t, function (e) { var tr = e.target.closest('tr'); if (!tr) return; var c = $('.cap[data-no="' + rows[+tr.dataset.i].cap + '"]'); if (c) c.classList.toggle('hot', t === 'mouseover'); }); });
+['mouseover', 'mouseout'].forEach(function (t) { $('#rows').addEventListener(t, function (e) { var tr = e.target.closest('tr'); if (!tr) return; $$('.cap.hot').forEach(function (x) { x.classList.remove('hot'); }); var r = rows[+tr.dataset.i], c = r && $('.cap[data-no="' + r.cap + '"]'); if (c && t === 'mouseover') c.classList.add('hot'); }); });
 $('#btnAdd').onclick = function () { rows.push({ name: '', spec: '', qty: 1, unit: '개', unit_price: 0 }); renderRows(); $('#rows tr:last-child [data-f=name]').focus(); };
 $('#btnNew').onclick = function () {
-  var old = { rows: rows, doc: doc, imgs: imgs, no: capNo }; if (busy) return;
+  var old = { rows: rows, doc: doc, imgs: imgs, no: capNo }; if (busy) { toast('캡처를 다 읽은 뒤에 눌러 주세요.'); return; }
   rows = []; imgs = []; capNo = 0; doc = { title: '', ref: '', sent: '', item: '' }; renderThumbs(); fillDoc(); renderRows(); setSt('');
   toast('새 품의를 시작해요.', function () { rows = old.rows; doc = old.doc; imgs = old.imgs; capNo = old.no; renderThumbs(); fillDoc(); renderRows(); });
 };
@@ -523,8 +565,8 @@ function buildXls(data) {
   var rec = function (t, b) { return u16(t).concat(u16(b.length), b); };
   var uni = function (s) { var o = []; for (var i = 0; i < s.length; i++) o.push(s.charCodeAt(i) & 255, s.charCodeAt(i) >> 8); return o; };
   // 글자 모음(SST): 8224바이트가 넘으면 글자 사이에서 CONTINUE로 나눈다
-  var strs = [], idx = {}, refs = 0;
-  var sid = function (s) { s = String(s).slice(0, 2000); refs++; if (!Object.prototype.hasOwnProperty.call(idx, s)) { idx[s] = strs.length; strs.push(s); } return idx[s]; };
+  var strs = [], idx = Object.create(null), refs = 0;
+  var sid = function (s) { s = String(s).slice(0, 2000); refs++; if (!(s in idx)) { idx[s] = strs.length; strs.push(s); } return idx[s]; };
   var label = function (r, c, xf, s) { return s === '' ? rec(0x201, u16(r).concat(u16(c), u16(xf))) : rec(0xfd, u16(r).concat(u16(c), u16(xf), u32(sid(s)))); };
   var number = function (r, c, xf, n) { return rec(0x203, u16(r).concat(u16(c), u16(xf), f64(n))); };
   // 내용 칸은 줄을 바꿔 보여 주므로 줄 수에 맞춰 행 높이를 잡는다
@@ -572,7 +614,7 @@ $('#btnXlsx').onclick = function () {
 /* ---------- 공문 초안: 품목과 제목이 바뀌면 따라 바뀌고, 직접 고친 칸은 그대로 둔다 ---------- */
 function corePhrase(t) { t = plain(t); return t.replace(/\s*(구입|구매|물품\s*구입|물품\s*구매)\s*$/, '').trim() || t; }
 var auto = {
-  sent: function () { return corePhrase(doc.title || '○○○ 물품 구입') + ' 관련 물품을 다음과 같이 구입하고자 합니다.'; },
+  sent: function () { return (plain(doc.title) ? corePhrase(doc.title) + ' 관련 물품을' : '교육활동에 필요한 물품을') + ' 다음과 같이 구입하고자 합니다.'; },
   item: function () { var g = rows.filter(function (r) { return plain(r.name); }), a = g.find(function (r) { return plain(r.name) !== '배송비'; }) || g[0]; return a ? plain(a.name) + (g.length > 1 ? ' 외 ' + (g.length - 1) + '건' : '') : '품목1'; }
 };
 function grow(e) { if (e.tagName === 'TEXTAREA') { e.style.height = 'auto'; e.style.height = e.scrollHeight + 1 + 'px'; } }
