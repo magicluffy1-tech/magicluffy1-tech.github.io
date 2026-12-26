@@ -2005,7 +2005,7 @@ function rAI(){
     const tg=t[2];$('#ains').innerHTML=tg?`<button class="b" id="ainsert">결과를 "${{greeting:'통신문 인사말',extra:'통신문 추가 안내',purpose:'운영계획 목적·방침'}[tg]}"에 넣기</button>`:'';
     if(tg)$('#ainsert').onclick=()=>{S.basic[tg]=$('#ao').value;save();alert('저장했어요. [서류]에 들어가요.')}};
   $('#ak').onchange=$('#at').onchange=upd;$('#ax').oninput=upd;upd();
-  $('#acopy').onclick=()=>{navigator.clipboard.writeText($('#ao').value).then(()=>toast('복사했어요.'),()=>{$('#ao').select();toast('글을 골라 두었어요. 직접 복사해 주세요.')})};
+  $('#acopy').onclick=()=>{navigator.clipboard.writeText($('#ao').value).then(()=>toast('복사했어요.'),()=>{$('#ao')?.select();toast('글을 골라 두었어요. 직접 복사해 주세요.')})};
   $('#ago').onclick=async()=>{
     if(!aiReady()){($('#ast')||{}).textContent=aiNeed();return}
     const prompt=$('#ap').value;
