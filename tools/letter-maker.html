@@ -413,6 +413,9 @@
   }
   @media (max-width: 400px) { .topbar button { padding: 0 7px; font-size: 15px; } .tabbar .tab { font-size: 16px; } }
   @media print { #sampleBar, #mswitch, .madeby { display: none !important; } body.paper .stage-wrap, .stage-wrap { display: block !important; } .app { display: block; padding: 0; max-width: none; } .stage { padding: 0; background: #fff; overflow: visible; } .sheet { box-shadow: none; } .panel, .topbar, .toast { display: none !important; } }
+  .seg4 { grid-template-columns: 1.2fr 1fr 1fr 1fr; } .seg label[hidden] { display: none !important; }
+  body[data-doc=annual] #aiBox, body[data-doc=annual] .kindcard { display: none; } body:not([data-doc=annual]) #anCard { display: none; }
+  details.sec:has(> #annualBlock[hidden]) { display: none; } #startSeg { grid-template-columns: 1fr 1.15fr 1.15fr; } #startSeg label { font-size: 15.5px; padding: 8px 2px; }
 </style>
 </head>
 <body>
@@ -487,10 +490,10 @@
 
     <div class="group no-rw">
       <h2>종류</h2>
-      <div class="seg seg3" role="radiogroup" aria-label="문서 유형">
+      <div class="seg" role="radiogroup" aria-label="문서 유형">
         <label><input type="radio" name="docType" value="info"> 안내용</label>
         <label><input type="radio" name="docType" value="reply" checked> 회신용</label>
-        <label><input type="radio" name="docType" value="annual"> 연간 통합</label>
+        <label hidden><input type="radio" name="docType" value="annual"> 개인정보 동의서</label>
       </div>
       <p class="hint" id="typeHint">회신용: 헤더에 QR코드, 아래쪽에 회신문이 들어갑니다.</p>
       <label class="f" for="cat">내용 분류
@@ -509,12 +512,16 @@
 
     <div class="group">
       <h2>대상</h2>
-      <div class="seg seg6" role="radiogroup" aria-label="대상">
-        <label><input type="radio" name="aud" value="all"> 전체(학생용)</label>
-        <label><input type="radio" name="aud" value="parent"> 학부모용</label>
-        <label><input type="radio" name="aud" value="g1"> 1학년</label>
-        <label><input type="radio" name="aud" value="g2" checked> 2학년</label>
-        <label><input type="radio" name="aud" value="g3"> 3학년</label>
+      <div class="seg seg3" role="radiogroup" aria-label="읽는 사람">
+        <label><input type="radio" name="who" value="parent"> 학부모</label>
+        <label><input type="radio" name="who" value="student"> 학생</label>
+        <label><input type="radio" name="who" value="both" checked> 학부모와 학생</label>
+      </div>
+      <div class="seg seg4" role="group" aria-label="학년">
+        <label><input type="checkbox" id="grAll" checked> 전교생</label>
+        <label><input type="checkbox" id="gr1"> 1학년</label>
+        <label><input type="checkbox" id="gr2"> 2학년</label>
+        <label><input type="checkbox" id="gr3"> 3학년</label>
       </div>
       <p class="hint" id="audHint"></p>
       <p class="hint err" id="audWarn" role="alert" hidden></p>
@@ -614,7 +621,7 @@
           <label class="f" for="body">본문
             <textarea id="body" rows="7">- 일시: 2026년 10월 28일(수) 09:00~16:00
 - 장소: 국립중앙청소년수련원
-- 대상: 2학년 학생
+- 대상: 전교생
 - 참가비: 학교 기본교육활동 예산에서 전액 지원 (수익자 부담금 없음)
 - 준비물: 단정한 복장(체육복 권장), 개인 물병, 필기도구, 우천 시 우산
 - 제출 기한: 2026년 10월 16일(금)까지 담임교사에게 회신서 제출
@@ -742,7 +749,7 @@
             <input type="text" id="tel2" value="668-7445">
           </label>
         </div>
-        <label class="f" for="officer">개인정보 보호책임자 (동의서·연간 통합 하단에 표시)
+        <label class="f" for="officer">개인정보 보호책임자 (동의서 아래쪽에 표시)
           <input type="text" id="officer" placeholder="예: 교감 홍길동">
         </label>
         <label class="f" for="officerTel">보호책임자 문의 전화
@@ -878,18 +885,28 @@
     return e;
   }
   function docType() { return document.querySelector('input[name=docType]:checked').value; }
-  function audience() { const r = document.querySelector('input[name=aud]:checked'); return r ? r.value : 'parent'; }
-  function audGrade() { const a = audience(); return /^g[123]$/.test(a) ? a.slice(1) : ''; }
-  const AUD_TEXT = { all: '전교생(학생용)', parent: '학부모', g1: '1학년', g2: '2학년', g3: '3학년' };
+  /* 대상은 ‘읽는 사람’과 ‘학년’ 두 가지로 정한다. audience()는 "both-all", "parent-12" 같은 글자 */
+  function audWho() { const r = document.querySelector('input[name=who]:checked'); return r ? r.value : 'both'; }
+  function audGrades() { const g = ['1', '2', '3'].filter((n) => $('gr' + n).checked); return g.length === 3 ? [] : g; }   // 빈 목록 = 전교생
+  function audGrade() { const g = audGrades(); return g.length === 1 ? g[0] : ''; }
+  function audience() { return audWho() + '-' + (audGrades().join('') || 'all'); }
+  function gradeName(g) { return g.length ? g.join('·') + '학년' : '전교생'; }
+  function audText(a) {
+    const [w, v] = String(a || audience()).split('-'), g = v === 'all' ? [] : v.split('');
+    if (!g.length) return { parent: '전교생 학부모', student: '전교생', both: '전교생과 학부모' }[w];
+    return gradeName(g) + { parent: ' 학부모', student: ' 학생', both: ' 학생과 학부모' }[w];
+  }
+  function setAud(a) {
+    const [w, v] = String(a).split('-');
+    const r = document.querySelector('input[name=who][value=' + w + ']'); if (r) r.checked = true;
+    ['1', '2', '3'].forEach((n) => { $('gr' + n).checked = v !== 'all' && v.includes(n); });
+    $('grAll').checked = !audGrades().length;
+    if ($('grAll').checked) ['1', '2', '3'].forEach((n) => { $('gr' + n).checked = false; });
+  }
 
   /* [확인 필요], 그리고 대상과 맞지 않는 학년 표현은 노란 표시로 */
   function gradeRe() { return /(?<!\d)([123])\s*학년(?!도)/g; }
-  function isConflict(n) {
-    const a = audience();
-    if (a === 'all') return true;
-    if (/^g[123]$/.test(a)) return a.slice(1) !== n;
-    return false;
-  }
+  function isConflict(n) { const g = audGrades(); return g.length > 0 && !g.includes(n); }   // 전교생 글에는 학년별 안내가 들어갈 수 있다
   function mark(s) {
     const out = [];
     String(s).split(/(\[확인 필요\]|\[제안\])/).filter(Boolean).forEach((part) => {
@@ -912,8 +929,7 @@
   /* 본문의 “대상:” 줄을 대상 버튼에 맞춘다 */
   const TARGET_RE = /^(\s*(?:[-*•·ㆍ]\s+|[가-하]\.\s+|\d+[.)]\s+)?대상\s*[:：]\s*)(.*)$/;
   function targetValue() {
-    const a = audience();
-    return a === 'all' ? '전교생' : a === 'parent' ? '학부모' : audGrade() + '학년 학생';
+    const g = audGrades(); return g.length ? gradeName(g) + ' 학생' : '전교생';
   }
   function syncTargetLine() {
     const lines = $('body').value.split('\n');
@@ -921,7 +937,8 @@
       const m = TARGET_RE.exec(lines[i]);
       if (!m) continue;
       const v = targetValue();
-      if (m[2].trim() === v || m[2].includes(v.replace(/ 학생$/, ''))) return false;
+      const t = m[2].trim(), gs = audGrades().join(''), have = /([123](?:\s*[·,]\s*[123])*)\s*학년(?!도)/.exec(t);
+      if (t === v || /학부모/.test(t) || (gs ? have && have[1].replace(/\D/g, '') === gs : /전교생|전\s*학년|전체/.test(t))) return false;   // ‘2학년 희망 학생’처럼 이미 맞으면 그대로
       lines[i] = m[1] + v;
       $('body').value = lines.join('\n');
       return true;
@@ -1078,16 +1095,19 @@
     const topic = core ? core + '에 대하여 다음과 같이 안내해 드립니다.' : '다음 내용을 안내해 드립니다.';
     const hit = TOPIC_FLAVOR.find((x) => x[0].test(title || ''));
     const second = topic + (hit ? ' ' + hit[1] : '');
-    const students = aud === 'all';
-    const gr = /^g[123]$/.test(aud) ? aud.slice(1) + '학년 ' : '';
+    const [who, gv] = String(aud).split('-'), gr = gv === 'all' ? '' : gradeName(gv.split('')) + ' ';
     if (type === 'reply' || type === 'annual') {
-      const care = students
+      const care = who !== 'parent'
         ? '학생 여러분과 보호자님의 가정에 건강과 행복이 가득하시길 기원합니다.'
         : '보호자님의 가정에 건강과 행복이 가득하시길 기원합니다.';
       return [lead + ', ' + care, second, '아래 내용을 확인하시고 회신서를 제출해 주시기 바랍니다.'].join('\n');
     }
-    if (students) {
-      return ['학생 여러분, 안녕하십니까?', lead + ' 학생 여러분의 일상에 늘 건강과 행복이 가득하기를 바랍니다.', second,
+    if (who === 'both') {
+      return [gr + '학부모님과 학생 여러분, 안녕하십니까?', lead + ' 학생 여러분과 학부모님의 가정에 늘 건강과 행복이 가득하시길 기원합니다.', second,
+        '학부모님과 학생 여러분의 많은 관심과 참여를 부탁드립니다.'].join('\n');
+    }
+    if (who === 'student') {
+      return [gr + '학생 여러분, 안녕하십니까?', lead + ' 학생 여러분의 일상에 늘 건강과 행복이 가득하기를 바랍니다.', second,
         '학생 여러분의 적극적인 관심과 참여를 바랍니다.'].join('\n');
     }
     return [gr + '학부모님, 안녕하십니까?', lead + ' 학부모님의 가정에 늘 건강과 행복이 가득하시길 기원합니다.', second,
@@ -1709,7 +1729,7 @@
     }
     if (annual) {
       const d = annualData();
-      add('info', '연간 통합: 동의 ' + d.agree.length + '건, 고지 ' + d.notice.length + '건, 제3자 제공 안내 ' + d.give.length + '건, 에듀테크 서비스 ' + d.edu.length + '건이 들어 있습니다.');
+      add('info', '동의 ' + d.agree.length + '건, 고지 ' + d.notice.length + '건, 제3자 제공 안내 ' + d.give.length + '건, 에듀테크 서비스 ' + d.edu.length + '건이 들어 있습니다.');
       if (!d.agree.length && !d.notice.length) add('warn', '선택된 업무가 없습니다. 위에서 업무를 골라 주세요.');
       const sl = sheet.querySelector('.pgsep');
       if (sl && sl.offsetTop > 1070) add('warn', '1쪽(동의 없이 수집·이용하는 업무 안내)이 한 장을 넘어 2쪽으로 밀립니다. 본문을 줄이거나 고지 업무를 줄여 주세요. 동의 회신 부분이 2쪽에서 시작하지 않을 수 있습니다.', '한 장에 맞추기', () => { $('compactOn').checked = true; refresh(); });
@@ -1749,8 +1769,8 @@
         add('info', '업체가 학교를 대신해 업무(제작·여행 대행 등)만 처리하면 “제공”이 아니라 “위탁”입니다. 이 경우 표 대신 개인정보처리방침에 수탁자와 업무를 공개하세요. 업체가 자기 목적으로 쓰면 제공입니다.');
       }
       if (PC.acct.test(txt)) add('info', '계좌정보를 받는다면 꼭 필요한 항목만 받고, 보유기간이 끝나면 파기해야 합니다.');
-      const a = audience();
-      if (on && cmode() === 'agree' && a !== 'g3') add('info', '만 14세 미만 학생은 보호자(법정대리인) 동의가 필요합니다. 중1은 전원, 중2는 생일에 따라 일부가 해당합니다. 회신서에 학생·학부모 서명란이 들어 있습니다.');
+      const a = audGrades().join('');
+      if (on && cmode() === 'agree' && a !== '3') add('info', '만 14세 미만 학생은 보호자(법정대리인) 동의가 필요합니다. 중1은 전원, 중2는 생일에 따라 일부가 해당합니다. 회신서에 학생·학부모 서명란이 들어 있습니다.');
     }
     if (reply && !annual) {
       const pg = sheet.scrollHeight / 1122.5;
@@ -2672,19 +2692,26 @@
     $('cmodeHint').textContent = cmode() === 'notice'
       ? '법령에 근거가 있는 업무입니다. 서명 없이 목적·항목·근거를 안내하며, 개인정보처리방침에도 공개해야 합니다.'
       : '법령 근거가 없는 업무입니다. 목적·항목·보유기간·거부 권리를 알리고 예/아니요와 서명을 받습니다.';
-    const a = audience();
-    $('audHint').textContent = a === 'all' ? '인사말과 대상 줄이 학생에게 말하는 글로 바뀌어요.' : a === 'parent' ? '본문의 대상 줄이 학부모로 바뀌어요.' : '본문의 대상 줄과 회신서에 ' + a.slice(1) + '학년이 들어가요.';
-    $('typeHint').textContent = t === 'annual' ? '학년 초에 여러 업무의 개인정보 안내와 동의를 한 번에 받아요.' : t === 'reply' ? '아래쪽에 잘라서 내는 회신서가 들어가요.' : '회신서 없이 알리기만 해요.';
+    $('audHint').textContent = audText() + '에게 보내는 글이에요.' + (audWho() === 'both' ? ' 한 장으로 함께 읽어요.' : '');
+    document.body.dataset.doc = t; if ($('startSeg')) startUi();
+    $('typeHint').textContent = t === 'reply' ? '아래쪽에 잘라서 내는 회신서가 들어가요.' : '회신서 없이 알리기만 해요.';
   }
-  document.querySelectorAll('input[name=aud]').forEach((r) => r.addEventListener('change', () => {
+  document.querySelectorAll('input[name=who], #grAll, #gr1, #gr2, #gr3').forEach((r) => r.addEventListener('change', () => {
+    if (r.type === 'checkbox') { if (r.id === 'grAll') setAud(audWho() + '-all'); else setAud(audience()); }
     applyType();
     if (!greetingEdited) autoGreeting();
     if (syncTargetLine()) toast('본문의 “대상” 줄을 “' + targetValue() + '”(으)로 바꿨습니다.');
     refresh();
   }));
+  const AN_IDS = ['title', 'slipTitle', 'slipText', 'body'];
+  let anKeep = null;
   document.querySelectorAll('input[name=docType]').forEach((r) => r.addEventListener('change', () => {
     applyType();
-    if (docType() === 'annual') { setAnnualDefaults(); $('compactOn').checked = true; $('greetOn').checked = false; }
+    if (docType() === 'annual') { anKeep = { v: AN_IDS.map((id) => $(id).value), c: [$('compactOn').checked, $('greetOn').checked] }; setAnnualDefaults(); anKeep.d = AN_IDS.map((id) => $(id).value); $('compactOn').checked = true; $('greetOn').checked = false; }
+    else if (anKeep) { AN_IDS.forEach((id, i) => { if ($(id).value === anKeep.d[i]) $(id).value = anKeep.v[i]; }); [$('compactOn').checked, $('greetOn').checked] = anKeep.c; anKeep = null; }
+    else if (/개인정보 수집·이용 및 제공 동의서$/.test($('title').value)) {          // 동의서를 쓰다 다시 연 뒤 새로 쓰기를 고르면 빈 글로
+      AN_IDS.forEach((id) => { $(id).value = ''; }); titleEdited = bodyEdited = slipTitleEdited = slipTextEdited = false; $('compactOn').checked = false; $('greetOn').checked = true; syncSlip();
+    }
     if (TPL.on) tplUi();
     if (!greetingEdited) autoGreeting();
     dirty = false; $('notice').hidden = true;
@@ -2701,7 +2728,7 @@
     if (draftOff || (isSample() && !$('memo').value.trim() && !annexes.length)) return;      // 손대지 않은 예시는 쓰던 글로 남기지 않는다
     const o = { at: Date.now(), v: {}, r: {}, f: [titleEdited, greetingEdited, slipTitleEdited, slipTextEdited, bodyEdited, retentionAuto, retEndEdited, refuseAuto, gianEdited], annexes, aiMeta };
     draftFields().forEach((e) => { o.v[e.id] = e.type === 'checkbox' ? e.checked : e.value; });
-    ['docType', 'aud', 'cmode'].forEach((n) => { const e = document.querySelector('input[name=' + n + ']:checked'); if (e) o.r[n] = e.value; });
+    ['docType', 'who', 'cmode'].forEach((n) => { const e = document.querySelector('input[name=' + n + ']:checked'); if (e) o.r[n] = e.value; });
     if (dirty && !TPL.on) o.sheet = [sheet.innerHTML, $('sheet2').innerHTML];
     if (TPL.on && TPL.rw && RW.segs && RW.edits.size) o.rw = { name: TPL.name, n: RW.segs.list.length, auto: RW.autoDate, e: [...RW.edits] };
     const b = draftBox();
@@ -2714,6 +2741,8 @@
     if (!o || !o.v) return null;
     draftFields().forEach((e) => { const v = o.v[e.id]; if (v === undefined || v === null) return; if (e.type === 'checkbox') e.checked = !!v; else e.value = v; });
     Object.keys(o.r || {}).forEach((n) => { const e = Array.from(document.querySelectorAll('input[name=' + n + ']')).find((x) => x.value === o.r[n]); if (e) e.checked = true; });
+    if (o.r && o.r.aud) setAud({ all: 'student-all', parent: 'parent-all', g1: 'parent-1', g2: 'parent-2', g3: 'parent-3' }[o.r.aud] || 'both-all');   // 예전에 쓰던 글
+    else setAud(audience());
     [titleEdited, greetingEdited, slipTitleEdited, slipTextEdited, bodyEdited, retentionAuto, retEndEdited, refuseAuto, gianEdited] = (o.f || []).map(Boolean).concat(Array(9).fill(false)).slice(0, 9);
     annexes = Array.isArray(o.annexes) ? o.annexes.filter((a) => a && a.name) : [];
     if (o.aiMeta && typeof o.aiMeta === 'object') aiMeta = o.aiMeta;
@@ -3358,8 +3387,7 @@
     return /인쇄물|유인물/.test(txt) ? '인쇄물 배부 및 학교 알리미 앱 발송' : '학교 알리미 앱 발송 및 학교 홈페이지 탑재';
   }
   function gianSubject() {
-    const a = audience();
-    return a === 'all' ? '전교생 및 학부모' : a === 'parent' ? '전교생 학부모' : audGrade() + '학년 학부모';
+    return audText().replace('과 학부모', ' 및 학부모').replace('생과', '생 및');
   }
   function composeGian(ai) {
     const reply = isReply();
@@ -3397,7 +3425,7 @@
       '',
       '[가정통신문]',
       '제목: ' + $('title').value.trim(),
-      '대상: ' + AUD_TEXT[audience()],
+      '대상: ' + audText(),
       '유형: ' + (reply ? '회신용' : '안내용'),
       '본문:',
       $('body').value.trim(),
@@ -3467,7 +3495,6 @@
   function applyMode() {             // AI 전용: 키가 없을 때만 API 설정을 펼친다
     $('detail').open = true;
     $('aiSet').open = true;           // 설정 탭 안에 있으므로 늘 펼쳐 둔다
-    if (!aiReady() && typeof showTab === 'function') showTab('set');
   }
   function saveSettings() {
     const prov = $('aiProvider').value;
@@ -3513,7 +3540,7 @@
 
   /* 2026.11. 기준: 3.8 Flash(최신·가장 똑똑함) → 3.6 Flash → 3.5 Flash-Lite(가장 빠르고 저렴) → 3.1 Flash-Lite */
   const AI_FALLBACKS = ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'];
-  const TYPE_TEXT = { info: '안내용', reply: '회신용', annual: '연간 통합 동의서(회신용)' };
+  const TYPE_TEXT = { info: '안내용', reply: '회신용', annual: '개인정보 동의서(회신용)' };
   const AI_SCHEMA = {
     type: 'OBJECT',
     properties: {
@@ -3538,7 +3565,8 @@
       attachments: { type: 'ARRAY', items: { type: 'STRING' } },
       category: { type: 'STRING', enum: ['acad', 'event', 'apply', 'pay', 'care', 'survey', 'urgent'] },
       subType: { type: 'STRING' },
-      audience: { type: 'STRING', enum: ['all', 'parent', 'g1', 'g2', 'g3'] },
+      audience: { type: 'STRING', enum: ['parent', 'student', 'both'] },
+      grades: { type: 'STRING', enum: ['all', '1', '2', '3', '1,2', '1,3', '2,3'] },
       audienceReason: { type: 'STRING' },
       sensitive: { type: 'BOOLEAN' },
       gianPurpose: { type: 'STRING' },
@@ -3546,7 +3574,7 @@
       gianDeadline: { type: 'STRING' },
       annexForms: { type: 'ARRAY', items: { type: 'OBJECT', properties: { name: { type: 'STRING' }, note: { type: 'STRING' }, columns: { type: 'ARRAY', items: { type: 'STRING' } }, rows: { type: 'INTEGER' }, fields: { type: 'ARRAY', items: { type: 'STRING' } }, sign: { type: 'BOOLEAN' } }, required: ['name'] } }
     },
-    required: ['category', 'audience', 'docType', 'docTypeReason', 'title', 'greeting', 'body', 'checks', 'notes', 'gianPurpose', 'gianMain']
+    required: ['category', 'audience', 'grades', 'docType', 'docTypeReason', 'title', 'greeting', 'body', 'checks', 'notes', 'gianPurpose', 'gianMain']
   };
 
   function aiPrompt() {
@@ -3556,12 +3584,11 @@
     const g = audGrade();
     const lead = d ? SEASON_LEAD[d.m] : '';
     const AUD_RULE = {
-      all: '전교생(학생)에게 직접 안내하는 글. 안내용 호칭 "학생 여러분", 회신용 호칭 "학생 여러분"과 "보호자님". 특정 학년·반을 언급하지 않고, body의 "대상"은 "전교생".',
-      parent: '학부모에게 안내하는 글. 학생에게 직접 말하는 투가 아니다. 안내용 호칭 "학부모님", 회신용 호칭 "보호자님". body의 "대상"은 "학부모" 또는 해당 학생 범위.',
-      g1: '1학년에만 배포하는 글. 안내용 호칭 "1학년 학부모님", 회신용 "보호자님". 다른 학년은 언급하지 않고, body의 "대상"은 "1학년 학생".',
-      g2: '2학년에만 배포하는 글. 안내용 호칭 "2학년 학부모님", 회신용 "보호자님". 다른 학년은 언급하지 않고, body의 "대상"은 "2학년 학생".',
-      g3: '3학년에만 배포하는 글. 안내용 호칭 "3학년 학부모님", 회신용 "보호자님". 다른 학년은 언급하지 않고, body의 "대상"은 "3학년 학생".'
+      parent: '학부모가 읽는 글. 학생에게 직접 말하는 투가 아니다. 안내용 호칭 "학부모님", 회신용 호칭 "보호자님".',
+      student: '학생이 읽는 글. 안내용 호칭 "학생 여러분", 회신용 호칭 "학생 여러분"과 "보호자님".',
+      both: '학부모와 학생이 한 장을 함께 읽는 글. 호칭은 "학부모님과 학생 여러분"(회신용은 "학생 여러분과 보호자님"). 한쪽에게만 해당하는 문장은 누구에게 하는 말인지 드러나게 쓰고, 말투는 두 사람 모두에게 어색하지 않은 공손한 합쇼체로 한다.'
     };
+    const [who, gv] = aud.split('-');
     const RW = { paper: '종이 회신서(절취선 아래를 담임교사에게 제출)', app: '학교 알리미 앱(e알리미·학교종이 등) 온라인 응답', both: '앱 온라인 응답 또는 종이 회신서' };
     const userCat = catOf($('cat').value);
     return [
@@ -3570,7 +3597,7 @@
       '',
       '[판단 순서]',
       '0-1. 분류 판단(category, subType): 아래 [분류 기준] 7가지 중 하나를 고르고 subType에 세부 유형(예: 1일형 현장체험학습)을 쓴다. ' + (userCat ? '사용자가 "' + userCat.name + '"으로 지정했으므로 그대로 쓴다.' : '메모 내용으로 판단한다.') + ' 고른 분류의 필수 항목·말투·규칙을 따른다.',
-      '0-2. 대상 판단(audience): 사용자가 고른 대상은 "' + AUD_TEXT[aud] + '"(' + aud + ')이다. 메모에 근거가 분명하면(예: 학생에게 직접 말하는 내용인데 학부모용을 골랐거나, 특정 학년 행사인데 전체를 골랐을 때) 바꾸고 audienceReason에 근거를 한 문장으로 쓴다. 분명하지 않으면 고른 값을 그대로 쓴다. 글은 최종 audience의 [대상 규칙]에 맞춰 쓴다.',
+      '0-2. 대상 판단: 읽는 사람(audience: parent=학부모, student=학생, both=학부모와 학생)과 학년(grades: all=전교생, 1, 2, 3, "1,2" 등)을 따로 정한다. 사용자가 고른 값은 audience "' + who + '", grades "' + (gv === 'all' ? 'all' : gv.split('').join(',')) + '"(' + audText() + ')이다. 메모에 근거가 분명하면(예: 메모에 2학년만 적혀 있는데 전교생을 골랐을 때) 바꾸고 audienceReason에 근거를 한 문장으로 쓴다. 분명하지 않으면 고른 값을 그대로 쓴다.',
       '0-3. 민감 사안(sensitive): 학교폭력 사안, 사고, 감염병 발생처럼 특정 학생이 드러날 수 있는 일이면 true. 이때 학생·반을 짐작할 수 있는 표현(학년·반·이름·성별·인원)을 쓰지 않고, 원인이나 책임을 단정하지 않으며, 확인되지 않은 사실은 [확인 필요]로 둔다.',
       '1. 문서 유형 판단(docType): 학부모·학생에게서 동의, 신청, 선택, 의견, 확인 서명 중 하나라도 종이 회신서로 받아야 하면 "reply", 알리기만 하면 되거나 온라인 링크에서 바로 동의·응답하는 방식이면 "info". 사용자가 고른 유형은 "' + TYPE_TEXT[picked] + '"이다. 메모에 근거가 분명하면 바꿔도 되고, 분명하지 않으면 사용자가 고른 유형을 유지한다. docTypeReason에 판단 근거를 한 문장으로 쓴다.',
       '2. 핵심 정보 추출: 일시, 장소, 대상, 기간, 기한, 준비물, 신청·참여 방법, 링크, 문의처를 메모에서 찾아낸다.',
@@ -3590,6 +3617,7 @@
       '[작성 규칙]',
       '- 문체: 인사말·맺음말은 학부모 대상 정중체(~합니다, ~바랍니다, ~드립니다). body의 항목 줄은 "항목명: 내용"(명사로 끝맺음) 또는 합쇼체 문장. 내부 결재 공문식 종결(~함., ~바람., ~예정임.)은 쓰지 않는다.',
       '- 읽기 쉽게: 학부모가 휴대폰으로 한 번 읽고 알 수 있게 쓴다. 한 문장은 60자 안팎으로 짧게 하고, 같은 말을 되풀이하지 않는다. “제고, 도모, 내실화, 만전을 기하다, 적극 협조” 같은 행정 투의 말 대신 쉬운 말을 쓴다. 학부모가 해야 할 일(무엇을, 언제까지, 어떻게)은 한눈에 찾을 수 있게 따로 한 줄로 쓴다.',
+      '- [학년 규칙] grades가 all이면 전교생에게 보내는 글이다. 학년마다 시간·장소가 다르면 학년별로 나누어 적어도 되고, body의 "대상"은 "전교생". 특정 학년이면 인사말에 학년을 밝히고 다른 학년은 언급하지 않으며, body의 "대상"은 "2학년 학생"처럼 쓴다. 학부모 대상 교육·연수처럼 참석하는 사람이 학부모이면 "대상"은 "학부모"로 쓴다.',
       '- [대상 규칙] (최종 audience에 맞는 것을 따른다): ' + Object.keys(AUD_RULE).map((k) => k + ' = ' + AUD_RULE[k]).join(' / '),
       '- [분류 기준]: ' + CATS.map((c) => c.k + ' ' + c.name + '(' + c.subs + ') — 필수 항목: ' + c.need.map((n) => n[0]).join('·') + ' / 말투: ' + c.tone + ' / 규칙: ' + c.rule).join(' || '),
       '- 긴급·변경·정정(urgent)은 greeting을 1~2문장으로 줄이고 바뀐 내용을 body 맨 앞에 둔다.',
@@ -3624,7 +3652,7 @@
       '',
       '[입력]',
       '- 사용자가 고른 문서 유형: ' + TYPE_TEXT[picked],
-      '- 사용자가 고른 대상: ' + AUD_TEXT[aud] + ' (' + aud + ')',
+      '- 사용자가 고른 대상: ' + audText(),
       '- 분류: ' + (userCat ? userCat.k + ' ' + userCat.name + ' (사용자 지정)' : '(AI가 판단)'),
       '- 담당·문의처: ' + ($('contact').value.trim() || '(없음)'),
       '- 꼭 지킬 것: ' + ($('musts').value.trim().split('\n').filter(Boolean).join(' / ') || '없음'),
@@ -3637,7 +3665,7 @@
       '',
       '[출력]',
       '설명 없이 JSON 객체 하나만 출력한다.',
-      '{"docType":"info|reply","docTypeReason":"","title":"","greeting":[""],"body":[""],"slipTitle":"","slipText":"","options":"","consent":false,"stdForm":0,"cmode":"agree","basis":"","extras":[],"receiver":"","purpose":"","items":"","checks":[""],"notes":[""],"attachments":[],"category":"event","subType":"","audience":"parent","audienceReason":"","sensitive":false,"gianPurpose":"","gianMain":"","gianDeadline":"","annexForms":[]}'
+      '{"docType":"info|reply","docTypeReason":"","title":"","greeting":[""],"body":[""],"slipTitle":"","slipText":"","options":"","consent":false,"stdForm":0,"cmode":"agree","basis":"","extras":[],"receiver":"","purpose":"","items":"","checks":[""],"notes":[""],"attachments":[],"category":"event","subType":"","audience":"both","grades":"all","audienceReason":"","sensitive":false,"gianPurpose":"","gianMain":"","gianDeadline":"","annexForms":[]}'
     ].join('\n');
   }
 
@@ -3752,7 +3780,7 @@
       body: arr(obj.body).map(unbold).filter((l) => !(/^[|\s:\-]+$/.test(l) && /-{2,}/.test(l))),
       attachments: arr(obj.attachments),
       category: catOf(str(obj.category)) ? str(obj.category) : '', subType: str(obj.subType),
-      audience: AUD_TEXT[str(obj.audience)] ? str(obj.audience) : '', audienceReason: str(obj.audienceReason),
+      audience: /^(parent|student|both)$/.test(str(obj.audience)) ? str(obj.audience) + '-' + (str(obj.grades).replace(/[^123]/g, '').replace('123', '') || (str(obj.grades) ? 'all' : audience().split('-')[1])) : '', audienceReason: str(obj.audienceReason),
       sensitive: obj.sensitive === true,
       gian: { purpose: str(obj.gianPurpose), main: str(obj.gianMain), deadline: str(obj.gianDeadline) },
       annexForms: (Array.isArray(obj.annexForms) ? obj.annexForms : []).map((a) => ({ name: str(a && a.name).replace(/\s*\d+\s*부$/, ''), note: str(a && a.note), cols: arr(a && a.columns), rows: a && Number.isInteger(a.rows) ? a.rows : 0, fields: arr(a && a.fields), sign: !!(a && a.sign === true) }))
@@ -3769,14 +3797,14 @@
     const box = $('aiReport');
     box.replaceChildren();
     const final = docType();
-    const audLi = h('li', null, '대상: ' + AUD_TEXT[audience()]);
+    const audLi = h('li', null, '대상: ' + audText());
     if (r.audBefore && r.audBefore !== audience()) {
-      audLi.append(' (선택하신 ' + AUD_TEXT[r.audBefore] + '에서 바꿨습니다' + (r.audienceReason ? ' — ' + r.audienceReason : '') + ') ');
+      audLi.append(' (선택하신 ' + audText(r.audBefore) + '에서 바꿨습니다' + (r.audienceReason ? ' — ' + r.audienceReason : '') + ') ');
       const back = h('button', { type: 'button', class: 'small' }, '원래 대상으로');
       back.addEventListener('click', () => {
-        document.querySelector('input[name=aud][value=' + r.audBefore + ']').checked = true;
+        setAud(r.audBefore);
         applyType(); syncTargetLine(); dirty = false; $('notice').hidden = true; build();
-        back.remove(); toast('대상을 ' + AUD_TEXT[r.audBefore] + '(으)로 되돌렸습니다. 인사말 호칭은 직접 확인해 주세요.');
+        back.remove(); toast('대상을 ' + audText(r.audBefore) + '(으)로 되돌렸습니다. 인사말 호칭은 직접 확인해 주세요.');
       });
       audLi.append(back);
     }
@@ -3822,8 +3850,7 @@
   function applyAi(r, picked, model) {
     r.audBefore = audience();
     if (r.audience && r.audience !== r.audBefore) {
-      const el = document.querySelector('input[name=aud][value=' + r.audience + ']');
-      if (el) { el.checked = true; applyType(); }
+      setAud(r.audience); applyType();
     }
     aiMeta = { cat: $('cat').value || r.category, sub: r.subType, sensitive: r.sensitive };
     if (r.docType && r.docType !== docType() && docType() !== 'annual') {
@@ -4687,9 +4714,9 @@
   let startTpl = false;
   function startUi(v) {
     if (v !== undefined) startTpl = v;
-    const on = startTpl || TPL.on || TPL.held;
+    const an = docType() === 'annual' && !TPL.on && !TPL.held, on = !an && (startTpl || TPL.on || TPL.held), now = an ? 'annual' : on ? 'tpl' : 'new';
     $('tplSet').hidden = !on; $('tplSet').open = true;
-    document.querySelectorAll('input[name=startHow]').forEach((r) => { r.checked = (r.value === 'tpl') === !!on; });
+    document.querySelectorAll('input[name=startHow]').forEach((r) => { r.checked = r.value === now; });
   }
   function revealEl(el) { const p = el && el.closest && el.closest('.tabpane'); if (p) showTab(p.dataset.pane); }
   function tabBadges() {
@@ -4707,19 +4734,25 @@
     const byH = (txt) => Array.from(panel.children).find((c) => { const hd = c.querySelector(':scope > h2, :scope > summary'); return hd && hd.textContent.trim().startsWith(txt); });
     const seg = h('div', { class: 'seg', role: 'radiogroup', 'aria-label': '시작 방법', id: 'startSeg' },
       h('label', null, h('input', { type: 'radio', name: 'startHow', value: 'new', checked: '' }), ' 새로 쓰기'),
-      h('label', null, h('input', { type: 'radio', name: 'startHow', value: 'tpl' }), ' 작년 문서로 쓰기'));
+      h('label', null, h('input', { type: 'radio', name: 'startHow', value: 'tpl' }), ' 작년 문서로 쓰기'),
+      h('label', null, h('input', { type: 'radio', name: 'startHow', value: 'annual' }), ' 개인정보 동의서'));
     seg.addEventListener('change', async (e) => {
-      if (e.target.value === 'tpl') { startUi(true); return; }
+      const v = e.target.value, dt = (x) => { const r = document.querySelector('input[name=docType][value=' + x + ']'); if (!r.checked) { r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); } };
+      if (v === 'tpl') { if (docType() === 'annual') dt('reply'); startUi(true); return; }
       if (TPL.on || TPL.held) {
-        if (!(await ask('올린 파일을 뺄까요?', ['“' + TPL.name + '” 대신 기본 양식으로 새로 써요.'], [{ label: '취소', value: false }, { label: '빼고 새로 쓰기', value: true, primary: true }]))) { startUi(true); return; }
+        if (!(await ask('올린 파일을 뺄까요?', ['“' + TPL.name + '” 대신 기본 양식으로 써요.'], [{ label: '취소', value: false }, { label: '빼고 쓰기', value: true, primary: true }]))) { startUi(true); return; }
         startTpl = false; $('btnTplClear').click();
       }
+      dt(v === 'annual' ? 'annual' : docType() === 'annual' ? 'reply' : docType());
       startUi(false);
     });
+    const anGo = h('button', { type: 'button', class: 'primary' }, '받을 동의 고르기'); anGo.addEventListener('click', () => { showTab('edit'); window.scrollTo(0, 0); });
+    const anCard = h('div', { class: 'group', id: 'anCard' }, h('h2', null, '학년 초 개인정보 동의서'), h('p', { class: 'hint' }, '스쿨뱅킹, 졸업앨범, 알리미처럼 해마다 받는 개인정보 동의를 한 번에 받아요. 1쪽은 안내, 2쪽부터는 업무마다 동의를 고르는 칸이에요.'), anGo);
+    byH('종류').classList.add('kindcard');
     const next = (k, t) => { const b = h('button', { type: 'button' }, t); b.addEventListener('click', () => { showTab(k); window.scrollTo(0, 0); }); return h('div', { class: 'stepnext' }, b); };
     const actions = panel.querySelector(':scope > .actions');
     const map = {
-      write: [seg, $('tplSet'), $('aiBox'), byH('종류'), byH('대상'), byH('제목과'), next('edit', '다음: 다듬기')],
+      write: [seg, $('tplSet'), anCard, $('aiBox'), byH('종류'), byH('대상'), byH('제목과'), next('edit', '다음: 다듬기')],
       edit: [$('aiReport'), $('fillGroup'), $('rwGroup'), $('detail'), next('save', '다음: 받기')],
       save: [h('div', { class: 'group' }, h('h2', null, '통신문 받기'), actions), $('pcGroup'), $('gianSet')],
       set: [$('aiSet'), $('schoolSet')]
@@ -4750,8 +4783,9 @@
     const g = Array.from($('detail').querySelectorAll(':scope > .inner > .group'));
     const cons = $('consentBlock'), repSec = sec(g[4], '회신서', '선택 항목, 서명란');
     repSec.after(cons); sec(cons, '개인정보 동의', '수집 항목, 보유기간');
+    repSec.before($('annualBlock')); const anSec = sec($('annualBlock'), '받을 동의', '', true);
     sec(g[1], '본문', '', true); sec(g[0], '인사말'); sec(g[2], '붙임 목록'); sec(g[3], '붙임 서식', '신청서, 동의서, 일정표');
-    $('detail').querySelector('.inner').prepend(g[1].parentNode);
+    $('detail').querySelector('.inner').prepend(anSec, g[1].parentNode);
     /* 자주 안 쓰는 칸은 접는다 */
     const fold = (els, label) => {
       els = els.filter(Boolean);
@@ -4765,7 +4799,7 @@
     fold([$('musts').closest('label'), $('volume').closest('label'), document.querySelector('.shotbox')], '글의 길이와 꼭 지킬 것 정하기');
     fold([$('aiModelSel').closest('label'), $('aiModelWrap'), $('aiModelNote')], 'AI 모델 바꾸기');
   })();
-  showTab(LS.get('gtm.tab') || 'write');
+  showTab(LS.get('gtm.tab') === 'set' ? 'write' : LS.get('gtm.tab') || 'write');
   $('aiKey').addEventListener('input', tabBadges);
 
   /* ======== 확인 창 ======== */
