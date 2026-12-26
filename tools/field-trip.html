@@ -42,16 +42,23 @@ table.t{width:100%;border-collapse:collapse;font-size:15.5px}table.t th,table.t 
 .dt{margin-top:0}.doc{background:#fff;color:#111;padding:52px 56px 60px;font-family:'Noto Serif KR','함초롬바탕','Batang',serif;line-height:1.7;font-size:15px;box-shadow:0 1px 3px rgba(20,35,60,.16),0 18px 44px -20px rgba(20,35,60,.35);margin-bottom:12px}
 .doc h3{text-align:center;font-size:21px;margin:6px 0 14px}.doc h4{margin:16px 0 4px}.doc p{margin:0 0 10px}.doc table{border-collapse:collapse;width:100%;margin:6px 0 10px}.doc th,.doc td{border:1px solid #444;padding:5px 8px;font-size:14px;vertical-align:middle}.doc th{background:#eceeed;font-weight:600;text-align:center}.doc .c,.doc tr.c td{text-align:center}.doc .r{text-align:right}.doc .sig{text-align:center;margin-top:24px;font-size:16px}.doc input[type=checkbox]{margin:0;vertical-align:middle}.doc .noprint{font-family:Round,sans-serif;background:var(--pri2);padding:6px 10px;border-radius:8px}
 footer{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;margin-top:30px;padding-top:14px;border-top:1px solid var(--line)}
+input.need{background:#fff3c4}input.need:focus{background:#fff}.nh{margin:-6px 0 14px}.nh i{display:inline-block;width:14px;height:14px;border-radius:4px;background:#ffdf80;margin-right:7px;vertical-align:-2px}
+.start{padding:14px 0 2px;gap:8px 10px}.start b{margin-right:4px}.start .b{background:#fff}.start .b.p{background:var(--pri)}
+.next{display:flex;justify-content:flex-end}.next .b{min-height:48px;padding:0 24px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:20;display:flex;gap:16px;align-items:center;max-width:calc(100vw - 28px);background:var(--navy);color:#fff;padding:12px 18px;border-radius:calc(14px*var(--k));corner-shape:superellipse(1.7);box-shadow:0 12px 34px -10px rgba(15,30,60,.55)}#toast button{border:0;background:none;font:inherit;font-weight:600;color:var(--stub);cursor:pointer;min-height:32px;white-space:nowrap}
+button.b.p:disabled{background:var(--fill);color:#7c889b;font-weight:400}
+.card h3{font-size:15.5px;font-weight:600;margin:20px 0 10px}details.card>summary+h3{margin-top:4px}.send{margin:12px 0}.send summary{cursor:pointer;color:var(--mut);min-height:30px}
+.dl>button:not(.b){display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0;padding:3px 10px}.dl h3{padding-left:10px}.dl p{padding-left:10px}.dl i{white-space:nowrap;font-style:normal;font-size:13.5px;color:var(--warn)}.dl .on i{color:#fff}#dmore{display:none}.mo{display:contents}#plin{margin-bottom:12px}
 table.t input[type=checkbox]{margin:0;min-height:0;padding:0;vertical-align:middle}#aieCard .aie-row select,#aieCard .aie-b,#aieCard .aie-dl{min-height:40px;padding:0 12px;border:0;border-radius:calc(10px*var(--k));background:var(--fill);color:inherit;text-decoration:none;display:inline-flex;align-items:center}#aieCard .aie-b[hidden]{display:none}#aieCard .aie-stat,#aieCard .aie-help{font-size:14.5px}
 .madeby{width:max-content;margin:28px auto 0;display:flex;align-items:center;gap:7px;padding:4px 12px 4px 5px;border-radius:999px;background:rgba(255,255,255,.94);color:#333;font:500 13px 'Noto Sans KR',sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.35);user-select:none}.madeby i{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#2e8b57;color:#fff;font:700 13px 'Noto Serif KR',serif;font-style:normal}.madeby b{font-weight:700}
-@media (max-width:900px){nav{display:block}nav>div{overflow-x:auto}nav .sub{border-top:1px solid var(--line)}nav .sub button{margin:0 18px 0 0;padding:8px 0}.dw{display:block}.dl{margin-bottom:12px}.dl h3,.dl>button:not(.b){display:none}#dsel{display:block}.dl .b{margin-top:8px}.doc{padding:30px 24px}}
+@media (max-width:900px){.dl p{display:none}nav{display:block}nav>div{overflow-x:auto}nav .sub{border-top:1px solid var(--line)}nav .sub button{margin:0 18px 0 0;padding:8px 0}.dw{display:block}.dl{margin-bottom:12px}.dl h3,.dl>button:not(.b){display:none}#dsel{display:block}.doc{padding:30px 24px}}
 @media (max-width:560px){.wrap{padding:0 14px 40px}header h1{font-size:16px;white-space:nowrap}.seg button{padding:0 9px;font-size:15px}.tk{display:block}.tkm{padding:14px 18px}.tkm h2{gap:0 10px;margin-bottom:10px;font-size:22px}.tkm svg{width:32px}.tks{width:auto;border-left:0;border-top:3px dashed var(--navy);display:flex;justify-content:space-between;align-items:center;padding:6px 18px}.tks b{font-size:22px}.tkq{display:grid;grid-template-columns:1.45fr 1fr;gap:6px 12px}.tkq b{font-size:16px}.tkq span{font-size:13.5px}
-body:not([data-t=basic]) .tkq,body:not([data-t=basic]) .tkm p{display:none}body:not([data-t=basic]) .tkm h2{margin:0}
+body:not([data-t=basic]) .tkq,body:not([data-t=basic]) .tkm p{display:none}body:not([data-t=basic]) .tkm h2{margin:0;font-size:18px}body:not([data-t=basic]) .tk{display:flex}body:not([data-t=basic]) .tkm{padding:10px 16px;align-self:center}body:not([data-t=basic]) .tks{width:92px;border-top:0;border-left:3px dashed var(--navy);display:grid;padding:8px 4px}body:not([data-t=basic]) .tks{justify-items:center;justify-content:center}body:not([data-t=basic]) .tks span{font-size:12.5px}body:not([data-t=basic]) .tks b{font-size:19px}
 nav{position:static;margin:12px 0 14px}nav>div:first-child{display:grid;grid-template-columns:repeat(3,1fr)}nav>div:first-child button{padding:7px 8px 6px 0;white-space:normal}nav b{font-size:16px}nav span{font-size:13.5px}
-.card{padding:16px 14px;margin-inline:-4px}.grid{grid-template-columns:1fr 1fr;gap:10px}.grid>label{font-size:14px}.grid>[style*="1/-1"]{grid-column:1/-1}.nums{grid-template-columns:1fr}.num{gap:5px}.num label{padding:0 8px;flex:1}.num input.n{width:62px}.num select{width:58px!important}
-#ct table,#s table,.costt{min-width:0}.costt,.costt tbody{display:block}.costt tr{display:grid;grid-template-columns:1.3fr .55fr 1fr 40px;gap:6px;padding:9px 0;border-bottom:1px solid var(--line);align-items:center}.costt tr:first-child{display:none}.costt td{border:0!important;padding:0!important}.costt td:nth-child(1){grid-column:1/3}.costt td:nth-child(2){grid-column:3/5}.costt td input{width:100%!important}
+.card{padding:16px 14px;margin-inline:-4px}.grid{grid-template-columns:1fr 1fr;gap:10px}.grid>label{font-size:14px}.grid>[style*="1/-1"],.grid>label:has([data-k=cities],[data-k=hotel],[data-k=hotelAddr],[data-k=place],[data-k=gatherTime],[data-k=arriveTime],[data-k=scoutWhy],[data-k=safetyEdu],[data-k=insurance],[data-f=place],[data-f=meal]){grid-column:1/-1}.start .b{flex:1 1 40%;padding:0 8px}#btnQuote,.start b{flex:1 1 100%}#samp{padding:10px 0 0;gap:2px 14px}#samp b{flex:none}#samp .b{flex:none;background:none;color:var(--pri);text-decoration:underline;text-underline-offset:4px;padding:0;font-weight:400;min-height:36px}.next .b{width:100%}.dt .b{flex:1 1 30%;padding:0 8px}#dhwpx{flex-basis:100%}#dmore{display:block}.dt:not(.open) .mo{display:none}.dl p{display:none}.nums{grid-template-columns:1fr}.num{gap:5px}.num label{padding:0 8px;flex:1}.num input.n{width:62px}.num select{width:58px!important}
+#ct table,#s table,.costt{min-width:0}.costt,.costt tbody{display:block}.costt tr{display:grid;grid-template-columns:1.3fr .55fr 1fr 40px;gap:6px;padding:9px 0;border-bottom:1px solid var(--line);align-items:center}.costt tr:first-child{padding:0 0 4px}.costt th{border:0!important;padding:0!important;text-align:right!important}.costt th:nth-child(1),.costt th:nth-child(2){display:none}.costt td{border:0!important;padding:0!important}.costt td:nth-child(1){grid-column:1/3}.costt td:nth-child(2){grid-column:3/5}.costt td input{width:100%!important}
 .pg,.pg tbody{display:block}.pg tr{display:grid;grid-template-columns:30px 1fr auto;gap:4px 8px;padding:9px 8px;border-bottom:1px solid var(--line);align-items:center}.pg tr:first-child{display:none}.pg td{border:0!important;padding:0!important}.pg td:nth-child(2){grid-column:2/4}.pg td:nth-child(3){grid-column:2}.pg td:nth-child(4){grid-column:3;text-align:right!important}.pg td:nth-child(5){grid-column:2/4}.pg td:empty{display:none}
-.t:not(.costt,.pg){min-width:560px}.card:has(>table.t:not(.costt,.pg)){overflow-x:auto}.doc{margin-inline:-14px;padding:24px 14px;overflow-x:auto}.dt .b{flex:1 1 40%}}
+.t:not(.costt,.pg){min-width:560px}.card:has(>table.t:not(.costt,.pg)){overflow-x:auto}.doc{margin-inline:-14px;padding:24px 14px;overflow-x:auto}}
 @media print{body{background:#fff}header,nav,footer,.tk,.start,.madeby,.noprint{display:none!important}.wrap{max-width:none;padding:0}.dw{display:block}.doc{box-shadow:none;padding:0;margin:0}.doc tr{break-inside:avoid}@page{margin:16mm}}
 </style>
 </head>
@@ -59,11 +66,14 @@ nav{position:static;margin:12px 0 14px}nav>div:first-child{display:grid;grid-tem
 <div class="wrap">
 <header><h1>현장체험학습 도우미</h1><div class="seg" id="modes"><button data-m="abroad">국외 숙박형</button><button data-m="oneday">국내 당일형</button></div><select id="modeSel" hidden><option value="abroad"></option><option value="oneday"></option></select></header>
 <section class="tk" id="tk" aria-label="행사 한눈에 보기"></section>
-<div class="start" id="start"><b>처음이세요?</b> <button class="lk" id="btnConv">작년 문서나 견적서로 시작하기</button><button class="lk" id="btnSample">예시로 채워 보기</button></div>
+<div class="start noprint" id="start"><b>무엇으로 시작할까요?</b><button class="b" id="btnQuote">여행사 견적서로 채우기</button><button class="b" id="btnConv">작년 문서 바꿔 쓰기</button><button class="b" id="btnSample">예시로 둘러보기</button><span class="mut">아래 칸에 바로 적어도 돼요.</span></div>
+<div class="start noprint" id="samp" hidden><b>예시를 보고 있어요.</b><button class="b p" id="sampX">예시 지우고 시작하기</button><button class="lk" id="sampK">이대로 고쳐 쓰기</button></div>
 <nav id="nav"></nav>
-<div id="bkbar"></div>
 <main id="main"></main>
-<footer class="noprint"><button class="lk" id="btnExport">입력한 내용 파일로 저장</button><button class="lk" id="btnImport">저장한 파일 열기</button><input type="file" id="fileImport" accept=".json" class="hide"><span class="mut">입력한 내용은 이 브라우저에만 저장돼요. 학생 이름은 받지 않아요.</span></footer>
+<div class="next noprint" id="next"></div>
+<div id="bkbar"></div>
+<footer class="noprint"><button class="lk" id="btnExport">백업 파일 받기</button><button class="lk" id="btnImport">백업 파일 열기</button><input type="file" id="fileImport" accept=".json" class="hide"><span class="mut">입력한 내용은 이 브라우저에만 저장돼요. 학생 이름은 받지 않아요.</span></footer>
+<div id="toast" class="noprint" role="status" hidden></div>
 <div class="madeby" aria-label="Made by Cho"><i>C</i><span>Made by <b>Cho</b></span></div>
 </div>
 
@@ -76,7 +86,7 @@ const DEF_A = {
     scouter:'',scoutBudget:'',scoutBudgetSrc:'',teachers:'3',safety:'2',manager:'',principal:'',reportDate:'',
     gatherTime:'',gatherPlace:'학교 운동장',arriveTime:'',arrivePlace:'학교 운동장',replyDue:'',safetyEdu:'',schoolPhone:'',
     greeting:'',extra:'',smallGroup:'( )',purpose:''},
-  roster:{total:12,grade:3,cls:1,perClass:0,rows:[]},
+  roster:{total:0,grade:3,cls:1,perClass:0,rows:[]},
   days:[],
   docEdit:{},prog:{done:{},dates:{}},
   cost:{
@@ -103,7 +113,7 @@ AIEngine.init({app:'fta'});
 function load(){try{let j=localStorage.getItem('fta_state_'+mode);if(!j&&mode==='abroad')j=localStorage.getItem('fta_state');if(j)return merge(defOf(),JSON.parse(j))}catch(e){}return defOf()}
 function merge(a,b){for(const k in b){if(b[k]&&typeof b[k]==='object'&&!Array.isArray(b[k])&&a[k]&&typeof a[k]==='object')merge(a[k],b[k]);else a[k]=b[k]}return a}
 let saveBad=false;
-function save(){try{localStorage.setItem('fta_state_'+mode,JSON.stringify(S));localStorage.setItem('fta_last_edit',String(Date.now()))}catch(e){if(!saveBad){saveBad=true;alert('저장 공간이 없어 저장하지 못했어요. 맨 아래 [입력한 내용 파일로 저장]을 눌러 주세요.')}}clearTimeout(save.t);save.t=setTimeout(top1,120)}
+function save(){try{localStorage.setItem('fta_state_'+mode,JSON.stringify(S));localStorage.setItem('fta_last_edit',String(Date.now()))}catch(e){if(!saveBad){saveBad=true;alert('저장 공간이 없어 저장하지 못했어요. 맨 아래 [백업 파일 받기]을 눌러 주세요.')}}clearTimeout(save.t);save.t=setTimeout(top1,120)}
 const $=(s,r=document)=>r.querySelector(s);
 const won=n=>(Math.round(n)||0).toLocaleString('ko-KR');
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -160,9 +170,12 @@ function warnings0(k){
 /* ============ 탭 ============ */
 const TABS=[['basic','기본정보'],['roster','인원'],['sched','일정'],['cost','경비'],['docs','서류'],['prog','추진 현황']],TABS2=[['conv','작년 문서 바꾸기'],['ai','AI 글쓰기'],['set','설정']];
 let tab=localStorage.getItem('fta_tab')||'basic';
+const need=()=>mode==='oneday'?['school','theme','grade','start','place']:['school','theme','grade','start','end','country','cities','hotel','agency'];
+/* 서류 대부분에 들어가는 칸은 비어 있으면 노랗게 */
+function markNeed(){const L=need(),b=S.basic;let n=0;document.querySelectorAll('#main [data-k]').forEach(e=>{if(L.includes(e.dataset.k)){const x=!String(b[e.dataset.k]??'').trim();e.classList.toggle('need',x);n+=x}});const h=$('#nh');if(h)h.innerHTML=n?`<i></i>노란 칸 ${n}개를 채우면 서류 대부분이 만들어져요.`:'꼭 필요한 칸은 다 적었어요. 나머지는 서류에서 채워도 돼요.'}
 function tabStat(t,k){const b=S.basic,od=mode==='oneday';
-  if(t==='basic'){const n=(od?['school','theme','grade','start','place']:['school','theme','grade','start','end','country','cities','hotel','agency']).filter(x=>!String(b[x]||'').trim()).length;return n?n+'칸 남음':'다 적었어요'}
-  if(t==='roster')return k.n?`학생 ${k.n}명`:'총원 적기';
+  if(t==='basic'){const n=need().filter(x=>!String(b[x]??'').trim()).length;return n?n+'칸 남음':'다 적었어요'}
+  if(t==='roster')return k.n?`학생 ${k.n}명`:'학생 수 적기';
   if(t==='sched'){const f=S.days.filter(d=>String(d.detail||'').trim()).length;return S.days.length?`${S.days.length}일 중 ${f}일`:'날짜 먼저'}
   if(t==='cost')return k.sTotal?`1인 ${won(k.payer)}원`:'단가 적기';
   if(t==='docs')return docs().length+'가지';
@@ -174,10 +187,16 @@ function top1(){const el=$('#tk');if(!el)return;const k=calc(),b=S.basic,od=mode
   const x=k.st?Math.round((k.st-today)/864e5):null,sd=d=>`${d.getMonth()+1}. ${d.getDate()}.(${WD[d.getDay()]})`,to=od?b.place:(b.cities||b.country||'');
   const q=(l,v)=>`<div><span>${l}</span><b>${v}</b></div>`,none='<i>아직</i>';
   el.innerHTML=`<div class="tkm"><p>${esc(b.theme||'행사 이름')}</p><h2>${esc(b.school||'우리 학교')}<svg viewBox="0 0 64 20" aria-label="에서"><path d="M2 10h50M44 3l9 7-9 7" /></svg>${esc(String(to).split(/[,·]/).slice(0,2).join(', '))||'갈 곳'}</h2><div class="tkq">${q(od?'실시일':'기간',k.st?(od?sd(k.st)+(b.depart?' '+esc(b.depart):''):`${sd(k.st)} ~ ${k.en?sd(k.en):'?'}`):none)}${od?'':q('일정',k.nights>0?`${k.nights}박 ${k.nights+1}일`:none)}${q('학생과 인솔',k.n?`${k.n}명 + ${k.T}명`:none)}${q('1인 부담금',k.sTotal&&k.n?won(k.payer)+'원':none)}</div></div><div class="tks"><span>${x===null?'날짜를 적으면':x>0?'출발까지':x===0?'오늘':'다녀온 지'}</span><b>${x===null?'D-?':x===0?'D-day':x>0?'D-'+x:-x+'일'}</b></div>`;
-  const s0=$('#start');if(s0)s0.hidden=!!(k.st||b.school||k.sTotal);
+  const s0=$('#start');if(s0){s0.hidden=tab!=='basic'||!!(k.st||b.school||k.sTotal||k.n);$('#samp').hidden=!S.sample;$('#btnQuote').textContent=od?'업체 견적서로 채우기':'여행사 견적서로 채우기'}
   document.body.dataset.t=tab;document.querySelectorAll('#modes button').forEach(m=>m.setAttribute('aria-pressed',m.dataset.m===mode));
   document.querySelectorAll('#nav [data-t] span').forEach(e=>{const t=tabStat(e.parentNode.dataset.t,k);if(e.textContent!==t)e.textContent=t})}
-function render(){if(![...TABS,...TABS2].some(t=>t[0]===tab))tab='basic';top1();nav();({basic:rBasic,prog:rProg,roster:rRoster,sched:rSched,cost:rCost,docs:rDocs,conv:rConv,ai:rAI,set:rSet})[tab]();top1();bkBar();const y=$('#nav').offsetTop;if(scrollY>y)window.scrollTo(0,y)}
+const NEXT=['basic','roster','sched','cost','docs'];
+function nextBar(){const i=NEXT.indexOf(tab),n=$('#next'),t=i>=0&&i<4?NEXT[i+1]:'';n.innerHTML=t?`<button class="b p">다음: ${TABS.find(x=>x[0]===t)[1]}</button>`:'';if(t)n.firstChild.onclick=()=>{go(t);window.scrollTo(0,Math.max(0,$('#nav').offsetTop-8))}}
+let toastT;
+function toast(msg,undo){const t=$('#toast');t.innerHTML=`<span>${esc(msg)}</span>${undo?'<button>되돌리기</button>':''}`;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{t.hidden=true},undo?8000:3500);if(undo)t.querySelector('button').onclick=()=>{t.hidden=true;undo()}}
+/* 지우거나 덮어쓰기 전에 부르면 되돌리기를 보여 준다 */
+function undoable(msg,fn){const b=JSON.stringify(S),m=mode;fn();toast(msg,()=>{if(mode!==m)return;S=JSON.parse(b);save();render()})}
+function render(){{const m=$('#main'),f=m.cloneNode(false);m.replaceWith(f)}nextBar();if(![...TABS,...TABS2].some(t=>t[0]===tab))tab='basic';top1();nav();({basic:rBasic,prog:rProg,roster:rRoster,sched:rSched,cost:rCost,docs:rDocs,conv:rConv,ai:rAI,set:rSet})[tab]();top1();bkBar();const y=$('#nav').offsetTop;if(scrollY>y)window.scrollTo(0,y)}
 function bind(root,obj,cb){root.querySelectorAll('[data-k]').forEach(el=>{el.oninput=()=>{obj[el.dataset.k]=el.value;save();cb&&cb()}})}
 function field(lbl,k,obj,type='text',ph=''){return `<label>${lbl}<input type="${type}" data-k="${k}" value="${esc(obj[k])}" placeholder="${esc(ph)}"></label>`}
 
@@ -186,12 +205,12 @@ function rBasic(){
   if(mode==='oneday')return rBasic1();
   const b=S.basic;
   $('#main').innerHTML=`
-  <div class="msg info">여행사 견적서가 있으면 기간·인원·숙소·일정·경비를 한 번에 채울 수 있습니다. <button class="b" id="gotoQ">견적서로 채우기</button></div>
-  <div class="card"><h2>사업 개요</h2><div class="grid">
+  <div class="card"><h2>행사 소개</h2><p class="mut nh" id="nh"></p><div class="grid">
    ${field('학교명','school',b)}${field('활동 주제','theme',b)}${field('대상 학년','grade',b)}
    ${field('출발일','start',b,'date')}${field('귀국일','end',b,'date')}
-   ${field('국가','country',b)}${field('도시·지역 (예: 덴리, 나라, 오사카, 교토)','cities',b)}
+   ${field('국가','country',b)}${field('도시·지역','cities',b,'text','예: 오사카, 나라, 교토')}
    <label style="grid-column:1/-1">활동 주요 장소<input data-k="places" value="${esc(b.places)}" placeholder="신고서에 들어갈 주요 방문지"></label>
+   ${field('인솔교사 수','teachers',b,'number')}${field('안전요원 수','safety',b,'number')}
   </div></div>
   <div class="card"><h2>업체, 숙소, 이동</h2><div class="grid">
    ${field('여행사(계약업체)','agency',b)}${field('계약방법','contract',b)}
@@ -199,20 +218,18 @@ function rBasic(){
    ${field('이동수단','transport',b)}${field('차량임차 업체명','rentCo',b)}
    ${field('항공편(가는 편)','flightOut',b)}${field('항공편(오는 편)','flightIn',b)}
   </div></div>
-  <div class="card"><h2>인솔, 안전, 사전답사</h2><div class="grid">
-   ${field('인솔교사 수','teachers',b,'number')}${field('안전요원 수','safety',b,'number')}
+  <details class="card later"><summary>나중에 적어도 되는 칸 <span class="mut">담당자, 사전답사, 가정통신문</span></summary><h3>담당자와 사전답사</h3><div class="grid">
    ${field('사전답사자 (직위/성명)','scouter',b)}${field('사전답사 소요 예산(원)','scoutBudget',b)}
    ${field('답사 예산 출처','scoutBudgetSrc',b)}${field('담당자(신고인)','manager',b)}
    ${field('학교장','principal',b)}${field('신고(문서) 일자','reportDate',b,'date')}
    ${field('학교 대표 전화(통신문용)','schoolPhone',b)}${field('사전 안전교육 일시','safetyEdu',b,'text','예: 9. 14.(월), 9. 21.(월)')}
-  </div></div>
-  <div class="card"><h2>가정통신문 안내 항목</h2><div class="grid">
+  </div>
+  <h3>가정통신문에 들어갈 내용</h3><div class="grid">
    ${field('집합 일시','gatherTime',b,'text','예: 2026년 9월 29일(화) 새벽 02:20')}${field('집합 장소','gatherPlace',b)}
    ${field('도착 예정 일시','arriveTime',b,'text','예: 2026년 10월 2일(금) 23:30')}${field('도착 장소','arrivePlace',b)}
    ${field('회신 기한','replyDue',b,'text','예: 9월 4일(금)')}
-  </div></div>`;
-  bind($('#main'),b,()=>{gradeSync()});
-  $('#gotoQ').onclick=()=>{tab='conv';try{localStorage.setItem('fta_tab','conv')}catch(e){}render()};
+  </div></details>`;
+  bind($('#main'),b,()=>{gradeSync();markNeed()});markNeed();const la=$('.later');la.open=!!window._later;la.ontoggle=()=>{window._later=la.open};
 }
 
 function gradeSync(){const g=/^\s*([1-3])\s*(학년)?\s*$/.exec(S.basic.grade||'');if(g&&S.roster.grade!==+g[1]){const old=S.roster.rows.map((x,i)=>x.no===numOf(i));S.roster.grade=+g[1];S.roster.rows.forEach((x,i)=>{if(old[i])x.no=numOf(i)})}}   // 학년은 한 곳에만 적으면 된다
@@ -229,25 +246,25 @@ function rRoster(){
   $('#main').innerHTML=`
   <div class="card"><h2>총원과 번호</h2>
    <div class="grid">
-    <label>총원(명)<input type="number" id="rt" min="0" max="200" value="${R.total}"></label>
+    <label>학생 총원(명)<input type="number" id="rt" min="0" max="200" value="${R.total||''}" placeholder="예: 24"></label>
     <label>학년<input type="number" id="rg" min="1" max="3" value="${R.grade}"></label>
     <label>시작 반<input type="number" id="rc" min="1" max="20" value="${R.cls}"></label>
-    <label>학급당 인원 (여러 반일 때만)<input type="number" id="rp" min="0" value="${R.perClass||0}"></label>
+    <label>한 반 인원<input type="number" id="rp" min="0" value="${R.perClass||''}" placeholder="한 반이면 비움"></label>
    </div>
-   <div class="row"><button class="b p" id="rgen">번호 자동 생성</button>
-   <span class="mut">총원을 바꾸면 번호 칸이 늘거나 줄어듭니다. 번호는 직접 고칠 수 있습니다(예: 3105가 빠진 경우). 이름·연락처는 입력하지 않습니다.</span></div>
+   <p class="mut" style="margin:10px 0 0">총원을 적으면 아래에 번호가 생겨요. 전학 등으로 빠진 번호는 직접 고치면 돼요. 이름은 받지 않아요.</p>
   </div>
-  <div class="card"><h2>번호별 표시</h2><div class="row"><label style="display:flex;gap:8px;align-items:center;margin:0">앞 번호부터 남학생<input type="number" id="rmale" min="0" style="width:76px;margin:0">명</label><button class="b" id="rsex">성별 한꺼번에 채우기</button><span class="mut">지원은 저소득·다자녀 지원 대상, 요보호는 건강을 따로 살필 학생이에요.</span></div><div class="nums" id="nums"></div></div>
+  <div class="card" id="rn"><h2>번호별 표시</h2><div class="row"><label style="display:flex;gap:8px;align-items:center;margin:0">앞 번호부터 남학생<input type="number" id="rmale" min="0" style="width:76px;margin:0">명</label><button class="b" id="rsex">성별 채우기</button><span class="mut">지원은 저소득·다자녀 지원 대상, 요보호는 건강을 따로 살필 학생이에요.</span><button class="lk" id="rgen">번호 처음부터 다시 매기기</button></div><div class="nums" id="nums"></div></div>
   <div class="card" id="rk"></div>`;
   $('#rt').oninput=e=>{R.total=Math.max(0,Math.min(200,+e.target.value||0));genRows();save();drawNums()};
-  $('#rg').oninput=e=>{R.grade=+e.target.value||1;S.basic.grade=String(R.grade);save()};
-  $('#rc').oninput=e=>{R.cls=+e.target.value||1;save()};
-  $('#rp').oninput=e=>{R.perClass=+e.target.value||0;save()};
-  $('#rgen').onclick=()=>{R.rows=R.rows.map((x,i)=>({...x,no:numOf(i)}));genRows();save();drawNums()};
-  $('#rsex').onclick=()=>{const m=nv($('#rmale').value);R.rows.forEach((x,i)=>x.sex=i<m?'남':'여');save();drawNums()};
+  const re=f=>{const auto=R.rows.map((x,i)=>x.no===numOf(i));f();R.rows.forEach((x,i)=>{if(auto[i])x.no=numOf(i)});save();drawNums()};   // 직접 고친 번호는 그대로 둔다
+  $('#rg').oninput=e=>re(()=>{R.grade=+e.target.value||1;S.basic.grade=String(R.grade)});
+  $('#rc').oninput=e=>re(()=>{R.cls=+e.target.value||1});
+  $('#rp').oninput=e=>re(()=>{R.perClass=+e.target.value||0});
+  $('#rgen').onclick=()=>undoable('번호를 다시 매겼어요.',()=>{R.rows=R.rows.map((x,i)=>({...x,no:numOf(i)}));save();drawNums()});
+  $('#rsex').onclick=()=>{const v=$('#rmale').value;if(!v){$('#rmale').focus();toast('남학생 수를 먼저 적어 주세요.');return}undoable('성별을 채웠어요.',()=>{const m=nv(v);R.rows.forEach((x,i)=>x.sex=i<m?'남':'여');save();drawNums()})};
   drawNums();
 }
-function drawNums(){
+function drawNums(){$('#rn').hidden=$('#rk').hidden=!S.roster.rows.length;
   const R=S.roster;
   $('#nums').innerHTML=R.rows.map((x,i)=>`<div class="num ${x.absent?'absent':''}" data-i="${i}">
     <input class="n" value="${esc(x.no)}" data-f="no" inputmode="numeric">
@@ -272,9 +289,11 @@ function drawRK(){
 function rSched(){
   const k=calc(), n=mode==='oneday'?(k.st?1:0):(k.st&&k.en?k.nights+1:0);
   if(n&&!S.days.length){S.days=Array.from({length:n},()=>({place:'',trans:'',detail:'',meal:'',stay:''}));save()}
+  if(!n&&!S.days.length){const od=mode==='oneday';$('#main').innerHTML=`<div class="card"><h2>언제 가나요?</h2><p class="mut">날짜를 적으면 날마다 일정 칸이 생겨요.</p><div class="grid">${field(od?'실시일':'출발일','start',S.basic,'date')}${od?'':field('귀국일','end',S.basic,'date')}</div></div>`;
+    bind($('#main'),S.basic,()=>{const c=calc();if(c.st&&(od||(c.en&&c.en>=c.st)))rSched()});return}
   $('#main').innerHTML=`<div class="card"><h2>일자별 일정</h2>
    <div class="row"><button class="b p" id="sgen" ${n&&S.days.length===n?'hidden':''}>${n?`일정 칸을 ${n}일로 맞추기`:'일정 칸 만들기'}</button>
-   <span class="mut">세부일정은 한 줄에 하나씩 "시간 내용" 형식으로 적습니다. 예: 06:55 인천국제공항 출발</span></div>
+   <span class="mut">한 줄에 하나씩, 시간을 먼저 적어요.</span></div>
    <div id="days"></div></div>`;
   $('#sgen').onclick=()=>{if(!n)return alert('기본정보에서 출발일과 귀국일을 먼저 입력하세요.');
     const out=[];for(let i=0;i<n;i++){const o=S.days[i]||{place:'',trans:'',detail:'',meal:'',stay:''};out.push(o)}S.days=out;save();rSched()};
@@ -287,7 +306,7 @@ function drawDays(){
    <label>교통편<input data-f="trans" value="${esc(d.trans)}"></label>
    <label>식사<input data-f="meal" value="${esc(d.meal)}" placeholder="조:기내식 중:뷔페 석:현지식"></label>
    <label>숙소<input data-f="stay" value="${esc(d.stay)}"></label></div>
-   <label>세부일정<textarea data-f="detail">${esc(d.detail)}</textarea></label></div>`).join('')||'<p class="mut">아직 일정이 없습니다.</p>';
+   <label>세부일정<textarea data-f="detail" placeholder="06:55 인천국제공항 출발&#10;09:00 간사이국제공항 도착">${esc(d.detail)}</textarea></label></div>`).join('')||'<p class="mut">아직 일정이 없습니다.</p>';
   $('#days').oninput=e=>{const c=e.target.closest('[data-i]');if(c){S.days[+c.dataset.i][e.target.dataset.f]=e.target.value;save()}};
 }
 
@@ -295,8 +314,8 @@ function drawDays(){
 function costTbl(key,title){
   return `<h2>${title}</h2><table class="t costt"><tr><th>항목</th><th>내용</th><th>단가(원)</th><th>수량</th><th>소계</th><th></th></tr>`+
   S.cost[key].map((x,i)=>`<tr data-g="${key}" data-i="${i}"><td><input data-c="0" value="${esc(x[0])}"></td><td><input data-c="1" value="${esc(x[1])}"></td>
-   <td><input data-c="2" class="num1" inputmode="numeric" value="${won(x[2])}"></td><td><input data-c="3" class="num1" inputmode="numeric" value="${won(x[3])}" style="width:70px"></td>
-   <td class="r">${won(x[2]*x[3])}</td><td><button class="b" data-del="1">×</button></td></tr>`).join('')+`</table><div class="row"><button class="b" data-add="${key}">+ 항목 추가</button></div>`;
+   <td><input data-c="2" class="num1" inputmode="numeric" value="${x[2]?won(x[2]):''}" placeholder="0"></td><td><input data-c="3" class="num1" inputmode="numeric" value="${x[3]?won(x[3]):''}" placeholder="0" style="width:70px"></td>
+   <td class="r">${won(x[2]*x[3])}</td><td><button class="b" data-del="1" aria-label="이 줄 지우기">×</button></td></tr>`).join('')+`</table><div class="row"><button class="b" data-add="${key}">+ 항목 추가</button></div>`;
 }
 
 /* ============ 일반 견적서(버스·체험업체) 읽기 — 1일형 ============ */
@@ -446,24 +465,25 @@ function rCost(){
   root.oninput=e=>{
     if(e.target.closest('#q1tab'))return;
     const tr=e.target.closest('tr[data-g]');
-    if(tr){const x=S.cost[tr.dataset.g][+tr.dataset.i],ci=+e.target.dataset.c;x[ci]=ci>=2?nv(e.target.value):e.target.value;tr.children[4].textContent=won(x[2]*x[3]);save();drawCK();return}
+    if(tr){const x=S.cost[tr.dataset.g][+tr.dataset.i],ci=+e.target.dataset.c;x[ci]=ci>=2?nv(e.target.value):e.target.value;if(ci===2&&x[2]&&!x[3]){const k=calc(),st=tr.dataset.g==='student';x[3]=/버스|차량|임차|수송|수수료|가이드|안전요원|플랜|현수막|기타/.test(x[0])?1:(st?k.n:k.T)||1;tr.querySelector('[data-c="3"]').value=won(x[3])}tr.children[4].textContent=won(x[2]*x[3]);save();drawCK();return}
     if(e.target.dataset.k){const k=e.target.dataset.k;c[k]=['execItem','execDetail'].includes(k)?e.target.value:nv(e.target.value);save();drawCK()}
   };
   root.onclick=e=>{
-    const a=e.target.dataset.add;if(a){S.cost[a].push(['','',0,0]);save();rCost();return}
-    if(e.target.dataset.del){const tr=e.target.closest('tr');S.cost[tr.dataset.g].splice(+tr.dataset.i,1);save();rCost()}
+    const a=e.target.dataset.add;if(a){S.cost[a].push(['','',0,0]);save();keepScroll(rCost);const L=document.querySelectorAll(`tr[data-g=${a}]`);L[L.length-1].querySelector('input').focus();return}
+    if(e.target.dataset.del){const tr=e.target.closest('tr'),g=tr.dataset.g,i=+tr.dataset.i;undoable(`${S.cost[g][i][0]||'빈 줄'} 항목을 지웠어요.`,()=>{S.cost[g].splice(i,1);save();keepScroll(rCost)})}
   };
-  root.addEventListener('focusout',e=>{if(e.target.classList.contains('num1'))e.target.value=won(nv(e.target.value))});
+  root.addEventListener('focusout',e=>{if(e.target.classList.contains('num1'))e.target.value=nv(e.target.value)?won(nv(e.target.value)):''});
   drawCK();
 }
 function drawCK(){
   const k=calc(),el=$('#ck');if(!el)return;
-  const big=mode==='oneday'?won(k.payer):won(k.payer);el.innerHTML=`<h2>한 사람이 내는 돈 <span class="mut">참가 ${k.n}명 기준</span></h2><div class="kpis"><div class="kpi top"><b>${big}원</b><span>1인 부담금</span></div>
+  if(!k.sTotal||!k.n){el.innerHTML=`<h2>한 사람이 내는 돈</h2><p class="mut" style="margin:0">${k.n?'아래 표에 단가를 적으면 바로 계산돼요.':'학생 수가 있어야 계산할 수 있어요. <button class="lk" onclick="go(\'roster\')">학생 수 적으러 가기</button>'}</p>`;return}
+  const big=won(k.payer);el.innerHTML=`<h2>한 사람이 내는 돈 <span class="mut">참가 ${k.n}명 기준</span></h2><div class="kpis"><div class="kpi top"><b>${big}원</b><span>1인 부담금</span></div>
    <div class="kpi"><b>${won(k.sTotal)}</b><span>학생 경비 총액</span></div>
    <div class="kpi"><b>${won(k.perHead)}</b><span>1인당 경비</span></div>
    <div class="kpi"><b>${won(k.supportSum)}</b><span>지원금 합계</span></div>
    <div class="kpi"><b>${won(k.payerTotal)}</b><span>수익자 부담 총액</span></div>
-   <div class="kpi"><b>${won(k.payer-S.cost.support)}</b><span>지원대상 실부담금 (${k.sup}명)</span></div>
+   ${k.sup?`<div class="kpi"><b>${won(Math.max(0,k.payer-S.cost.support))}</b><span>지원 대상이 내는 돈 (${k.sup}명)</span></div>`:''}
    <div class="kpi"><b>${won(k.tTotal)}</b><span>인솔교사 경비 (${k.T}명)</span></div>
    <div class="kpi"><b>${won(k.sTotal+k.tTotal)}</b><span>총사업비</span></div></div>`;
 }
@@ -516,26 +536,26 @@ function rDocs(){
   const k=calc(),w=warnings(k);
   const nb=w.filter(x=>x[0]!=='info').length;
   $('#main').innerHTML=`${w.length?`<details class="chk noprint" ${w.some(x=>x[0]==='bad')?'open':''}><summary>${nb?`확인할 것 ${nb}개`:'알아 둘 것'}</summary>${w.map(([t,m])=>{const g=warnGo(m);return `<div class="msg ${t}">${esc(m)}${g?` <button class="lk" data-go="${g}">고치러 가기</button>`:''}</div>`}).join('')}</details>`:''}
-  <div class="dw"><aside class="noprint dl"><select id="dsel" aria-label="서류 고르기">${docGroups().map(([g,L])=>`<optgroup label="${g}">${L.map(([k,v])=>`<option value="${k}" ${k===docSel?'selected':''}>${v}</option>`).join('')}</optgroup>`).join('')}</select>${docGroups().map(([g,L])=>`<h3>${g}</h3>${L.map(([k,v])=>`<button class="${k===docSel?'on':''}" data-d="${k}">${v}${docOverride(k)?' (고침)':''}</button>`).join('')}`).join('')}<button class="b" id="dhwpxall">모두 한글로 받기</button></aside>
-  <div class="dm"><div class="row noprint dt"><button class="b p" id="dhwpx">한글 파일 받기</button><button class="b" id="dedit">직접 고치기</button><button class="b" id="dpol">AI로 다듬기</button><button class="b" id="dprint">인쇄</button><button class="b" id="dword">워드로 받기</button>${docSel==='check'?'<button class="b" id="dall">모두 이행으로 표시</button>':''}</div>
+  <div class="dw"><aside class="noprint dl"><select id="dsel" aria-label="서류 고르기">${docGroups().map(([g,L])=>`<optgroup label="${g}">${L.map(([k,v])=>`<option value="${k}" ${k===docSel?'selected':''}>${v}${docOverride(k)?' (고침)':needN(k)?` (빈칸 ${needN(k)})`:''}</option>`).join('')}</optgroup>`).join('')}</select>${docGroups().map(([g,L])=>`<h3>${g}</h3>${L.map(([k,v])=>`<button class="${k===docSel?'on':''}" data-d="${k}"><span>${v}</span><i title="빈칸 수">${docOverride(k)?'고침':needN(k)||''}</i></button>`).join('')}`).join('')}<p class="mut" style="margin:10px 0 0;font-size:14px">숫자는 빈칸 수예요.</p></aside>
+  <div class="dm"><div class="row noprint dt"><button class="b p" id="dhwpx">한글 파일 받기</button><button class="b" id="dedit">직접 고치기</button><button class="b" id="dmore" aria-expanded="false">더 보기</button><span class="mo"><button class="b" id="dpol">AI로 다듬기</button><button class="b" id="dprint">인쇄</button><button class="b" id="dword">워드로 받기</button><button class="b" id="dhwpxall">모든 서류 한 번에 받기</button></span>${docSel==='check'?'<button class="b" id="dall">모두 이행으로 표시</button>':''}</div>
   <div id="ebar" class="noprint"></div><div class="card noprint" id="apol" style="display:none"></div>
   <details class="card noprint" id="plin" style="display:none"></details>
   <div class="printable"><div class="doc" id="docbody">${docOverride(docSel)||makeDoc(docSel,k)}</div></div>
   <p class="mut noprint">공식 서식의 모양과 완전히 같지는 않아요. 제출하기 전에 원본 서식과 견주어 보세요.</p></div></div>`;
-  $('#main').onclick=e=>{const g=e.target.dataset.go;if(g){go(g);return}const d=e.target.dataset.d;if(d)pickDoc(d)};
+  $('#main').onclick=e=>{const g=e.target.dataset.go;if(g){go(g);return}const d=e.target.closest('[data-d]');if(d)pickDoc(d.dataset.d)};
   $('#dsel').onchange=e=>pickDoc(e.target.value);
   if($('#dall'))$('#dall').onclick=()=>{const L=chk(),v=!L.every(Boolean);L.fill(v);try{localStorage.setItem('fta_chk_'+mode,JSON.stringify(L))}catch(x){}keepScroll(rDocs)};
   const pl=$('#plin');if(pl)pl.ontoggle=()=>{window._pl=pl.open};if(window._pl)pl.open=true;
-  const pfs=PLAN_DOCS.includes(docSel)?(docSel==='final'&&mode==='oneday'?null:plF()):(XF[docSel]||null);
-  if(pfs){pl.style.display='';pl.innerHTML=plInputCard(pfs);
-    bind(pl,S.basic,()=>{if(docOverride(docSel))return;const sc=window.scrollY;$('#docbody').innerHTML=makeDoc(docSel,calc());window.scrollTo(0,sc)})}
+  {const nn=docNeeds(docSel);if(!docOverride(docSel)&&(nn.keys.length||nn.tabs.length||docFs(docSel).length)){pl.style.display='';pl.innerHTML=plInputCard(docSel);
+    bind(pl,S.basic,()=>{gradeSync();keepScroll(()=>{$('#docbody').innerHTML=makeDoc(docSel,calc())});$('#plsum').textContent=plSum(docSel);const c=document.querySelector(`.dl [data-d=${docSel}] i`),n=needN(docSel);if(c)c.textContent=n||''})}}
   showEditBar();
   $('#dedit').onclick=()=>{const c=$('#docbody'),on=c.getAttribute('contenteditable')!=='true';c.setAttribute('contenteditable',on?'true':'false');c.style.outline=on?'2px dashed #4a7':'';($('#dedit')||{}).textContent=on?'고치기 끝내기':'직접 고치기';if(!on)saveDocEdit(c);showEditBar()};
   $('#docbody').addEventListener('input',()=>{if($('#docbody').getAttribute('contenteditable')==='true'){saveDocEdit($('#docbody'));showEditBar()}});
   $('#dpol').onclick=()=>{const p=$('#apol');const on=p.style.display==='none';p.style.display=on?'':'none';if(on){polPanel();p.scrollIntoView({behavior:'smooth'})}};
+  $('#dmore').onclick=e=>{const o=$('.dt').classList.toggle('open');e.target.setAttribute('aria-expanded',o);e.target.textContent=o?'접기':'더 보기'};
   $('#dprint').onclick=()=>window.print();
-  $('#dhwpx').onclick=()=>hxOne().catch(e=>alert('HWPX 저장 실패: '+e.message));
-  $('#dhwpxall').onclick=()=>hxAll().catch(e=>alert('HWPX 저장 실패: '+e.message));
+  $('#dhwpx').onclick=()=>hxOne().then(()=>{const n=needN(docSel);toast(n?`한글 파일을 받았어요. 빈칸이 ${n}개 남아 있어요.`:'한글 파일을 받았어요.')}).catch(e=>alert('한글 파일을 만들지 못했어요. '+e.message));
+  $('#dhwpxall').onclick=()=>hxAll().then(()=>toast('모든 서류를 묶어서 받았어요.')).catch(e=>alert('한글 파일을 만들지 못했어요. '+e.message));
   $('#dword').onclick=()=>{const h='<html><head><meta charset="utf-8"><style>table{border-collapse:collapse;width:100%}th,td{border:1px solid #444;padding:4px 6px;font-size:10pt}th{background:#eee}h3{text-align:center}</style></head><body>'+exportHtml()+'</body></html>';
     const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+h],{type:'application/msword'}));a.download=(docs().find(x=>x[0]===docSel)[1].replace(/[ ()]/g,''))+'.doc';a.click()};
   const cb=$('#docbody');
@@ -588,7 +608,7 @@ function makeDoc0(t,k){
     ${rows?`<table><tr><th>날짜</th><th>여행지·교통</th><th>세부일정</th><th>숙소·식사</th></tr>${rows}</table>`:'<p class="mut noprint">[일정] 탭에서 일정을 입력하면 표가 채워집니다.</p>'}
     <p class="sig">${new Date().getFullYear()}. ${new Date().getMonth()+1}. ${new Date().getDate()}.<br>${esc(b.school)}장</p>
     <p style="border-top:1px dashed #333;margin-top:20px;padding-top:8px"><b>등·하교 방법 회신서</b> (${esc(b.replyDue)}까지 담임교사에게 제출)<br>학년 반 번호 ( &nbsp;&nbsp; ) 학생 ( &nbsp;&nbsp; ) 학부모 ( &nbsp;&nbsp; ) (서명)<br>□ 출발일 등교: 보호자 동반 □ 기타( ) &nbsp; □ 도착일 귀가: 보호자 동반 □ 기타( )</p>`;}
-  if(t==='bank'){const full=k.payer,red=k.payer-S.cost.support;
+  if(t==='bank'){const full=k.payer,red=Math.max(0,k.payer-S.cost.support);
     return `<h3>${k.st?syOf(k.st):''}학년도 ${esc(b.theme)} 경비 스쿨뱅킹 안내</h3>
     <p>${esc(b.greeting)||'항상 학교 교육에 관심과 도움을 주시는 학부모님께 감사드립니다.'} ${k.st?syOf(k.st):''}학년도 ${esc(b.theme)} 경비는 스쿨뱅킹을 통해 자동이체할 예정입니다. 기간 내에 이체가 차질 없이 진행될 수 있도록 협조해 주시기 바랍니다.</p>
     <table><tr><th>일시</th><th>장소</th><th>금액</th><th>비고</th></tr><tr class="c"><td>${period}</td><td>${esc(b.country)} ${esc(b.cities)}</td><td>${won(full)}원<br><small>(항공권 및 숙박료 일체)</small></td><td>${k.sup?`다자녀 및 저소득층 자녀<br>${won(red)}원<br>(${won(S.cost.support)}원 지원, 개별 안내)`:''}</td></tr></table>
@@ -607,16 +627,16 @@ const HR_LIST=['수상활동','장거리 걷기(10km 이상)','익스트림 스�
 function sel(lbl,k,obj,opts){return `<label>${lbl}<select data-k="${k}">${opts.map(o=>`<option ${obj[k]===o?'selected':''}>${esc(o)}</option>`).join('')}</select></label>`}
 function fundsHtml(c){
   if(mode==='oneday')return `<div class="card"><h2>재원</h2><div class="grid">
-   <label>1인당 지원금 (교육청 등)<input class="num1" inputmode="numeric" data-k="province" value="${won(c.province)}"></label>
-   <label>학교예산 지원 (총액)<input class="num1" inputmode="numeric" data-k="school" value="${won(c.school)}"></label>
-   <label>저소득·다자녀 추가 감면 (1인당)<input class="num1" inputmode="numeric" data-k="support" value="${won(c.support)}"></label></div>
+   <label>1인당 지원금 (교육청 등)<input class="num1" inputmode="numeric" data-k="province" value="${c.province?won(c.province):''}" placeholder="0"></label>
+   <label>학교예산 지원 (총액)<input class="num1" inputmode="numeric" data-k="school" value="${c.school?won(c.school):''}" placeholder="0"></label>
+   <label>저소득·다자녀 추가 감면 (1인당)<input class="num1" inputmode="numeric" data-k="support" value="${c.support?won(c.support):''}" placeholder="0"></label></div>
    <p class="mut">학생 경비에서 지원금을 뺀 나머지를 참가 인원이 똑같이 나누어 부담하는 방식으로 계산합니다. 수익자부담경비는 종료 후 10일 이내에 정산해 학교 누리집 등에 공개해야 합니다.</p></div>`;
   return `<div class="card"><h2>재원</h2><div class="grid">
-   <label>서산시 교육경비 보조금 (1인당)<input class="num1" inputmode="numeric" data-k="seosan" value="${won(c.seosan)}"></label>
-   <label>서산교육지원청 지원금 (1인당)<input class="num1" inputmode="numeric" data-k="office" value="${won(c.office)}"></label>
-   <label>도교육청 수학여행 지원 (1인당)<input class="num1" inputmode="numeric" data-k="province" value="${won(c.province)}"></label>
-   <label>학교예산 지원 (총액)<input class="num1" inputmode="numeric" data-k="school" value="${won(c.school)}"></label>
-   <label>저소득·다자녀 추가 감면 (1인당)<input class="num1" inputmode="numeric" data-k="support" value="${won(c.support)}"></label>
+   <label>서산시 교육경비 보조금 (1인당)<input class="num1" inputmode="numeric" data-k="seosan" value="${c.seosan?won(c.seosan):''}" placeholder="0"></label>
+   <label>서산교육지원청 지원금 (1인당)<input class="num1" inputmode="numeric" data-k="office" value="${c.office?won(c.office):''}" placeholder="0"></label>
+   <label>도교육청 수학여행 지원 (1인당)<input class="num1" inputmode="numeric" data-k="province" value="${c.province?won(c.province):''}" placeholder="0"></label>
+   <label>학교예산 지원 (총액)<input class="num1" inputmode="numeric" data-k="school" value="${c.school?won(c.school):''}" placeholder="0"></label>
+   <label>저소득·다자녀 추가 감면 (1인당)<input class="num1" inputmode="numeric" data-k="support" value="${c.support?won(c.support):''}" placeholder="0"></label>
    <label>정산서 집행 항목명<input data-k="execItem" value="${esc(c.execItem)}"></label>
    <label>정산서 집행계획 내용<input data-k="execDetail" value="${esc(c.execDetail)}"></label></div>
    <p class="mut">서산시 보조금과 교육지원청 지원금은 같은 비목으로 중복 보고하지 않도록, 정산서의 집행 항목을 서로 다르게 적는 것을 권장합니다(예: 항공료 / 차량임차료).</p></div>`;
@@ -629,7 +649,7 @@ function exportHtml(){
 function rBasic1(){
   const b=S.basic;
   $('#main').innerHTML=`
-  <div class="card"><h2>1일형 현장체험학습 개요</h2><div class="grid">
+  <div class="card"><h2>행사 소개</h2><p class="mut nh" id="nh"></p><div class="grid">
    ${field('학교명','school',b)}${field('활동 주제·행사명','theme',b)}${field('대상 학년','grade',b)}
    ${field('실시일','start',b,'date')}${field('체험 장소','place',b)}${field('참가 학급 수','classes',b,'number')}
    ${field('출발 시각','depart',b,'text','예: 08:30')}${field('도착(귀교) 시각','back',b,'text','예: 17:30')}${field('집합 장소','gatherPlace',b)}
@@ -645,7 +665,7 @@ function rBasic1(){
   <div class="card"><h2>안내문 항목</h2><div class="grid">
    ${field('점심 방법','lunch',b,'text','예: 도시락 지참')}${field('준비물','items',b)}${field('회신 기한','replyDue',b,'text','예: 10월 10일(금)')}
    ${field('담당자','manager',b)}${field('학교장','principal',b)}${field('학교 대표 전화','schoolPhone',b)}</div></div>`;
-  bind($('#main'),b,()=>{gradeSync()});
+  bind($('#main'),b,()=>{gradeSync();markNeed()});markNeed();
   $('#main').onchange=e=>{const h=e.target.dataset.hr;if(h){const a=b.highRisk,i=a.indexOf(h);if(e.target.checked&&i<0)a.push(h);if(!e.target.checked&&i>=0)a.splice(i,1);save()}};
 }
 function warnings1(k){
@@ -701,7 +721,7 @@ function makeDoc1(t,k){
   if(t==='notice'){
     return `<h3>${yr}학년도 현장체험학습 안내 및 참가 신청서</h3><p class="r">교무실 ${esc(b.schoolPhone)}</p>
     <p>보호자님의 가정에 건강과 행복이 가득하시길 기원합니다. ${yr}학년도 ${esc(b.grade)}학년 현장체험학습을 아래와 같이 실시하오니, 참가 신청서를 ${esc(b.replyDue)||'  '}까지 담임교사에게 제출하여 주시기 바랍니다.</p>
-    <p>1. 일시 : ${day} ${esc(b.depart)} ~ ${esc(b.back)}<br>2. 장소 : ${esc(b.place)}<br>3. 활동 : ${esc(b.places)}<br>4. 집합 장소 : ${esc(b.gatherPlace)}<br>5. 교통 : 전세버스 ${esc(b.buses)}대<br>6. 점심 : ${esc(b.lunch)}<br>7. 준비물 : ${esc(b.items)}<br>8. 학생 1인 부담금 : ${won(k.payer)}원${k.sup?` (저소득·다자녀 ${won(k.payer-S.cost.support)}원)`:''}<br>9. 우천 등 대체 프로그램 : ${esc(b.altPlan)||'학교에서 별도 안내'}</p>
+    <p>1. 일시 : ${day} ${esc(b.depart)} ~ ${esc(b.back)}<br>2. 장소 : ${esc(b.place)}<br>3. 활동 : ${esc(b.places)}<br>4. 집합 장소 : ${esc(b.gatherPlace)}<br>5. 교통 : 전세버스 ${esc(b.buses)}대<br>6. 점심 : ${esc(b.lunch)}<br>7. 준비물 : ${esc(b.items)}<br>8. 학생 1인 부담금 : ${won(k.payer)}원${k.sup?` (저소득·다자녀 ${won(Math.max(0,k.payer-S.cost.support))}원)`:''}<br>9. 우천 등 대체 프로그램 : ${esc(b.altPlan)||'학교에서 별도 안내'}</p>
     <p class="mut" style="font-size:12px">※ 학생 1인 부담금은 참가 인원 및 현지 사정에 따라 변경될 수 있습니다.</p>
     <p class="sig">${esc(b.school)}장 (직인생략)</p>
     <p style="border-top:1px dashed #333;margin-top:20px;padding-top:8px"><b>&lt; ${yr}학년도 현장체험학습 참가 신청서 &gt;</b><br>( &nbsp; )학년 ( &nbsp; )반 ( &nbsp; )번 학생 ( &nbsp;&nbsp;&nbsp;&nbsp; ) (서명) &nbsp; 보호자 ( &nbsp;&nbsp;&nbsp;&nbsp; ) (서명)<br>□ 참가 &nbsp; □ 불참 (불참 사유: &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; )<br>※ 안전사고 예방을 위해 가정에서도 책임감을 갖고 자녀 안전교육을 실시하겠습니다 (동의 □)<br>${esc(b.school)}장 귀하</p>`;}
@@ -1313,7 +1333,7 @@ function splitCard(q){
 }
 function keepScroll(fn){const y=window.scrollY;fn();window.scrollTo(0,y)}
 function quoteCard(){
-  if(mode==='oneday')return `<div class="card"><h2>업체 견적서로 경비 채우기 (1일형)</h2><p class="mut">버스·체험업체 견적서는 [경비] 탭에서 올리면 항목을 읽어 학생·교사 경비로 나눠 줍니다.</p><button class="b p" id="goq1">경비·재원 탭으로 가기</button></div>`;
+  if(mode==='oneday')return `<div class="card"><h2>업체 견적서로 경비 채우기 (1일형)</h2><p class="mut">버스·체험업체 견적서는 [경비] 탭에서 올리면 항목을 읽어 학생·교사 경비로 나눠 줍니다.</p><button class="b p" id="goq1">경비에서 올리기</button></div>`;
   const q=conv.quote;
   const prev=q?`<div style="margin-top:10px">
     ${q.warn.map(w=>`<div class="msg warn">${esc(w)}</div>`).join('')}
@@ -1592,13 +1612,13 @@ function rProg(){
   $('#main').innerHTML=`
   <div class="card"><h2>추진 현황</h2>
    <div class="row"><b>${doneN}/${rows.length} 완료</b><div style="flex:1;height:8px;background:#e5e7eb;border-radius:4px;min-width:120px"><div id="pgbar" style="height:8px;border-radius:4px;background:#127a46;width:${Math.round(doneN/rows.length*100)}%"></div></div></div>
-   ${nxt?`<div class="msg ${nxt.over?'bad':'info'}" style="margin-top:8px">다음 할 일: <b>${esc(nxt.label)}</b>${nxt.date?`, ${kd(nxt.date)} ${nxt.x<0?`(${-nxt.x}일 지남)`:`(D-${nxt.x})`}`:''}</div>`:'<div class="msg ok">모든 단계가 완료되었습니다.</div>'}
+   ${nxt?`<div class="msg ${nxt.over?'bad':'info'}" style="margin-top:8px">다음 할 일: <b>${esc(nxt.label)}</b>${nxt.date?`, ${kd(nxt.date)} ${nxt.x<0?`(${-nxt.x}일 지남)`:nxt.x?`(D-${nxt.x})`:'(오늘)'}`:''}</div>`:'<div class="msg ok">모든 단계가 완료되었습니다.</div>'}
    ${k.st?'':'<div class="msg warn">기본정보에서 '+(od?'실시일':'출발일·귀국일')+'을 입력하면 단계별 날짜가 자동 계산됩니다.</div>'}
    <div style="overflow-x:auto"><table class="t pg"><tr><th>완료</th><th>단계</th><th>목표일</th><th>남은 일수</th><th>서식</th></tr>
    ${rows.map(r=>`<tr data-r="${r.key}" ${r.over?'style="background:#fef3f2"':r.done?'style="opacity:.6"':''}><td class="c"><input type="checkbox" data-done="${r.key}" ${r.done?'checked':''}></td>
     <td>${esc(r.label)}${r.fixed?' <span class="mut" style="color:#b42318">[기한 의무]</span>':''}<br><small class="mut">${esc(r.note)}</small></td>
     <td><input type="date" data-dt="${r.key}" value="${r.date?iso(r.date):''}" style="width:140px"></td>
-    <td class="c" style="color:${r.done?'#127a46':r.over?'#b42318':r.soon?'#b54708':'#127a46'}">${r.done?'완료':r.x===null?'-':r.x<0?(-r.x)+'일 지남':'D-'+r.x}</td>
+    <td class="c" style="color:${r.done?'#127a46':r.over?'#b42318':r.soon?'#b54708':'#127a46'}">${r.done?'완료':r.x===null?'-':r.x<0?(-r.x)+'일 지남':r.x?'D-'+r.x:'오늘'}</td>
     <td>${r.doc&&dn[r.doc]?`<button class="b" data-godoc="${r.doc}">${esc(dn[r.doc])}</button>`:''}</td></tr>`).join('')}</table></div>
    <p class="mut" style="font-size:12px">날짜는 ${od?'실시일':'출발·귀국일'} 기준 권장 시기로 자동 계산한 값이며, 직접 바꿀 수 있습니다. [기한 의무] 항목은 길라잡이의 기한(컨설팅 D-30, 신고 D-20, 정산 공개 +10일, 공개방·정산 보고 +20일)입니다.</p></div>
   <div class="card"><h2>설문과 심의 결과</h2><div class="grid">
@@ -1768,10 +1788,26 @@ const plRows=(s,n)=>plLines(s).map(l=>{const a=l.split('|').map(x=>x.trim());whi
 const plDate=s=>s?kd(pd(s),false):'        .      .      .';
 const plTbl=(head,rows,cls)=>`<table><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map((c,i)=>`<td${cls&&cls[i]?` class="${cls[i]}"`:''}>${c}</td>`).join('')}</tr>`).join('')}</table>`;
 const plSex=k=>(k.male+k.female)?`: 남 ${k.male}명, 여 ${k.female}명`:'';
-function plInputCard(fs){fs=fs||plF();
-  const b=S.basic,em=fs.filter(([k])=>!String(b[k]||'').trim()).length;
-  return `<summary>이 서류에만 들어가는 칸 ${em?`<span class="mut">${fs.length}개 중 ${em}개가 비었어요</span>`:'<span class="mut">모두 적었어요</span>'}</summary><div class="grid">${fs.map(([k,l,t,ph])=>t==='ta'?`<label style="grid-column:1/-1">${l}<textarea data-k="${k}" placeholder="${esc(ph)}" style="min-height:70px">${esc(b[k]||'')}</textarea></label>`:`<label>${l}<input type="${t==='n'?'number':t==='date'?'date':'text'}" data-k="${k}" value="${esc(b[k]||'')}" placeholder="${esc(ph)}"></label>`).join('')}</div>`;
+const LAB={school:'학교명',theme:'활동 주제',grade:'대상 학년',start:'출발일',end:'귀국일',country:'국가',cities:'도시·지역',place:'체험 장소',places:'활동 주요 장소',hotel:'숙소명',hotelAddr:'숙소 주소',hotelPhone:'숙소 전화번호',contract:'계약방법',transport:'이동수단',rentCo:'차량 업체명',agency:'여행사',flightOut:'항공편(가는 편)',flightIn:'항공편(오는 편)',scouter:'사전답사자 (직위/성명)',scoutBudget:'사전답사 소요 예산(원)',scoutBudgetSrc:'답사 예산 출처',teachers:'인솔교사 수',safety:'안전요원 수',manager:'담당자(신고인)',principal:'학교장',reportDate:'신고(문서) 일자',gatherTime:'집합 일시',gatherPlace:'집합 장소',arriveTime:'도착 예정 일시',arrivePlace:'도착 장소',replyDue:'회신 기한',safetyEdu:'사전 안전교육 일시',schoolPhone:'학교 대표 전화',depart:'출발 시각',back:'도착(귀교) 시각',lunch:'점심 방법',items:'준비물',altPlan:'우천 시 대체 프로그램',svYes:'희망 조사 찬성 인원',svAll:'희망 조사 응답 인원',svDest:'행선지 설문 결과',boardDate:'운영위 심의일',agendaNo:'운영위 안건번호',planDate:'작성(제안)일'};
+const LDATE=['start','end','reportDate','boardDate','planDate','oathDate'],LOPT=['dept','eduDates','eduPlace','absentRoom','hospital','hotelStars','purpose','greeting','extra','surveyIntro','surveyDests','rain','tripSpecial','tripPurpose','tripOrg','tripContact','scoutWhy'];
+const docFs=t=>PLAN_DOCS.includes(t)?(t==='final'&&mode==='oneday'?[]:plF()):(XF[t]||[]);
+/* 서류를 만들어 보면서 읽은 칸 가운데 비어 있는 것을 모은다 */
+function docNeeds(t){
+  const o=S.basic,k=calc(),hit=new Set,go1=new Set,fs=docFs(t).map(f=>f[0]);
+  S.basic=new Proxy(o,{get(x,p){if(typeof p==='string'&&(LAB[p]||fs.includes(p))&&!LOPT.includes(p)&&!String(x[p]??'').trim())hit.add(p);return x[p]}});
+  const kp=new Proxy(k,{get(x,p){if((p==='sTotal'||p==='perHead'||p==='payer')&&!x.sTotal)go1.add('cost');if((p==='n'||p==='total')&&!x.n)go1.add('roster');if(p==='st'&&!x.st)hit.add('start');if(p==='en'&&!x.en&&mode!=='oneday')hit.add('end');return x[p]}});
+  const days=S.days;S.days=new Proxy(days,{get(x,p){if(p==='map'&&!x.some(d=>String(d.detail||'').trim()))go1.add('sched');const v=x[p];return typeof v==='function'?v.bind(x):v}});
+  try{makeDoc(t,kp)}catch(e){}finally{S.basic=o;S.days=days}
+  if(mode==='oneday')hit.delete('end');
+  const ord=[...Object.keys(LAB),...fs];return {keys:[...hit].sort((x,y)=>ord.indexOf(x)-ord.indexOf(y)),tabs:[...go1]}}
+const needN=t=>{if(docOverride(t))return 0;const d=docNeeds(t);return d.keys.length+d.tabs.length};
+function plInputCard(t){
+  const b=S.basic,d=docNeeds(t),fs=docFs(t),F=new Map(fs.map(f=>[f[0],f])),rest=fs.filter(f=>!d.keys.includes(f[0])),od=mode==='oneday';
+  const one=k=>{const [,l,ty,ph]=F.get(k)||[k,k==='start'&&od?'실시일':LAB[k],LDATE.includes(k)?'date':['teachers','safety','svYes','svAll'].includes(k)?'n':'t',''];return ty==='ta'?`<label style="grid-column:1/-1">${l}<textarea data-k="${k}" placeholder="${esc(ph)}" style="min-height:70px">${esc(b[k]||'')}</textarea></label>`:`<label>${l}<input type="${ty==='n'?'number':ty==='date'?'date':'text'}" data-k="${k}" value="${esc(b[k]||'')}" placeholder="${esc(ph)}"></label>`};
+  const T={cost:'경비',roster:'학생 수',sched:'일정'};
+  return `<summary id="plsum">${plSum(t)}</summary>${d.tabs.length?`<div class="row">${d.tabs.map(x=>`<button class="b" data-go="${x}">${T[x]} 적으러 가기</button>`).join('')}</div>`:''}${d.keys.length?`<div class="grid">${d.keys.map(one).join('')}</div>`:''}${rest.length?`<h3>${d.keys.length?'비워 두어도 되는 칸':'이 서류에 적은 내용'}</h3><div class="grid">${rest.map(f=>one(f[0])).join('')}</div>`:''}`;
 }
+function plSum(t){const n=needN(t);return n?`이 서류의 빈칸 ${n}개 채우기`:'이 서류는 빈칸이 없어요'}
 function planBasic(k){
   const b=S.basic,od=mode==='oneday',yr=syOf(k.st||new Date());
   const title=od?`${yr}학년도 ${esc(b.school)} ${esc(b.theme||'현장체험학습')} 기본계획(안)`:`${yr}학년도 ${esc(b.theme)} 기본계획(안)`;
@@ -1898,26 +1934,27 @@ function polPanel(){
   const cb=$('#docbody');
   let rng=null;
   pn.innerHTML=`<h2>AI로 다듬기</h2>
-  <p class="mut">문서에서 다듬을 문장을 마우스로 드래그해 선택한 뒤 "선택한 문장 가져오기"를 누르세요. 숫자·날짜·금액이 바뀌면 경고를 표시합니다. 선택한 글만 Google로 전송되며 전화번호·주민번호·이메일은 가려서 보냅니다.</p>
-  <div class="row"><button class="b" id="pget">선택한 문장 가져오기</button>
-   <select id="pk">${Object.entries(POL_KIND).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('')}</select>
+  <p class="mut">서류에서 다듬을 문장을 고르면 아래에 바로 들어와요. 숫자나 날짜가 바뀌면 알려 줘요. 고른 글만 보내고, 전화번호와 주민번호는 가려서 보내요.</p>
+  <div class="row"><select id="pk">${Object.entries(POL_KIND).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('')}</select>
    <input id="px" placeholder="추가 요청 (선택) 예: 자매결연 학교 교류를 강조" style="flex:1;min-width:180px"></div>
-  <label>원문<textarea id="po" style="min-height:90px"></textarea></label>
+  <label>다듬을 문장<textarea id="po" style="min-height:90px"></textarea></label>
   <div class="row"><button class="b p" id="pgo">AI에게 다듬기 부탁하기</button><span id="pst" class="mut"></span></div>
   <label>다듬은 결과 (직접 고칠 수 있습니다)<textarea id="pr" style="min-height:110px"></textarea></label>
   <div id="pw"></div>
-  <div class="row"><button class="b" id="papply">선택했던 자리에 바꿔 넣기</button></div>`;
-  $('#pget').onclick=()=>{
+  <div class="row"><button class="b" id="papply">서류에 바꿔 넣기</button></div>`;
+  const get=()=>{
+    if(!pn.isConnected)return document.removeEventListener('selectionchange',get);
     const sel=window.getSelection();
-    if(!sel.rangeCount||sel.isCollapsed||!cb.contains(sel.anchorNode)||!cb.contains(sel.focusNode)){($('#pst')||{}).textContent='문서 안에서 문장을 먼저 드래그해 선택하세요.';return}
-    rng=sel.getRangeAt(0).cloneRange();($('#po')||{}).value=sel.toString().trim();($('#pst')||{}).textContent='가져왔습니다.';($('#pr')||{}).value='';$('#pw').innerHTML='';
+    if(!sel.rangeCount||sel.isCollapsed||!cb.contains(sel.anchorNode)||!cb.contains(sel.focusNode))return;
+    rng=sel.getRangeAt(0).cloneRange();($('#po')||{}).value=sel.toString().trim();($('#pr')||{}).value='';$('#pw').innerHTML='';
   };
+  document.addEventListener('selectionchange',get);get();
   $('#pgo').onclick=async()=>{
-    const src=$('#po').value.trim();if(!src){($('#pst')||{}).textContent='원문이 비어 있습니다.';return}
+    const src=$('#po').value.trim();if(!src){($('#pst')||{}).textContent='다듬을 문장을 서류에서 골라 주세요.';return}
     const t=POL_KIND[$('#pk').value];
     const prompt=`당신은 한국 중학교 공문서를 다듬는 편집자입니다. 아래 [원문]을 다듬어 결과 본문만 출력하세요(설명·머리말·따옴표 금지).\n규칙:\n- 숫자, 날짜, 시각, 금액, 인원, 장소, 고유명사는 절대 바꾸거나 추가하거나 빼지 마세요.\n- 원문에 없는 사실을 만들지 마세요.\n- 줄바꿈과 항목 기호(가. 1) ◦ 등)는 가능한 한 유지하세요.\n요청: ${t[1]}${$('#px').value?'\n추가 요청: '+$('#px').value:''}\n\n[원문]\n${maskText(src)}`;
     ($('#pst')||{}).textContent='생성 중…';($('#pgo')||{}).disabled=true;
-    try{const out=await gemCall(prompt);($('#pr')||{}).value=out;($('#pst')||{}).textContent='완료 — 내용을 확인한 뒤 바꿔 넣으세요.';chk2()}
+    try{const out=await gemCall(prompt);($('#pr')||{}).value=out;($('#pst')||{}).textContent='내용을 확인하고 바꿔 넣어 주세요.';chk2()}
     catch(e){($('#pst')||{}).textContent='오류: '+e.message}
     ($('#pgo')||{}).disabled=false;
   };
@@ -1935,8 +1972,8 @@ function polPanel(){
 function showEditBar(){
   const bar=$('#ebar');if(!bar)return;
   const has=!!docOverride(docSel);
-  bar.innerHTML=has?`<div class="msg info">이 문서는 직접 수정한 내용이 저장되어 있습니다. 앞에서 입력값(기본정보 등)을 바꿔도 이 문서에는 반영되지 않습니다. <button class="b" id="eorig">입력값 기준으로 되돌리기</button></div>`:'';
-  const o=$('#eorig');if(o)o.onclick=()=>{if(!confirm('직접 수정한 내용을 지우고 입력값 기준으로 다시 만듭니다.'))return;delete S.docEdit[docSel];save();rDocs()};
+  bar.innerHTML=has?`<div class="msg info">직접 고친 서류예요. 다른 화면에서 내용을 바꿔도 여기에는 들어오지 않아요. <button class="lk" id="eorig">고치기 전으로 되돌리기</button></div>`:'';
+  const o=$('#eorig');if(o)o.onclick=()=>{undoable('고치기 전으로 되돌렸어요.',()=>{delete S.docEdit[docSel];save();rDocs()})};
 }
 
 /* ============ Gemini ============ */
@@ -1956,19 +1993,19 @@ function aiContext(){
 }
 function rAI(){
   $('#main').innerHTML=`<div class="card"><h2>AI로 글쓰기</h2>
-   <p class="mut">초안을 만들어 주는 도구입니다. 사실관계(날짜, 금액, 장소)는 반드시 직접 확인하세요. 아래 "전송할 내용"만 Google로 전송되며, 학생 이름·연락처는 앱에 없으므로 포함되지 않습니다.</p>
+   <p class="mut">적어 둔 행사 정보로 초안을 써 줘요. 날짜, 금액, 장소는 꼭 다시 확인해 주세요.</p>
    <div class="grid"><label>무엇을 쓸까요<select id="ak">${Object.entries(AIKINDS).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('')}</select></label>
    <label>말투<select id="at"><option>공문서 문체</option><option>정중한 학부모 안내 문체</option><option>간결한 개조식</option></select></label></div>
-   <label>추가 요청 (선택)<input id="ax" placeholder="예: 자매결연 학교 교류를 강조해 주세요"></label>
-   <label>전송할 내용 (보내기 전에 수정할 수 있습니다)<textarea id="ap" style="min-height:190px"></textarea></label>
+   <label style="margin-top:12px">더 부탁할 것<input id="ax" placeholder="예: 자매결연 학교 교류를 강조해 주세요"></label>
+   <details class="send"><summary>AI에게 보내는 글 보기</summary><textarea id="ap" aria-label="AI에게 보내는 글"></textarea></details>
    <div class="row"><button class="b p" id="ago">AI에게 부탁하기</button><span id="ast" class="mut"></span></div>
-   <label>결과<textarea id="ao" style="min-height:220px"></textarea></label>
+   <label>초안<textarea id="ao" style="min-height:160px" placeholder="여기에 초안이 나와요. 바로 고칠 수 있어요."></textarea></label>
    <div class="row"><button class="b" id="acopy">복사</button><span id="ains"></span></div></div>`;
   const upd=()=>{const t=AIKINDS[$('#ak').value];($('#ap')||{}).value=`당신은 한국 중학교의 현장체험학습 담당 교사를 돕는 문서 작성 보조자입니다. 아래 정보로 요청한 글을 한국어로 작성하세요. 모르는 정보는 지어내지 말고 [ ]로 비워 두세요.\n\n${aiContext()}\n\n[요청]\n${t[1]||'(요청 내용을 직접 적어 주세요)'}\n말투: ${$('#at').value}${$('#ax').value?'\n추가 요청: '+$('#ax').value:''}`;
     const tg=t[2];$('#ains').innerHTML=tg?`<button class="b" id="ainsert">결과를 "${{greeting:'통신문 인사말',extra:'통신문 추가 안내',purpose:'운영계획 목적·방침'}[tg]}"에 넣기</button>`:'';
     if(tg)$('#ainsert').onclick=()=>{S.basic[tg]=$('#ao').value;save();alert('저장했어요. [서류]에 들어가요.')}};
   $('#ak').onchange=$('#at').onchange=upd;$('#ax').oninput=upd;upd();
-  $('#acopy').onclick=()=>{navigator.clipboard.writeText($('#ao').value).then(()=>($('#ast')||{}).textContent='복사했습니다.')};
+  $('#acopy').onclick=()=>{navigator.clipboard.writeText($('#ao').value).then(()=>toast('복사했어요.'),()=>{$('#ao').select();toast('글을 골라 두었어요. 직접 복사해 주세요.')})};
   $('#ago').onclick=async()=>{
     if(!aiReady()){($('#ast')||{}).textContent=aiNeed();return}
     const prompt=$('#ap').value;
@@ -1989,16 +2026,16 @@ function aiTo(){return AIEngine.isCli()?AIEngine.name():'Google(Gemini)'}
 /* ---- 설정 ---- */
 function rSet(){
   const R=S.rules;
-  $('#main').innerHTML=`<div class="card" id="aieCard"><h2>AI 엔진</h2><div id="apiBox">
-   <p class="mut">키는 이 기기의 브라우저에만 보관되며 Google(Gemini) 외에는 어디로도 전송되지 않습니다. 파일을 다른 사람에게 줄 때도 키는 들어가지 않습니다.</p>
-   <div class="grid"><label>API 키<input type="password" id="gk" value="${esc(getKey())}" placeholder="AIza..." autocomplete="off"></label>
+  $('#main').innerHTML=`<div class="card" id="aieCard"><h2>AI 연결</h2><div id="apiBox">
+   <p class="mut">키는 이 브라우저에만 저장하고, 백업 파일에는 넣지 않아요.</p>
+   <div class="grid"><label>Gemini 키<input type="password" id="gk" value="${esc(getKey())}" placeholder="AIza..." autocomplete="off"></label>
    <label>모델<input id="gm" value="${esc(aiModel())}"></label></div>
-   <label style="display:flex;gap:6px;align-items:center;margin-top:8px"><input type="checkbox" id="gs" style="width:auto;margin:0" ${localStorage.getItem('fta_key_saved')?'checked':''}> 이 기기에 계속 저장 (끄면 브라우저를 닫을 때 사라짐)</label>
+   <label style="display:flex;gap:6px;align-items:center;margin-top:8px"><input type="checkbox" id="gs" style="width:auto;margin:0" ${localStorage.getItem('fta_key_saved')?'checked':''}> 다음에도 쓰기 (공용 컴퓨터에서는 끄세요)</label>
    <div class="row"><button class="b p" id="gsave">저장</button><button class="b" id="gtest">연결 테스트</button><span id="gst" class="mut"></span></div></div></div>
-  <div class="card"><h2>기준값 (길라잡이가 바뀌면 여기서 수정)</h2><div class="grid">
-   <label>동의율 최소(%)<input type="number" data-k="consent" value="${R.consent}"></label>
-   <label>안전요원: 학생 N명당 1명<input type="number" data-k="safetyPer" value="${R.safetyPer}"></label></div></div>
-  ${bkCard()}<div class="card"><h2>데이터 관리</h2><p class="mut">입력한 내용은 이 기기의 브라우저에 자동 저장됩니다.</p><button class="b" id="greset">모든 입력 지우기</button></div>`;
+  <div class="card"><h2>점검 기준</h2><p class="mut">길라잡이가 바뀌면 여기서 고쳐요.</p><div class="grid">
+   <label>필요한 동의율(%)<input type="number" data-k="consent" value="${R.consent}"></label>
+   <label>안전요원 1명이 맡는 학생 수<input type="number" data-k="safetyPer" value="${R.safetyPer}"></label></div></div>
+  ${bkCard()}<div class="card"><h2>처음부터 다시</h2><button class="b" id="greset">모든 입력 지우기</button></div>`;
   AIEngine.mount($('#aieCard'),[$('#apiBox')]);
   bind($('#main'),R,()=>{R.consent=+R.consent;R.safetyPer=+R.safetyPer});
   $('#gsave').onclick=()=>{const k=$('#gk').value.trim();sessionStorage.setItem('fta_key',k);
@@ -2007,7 +2044,7 @@ function rSet(){
   $('#gtest').onclick=async()=>{$('#gsave').click();const key=getKey();if(!key){($('#gst')||{}).textContent='키를 입력하세요.';return}
     ($('#gst')||{}).textContent='확인 중…';
     try{await gemCall('한 단어로 "연결"이라고만 답하세요.',0);($('#gst')||{}).textContent='연결됐어요.'}catch(e){($('#gst')||{}).textContent=e.message}};
-  $('#greset').onclick=()=>{if(confirm('입력한 모든 내용을 지울까요? (API 키는 유지됩니다)')){S=defOf();save();rSet()}};
+  $('#greset').onclick=()=>{undoable('지금 보고 있는 유형의 입력을 모두 지웠어요.',()=>{S=defOf();save();render()})};
   bkBind();
 }
 
@@ -2037,7 +2074,7 @@ function bkAgo(){const t=+LS('fta_last_backup');if(!t)return null;return Math.fl
 function bkBar(){
   const el=$('#bkbar');if(!el)return;
   const ago=bkAgo(),edit=+LS('fta_last_edit')||0,lastB=+LS('fta_last_backup')||0;
-  let show=hasData()&&!sessionStorage.getItem('fta_bk_hide')&&(ago===null||(edit>lastB&&ago>=3));
+  let show=!S.sample&&hasData()&&!sessionStorage.getItem('fta_bk_hide')&&(ago===null||(edit>lastB&&ago>=3));
   if(!show){el.innerHTML='';return}
   el.innerHTML=`<div class="bk noprint">${ago===null?'아직 백업한 적이 없어요.':`백업한 지 ${ago}일 됐고 그 뒤로 내용이 바뀌었어요.`} <button class="lk" id="bkNow">지금 백업</button><button class="lk" id="bkLater">오늘은 그만 보기</button></div>`;
   $('#bkNow').onclick=()=>{fullBackup();bkBar()};
@@ -2045,15 +2082,15 @@ function bkBar(){
 }
 function bkCard(){
   const ago=bkAgo(),ok=Date.now()-(+LS('fta_last_backup')||0)<600000;
-  return `<div class="card"><h2>백업 · 복원</h2>
-  <p class="mut">마지막 전체 백업: ${ago===null?'없음':ago===0?'오늘':ago+'일 전'}. 국외형·1일형 입력값, 경비 분배 규칙, 점검표 체크가 한 파일에 담깁니다(API 키는 제외). 중요한 단계마다 받아 두세요.</p>
-  <div class="row"><button class="b p" id="bkdo">전체 백업 받기</button><button class="b" id="bkrest">백업에서 복원</button><input type="file" id="bkfile" accept=".json" class="hide"></div></div>
+  return `<div class="card"><h2>백업</h2>
+  <p class="mut">${ago===null?'아직 받은 적이 없어요.':ago===0?'오늘 받았어요.':ago+'일 전에 받았어요.'} 국외 숙박형과 국내 당일형을 한 파일에 담아요. 기기를 바꿀 때도 이 파일을 열면 돼요.</p>
+  <div class="row"><button class="b p" id="bkdo">백업 파일 받기</button><button class="b" id="bkrest">백업 파일 열기</button></div></div>
   <div class="card"><h2>새 학년도 시작</h2>
-  <p class="mut">작년 입력값(인원·번호, 날짜, 일정, 설문·심의, 추진 체크, 직접 고친 문서)을 지우고 새로 시작합니다. 국외형·1일형 모두 초기화됩니다. API 키와 경비 분배 규칙은 그대로 남습니다.</p>
-  <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="nyS" style="width:auto;margin:0" checked> 학교명·학교장·담당자·전화·부서·활동 주제 유지</label>
-  <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="nyC" style="width:auto;margin:0" checked> 경비 항목 이름 유지 (금액은 0으로)</label>
-  <div class="row" style="margin-top:8px"><button class="b" id="nybk">① 백업 먼저 받기</button><button class="b p" id="nygo" ${ok?'':'disabled'}>② 새 학년도 시작</button></div>
-  <p class="mut">①을 눌러 백업 파일을 받은 뒤에만 ②가 열립니다. 새로 시작한 뒤에는 [작년 문서 바꾸기]에서 작년 파일을 올려 올해 값으로 바꾸세요.</p></div>`;
+  <p class="mut">작년에 적은 인원, 날짜, 일정, 진행 표시를 비우고 새로 시작해요. 국외 숙박형과 국내 당일형이 모두 비워져요.</p>
+  <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="nyS" style="width:auto;margin:0" checked> 학교명, 담당자, 활동 주제는 남기기</label>
+  <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="nyC" style="width:auto;margin:0" checked> 경비 항목 이름은 남기기</label>
+  <div class="row" style="margin-top:8px"><button class="b" id="nybk">먼저 백업 파일 받기</button><button class="b p" id="nygo" ${ok?'':'disabled'}>새 학년도 시작하기</button></div>
+  <p class="mut">백업 파일을 받으면 시작할 수 있어요.</p></div>`;
 }
 function newYear(o){
   const cur=mode;
@@ -2072,19 +2109,22 @@ function newYear(o){
 }
 function bkBind(){
   $('#bkdo').onclick=()=>{fullBackup();rSet()};
-  $('#bkrest').onclick=()=>$('#bkfile').click();
-  $('#bkfile').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const j=JSON.parse(t);if(!restoreFull(j))alert('전체 백업 파일이 아닙니다. (단일 저장 파일은 위쪽 [불러오기]를 사용하세요)')}catch(x){alert('파일을 읽을 수 없습니다.')}})};
+  $('#bkrest').onclick=()=>$('#fileImport').click();
   $('#nybk').onclick=()=>{fullBackup();($('#nygo')||{}).disabled=false};
   $('#nygo').onclick=()=>{if(confirm('작년 입력값을 모두 지우고 새 학년도를 시작합니다. 방금 받은 백업 파일은 안전한 곳에 보관하셨나요? 계속할까요?'))newYear({school:$('#nyS').checked,cost:$('#nyC').checked})};
 }
 
 /* ============ 저장/불러오기/예시 ============ */
-$('#btnExport').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({_mode:mode,...S},null,1)],{type:'application/json'}));a.download='현장체험학습_입력값.json';a.click()};
+$('#btnExport').onclick=()=>{fullBackup();bkBar();toast('백업 파일을 받았어요.')};
 $('#btnImport').onclick=()=>$('#fileImport').click();
-$('#fileImport').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const j=JSON.parse(t);if(j._fta){restoreFull(j);return}if(j._mode&&j._mode!==mode){mode=j._mode;try{localStorage.setItem('fta_mode',mode)}catch(e){}($('#modeSel')||{}).value=mode}S=merge(defOf(),j);delete S._mode;save();render()}catch(x){alert('파일을 읽을 수 없습니다.')}})};
+$('#fileImport').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;f.text().then(t=>{let j=null;try{j=JSON.parse(t)}catch(x){}
+  if(j&&j._fta){restoreFull(j);return}
+  if(!j||!j.basic||!j.roster){alert('이 앱에서 받은 백업 파일이 아니에요.');return}
+  if(j._mode&&j._mode!==mode){save();mode=j._mode;try{localStorage.setItem('fta_mode',mode)}catch(e){}S=load()}
+  undoable('파일의 내용을 불러왔어요.',()=>{S=merge(defOf(),j);delete S._mode;save();render()})})};
 $('#btnSample').onclick=()=>{
-  if(!confirm('2026학년도 국외 역사문화탐방 예시값(이름 없음)으로 채웁니다. 지금 입력한 내용은 바뀝니다.'))return;
-  S=defOf();if(mode==='oneday')return sample1();
+  if(!$('#start').hidden||confirm('지금 적은 내용이 예시로 바뀌어요. 계속할까요?')){S=defOf();S.sample=true}else return;
+  if(mode==='oneday')return sample1();
   Object.assign(S.basic,{school:'서산명지중학교',start:'2026-09-29',end:'2026-10-02',cities:'오사카, 나라, 교토, 덴리',
     places:'덴리, 나라, 오사카, 교토',hotel:'웰리나호텔 프리미어 난바',hotelAddr:'Nanbasennichimae 2-10, 오사카',contract:'1인 수의계약',transport:'버스 / 비행기',rentCo:'아시아나항공',agency:'(주)세계여행사',
     flightOut:'OZ112',flightIn:'OZ113',teachers:'3',safety:'2',gatherTime:'2026년 9월 29일(화) 새벽 02:20',arriveTime:'2026년 10월 2일(금) 23:30',replyDue:'9월 4일(금)',schoolPhone:'668-7442',safetyEdu:'9. 14.(월), 9. 21.(월)'});
@@ -2100,7 +2140,8 @@ $('#btnSample').onclick=()=>{
   save();render();
 };
 ($('#modeSel')||{}).value=mode;
-$('#btnConv').onclick=()=>{tab='conv';try{localStorage.setItem('fta_tab','conv')}catch(e){}render()};
+$('#btnConv').onclick=()=>go('conv');$('#btnQuote').onclick=()=>{go(mode==='oneday'?'cost':'conv');const e=$('#qpick')||$('#q1pick');if(e)e.scrollIntoView({block:'center'})};
+$('#sampX').onclick=()=>undoable('예시를 지웠어요.',()=>{S=defOf();save();tab='basic';render()});$('#sampK').onclick=()=>{delete S.sample;save();top1()};
 $('#modes').onclick=e=>{const b=e.target.closest('[data-m]');if(!b||b.dataset.m===mode)return;($('#modeSel')||{}).value=b.dataset.m;$('#modeSel').onchange({target:$('#modeSel')})};
 $('#modeSel').onchange=e=>{save();mode=e.target.value;try{localStorage.setItem('fta_mode',mode)}catch(x){}S=load();tab='basic';render()};
 render();
