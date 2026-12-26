@@ -2698,7 +2698,7 @@
   function draftFields() { return Array.from(document.querySelectorAll('.panel input[id], .panel textarea[id], .panel select[id]')).filter((e) => !DRAFT_SKIP.test(e.id) && !/^(file|password|hidden)$/.test(e.type) && !e.closest('#aiSet, #rwList')); }
   function draftSave() {
     clearTimeout(draftT);
-    if (draftOff) return;
+    if (draftOff || (isSample() && !$('memo').value.trim() && !annexes.length)) return;      // 손대지 않은 예시는 쓰던 글로 남기지 않는다
     const o = { at: Date.now(), v: {}, r: {}, f: [titleEdited, greetingEdited, slipTitleEdited, slipTextEdited, bodyEdited, retentionAuto, retEndEdited, refuseAuto, gianEdited], annexes, aiMeta };
     draftFields().forEach((e) => { o.v[e.id] = e.type === 'checkbox' ? e.checked : e.value; });
     ['docType', 'aud', 'cmode'].forEach((n) => { const e = document.querySelector('input[name=' + n + ']:checked'); if (e) o.r[n] = e.value; });
