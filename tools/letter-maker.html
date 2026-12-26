@@ -1700,13 +1700,18 @@
     let p = dv.getUint32(eocd + 16, true);
     for (let k = 0; k < n; k++) {
       if (dv.getUint32(p, true) !== 0x02014b50) throw new Error('파일 목록을 읽지 못했습니다.');
+      const cp0 = p;
       const method = dv.getUint16(p + 10, true), csize = dv.getUint32(p + 20, true);
       const nl = dv.getUint16(p + 28, true), xl = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true), lo = dv.getUint32(p + 42, true);
       const name = dec.decode(u8.subarray(p + 46, p + 46 + nl));
       p += 46 + nl + xl + cl;
       if (name.endsWith('/')) continue;
       const ds = lo + 30 + dv.getUint16(lo + 26, true) + dv.getUint16(lo + 28, true);
-      const raw = u8.slice(ds, ds + csize);
+      let raw = u8.slice(ds, ds + csize);
+      if (method === 8 && csize > 10) {      // .hwp에서 옮긴 그림은 뒤에 검사값 8바이트가 더 붙는다: 떼어야 풀린다
+        const tv = new DataView(raw.buffer);
+        if (tv.getUint32(csize - 8, true) === dv.getUint32(cp0 + 16, true) && tv.getUint32(csize - 4, true) === dv.getUint32(cp0 + 24, true)) raw = raw.slice(0, -8);
+      }
       if (method === 0) files.set(name, raw);
       else if (method === 8) {
         if (typeof DecompressionStream === 'undefined') throw new Error('이 브라우저는 압축 해제를 지원하지 않습니다. 최신 크롬·엣지를 써 주세요.');
