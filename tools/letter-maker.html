@@ -3897,7 +3897,7 @@
       const r = exportHwpx();
       const doc = new m.HwpDocument(new Uint8Array(await r.blob.arrayBuffer()));
       const n = doc.pageCount(), expect = 1 + annexes.length + (docType() === 'annual' ? 1 : 0);
-      st.textContent = '저장될 한글 파일의 모습입니다 · ' + n + '쪽' + (n > expect ? ' — 예상보다 쪽이 많습니다. 회신서가 다음 쪽으로 넘어갔다면 “한 장에 맞추기”를 켜 보세요.' : '') + ' (이 기기의 글꼴로 그려서 실제 한글과 글자 폭이 조금 다를 수 있습니다)';
+      st.textContent = '저장될 한글 파일의 모습입니다 · ' + n + '쪽' + (n > expect && docType() !== 'annual' ? ' — 예상보다 쪽이 많습니다. 회신서가 다음 쪽으로 넘어갔다면 “한 장에 맞추기”를 켜 보세요.' : '') + ' (이 기기의 글꼴로 그려서 실제 한글과 글자 폭이 조금 다를 수 있습니다)';
       for (let i = 0; i < n; i++) { const d = h('div', { class: 'rv-page' }); d.innerHTML = pageSvg(doc, i); pages.append(d); }
       try { if (doc.free) doc.free(); } catch (e) { /* 무시 */ }
     } catch (e) {
