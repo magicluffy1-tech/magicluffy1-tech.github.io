@@ -5,7 +5,7 @@
 import json, os, re, sys
 here = os.path.dirname(os.path.abspath(__file__))
 html = os.path.join(here, '..', 'record-writer.html')
-keys = ['common', 'behavior', 'autonomy', 'career', 'subject']
+keys = ['style', 'common', 'behavior', 'autonomy', 'career', 'subject']
 guide = {k: open(os.path.join(here, k + '.md'), encoding='utf-8').read().strip() + '\n' for k in keys}
 rules = json.load(open(os.path.join(here, 'rules.json'), encoding='utf-8'))
 def js(o): return json.dumps(o, ensure_ascii=False).replace('</', '<\\/')
