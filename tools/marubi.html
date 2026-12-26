@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>마루비 질문 톡</title>
 <style>
-:root{--blue:#0f6f86;--deep:#0b5c78;--go:linear-gradient(135deg,#0f766e,#0369a1);--ink:#1d2b3a;--soft:#5b6b78;--sun:#d9f6ee;--sunny:#eefaf8;--sky:#edf8f6;--line:#d5e5ee;--rose:#c0412f;--say:Pretendard,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif}
+@font-face{font-family:Round;font-weight:400;font-display:swap;src:url(https://cdn.jsdelivr.net/npm/@kfonts/nanum-square-round@0.2.0/NanumSquareRoundR.woff2) format('woff2')}@font-face{font-family:Round;font-weight:600 800;font-display:swap;src:url(https://cdn.jsdelivr.net/npm/@kfonts/nanum-square-round@0.2.0/NanumSquareRoundB.woff2) format('woff2')}
+:root{--blue:#0f6f86;--deep:#0b5c78;--go:linear-gradient(135deg,#0f766e,#0369a1);--ink:#1d2b3a;--soft:#5b6b78;--sun:#d9f6ee;--sunny:#eefaf8;--sky:#edf8f6;--line:#d5e5ee;--rose:#c0412f;--say:Round,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif}
 *{box-sizing:border-box;margin:0;min-width:0}[hidden]{display:none!important}
 html,body{height:100%}
 body{font:17px/1.6 var(--say);color:var(--ink);background:radial-gradient(circle at 18% 22%,#fef0bfcc 0,transparent 42%) fixed,radial-gradient(circle at 84% 16%,#bae6fdb3 0,transparent 46%) fixed,radial-gradient(circle at 12% 88%,#99f6e499 0,transparent 48%) fixed,radial-gradient(circle at 90% 92%,#c7e9ff99 0,transparent 44%) fixed,linear-gradient(135deg,#f0f9ff,#f7fbfd) fixed;word-break:keep-all;overflow-wrap:anywhere;-webkit-tap-highlight-color:transparent}
@@ -80,13 +81,18 @@ dialog{border:0;padding:0;border-radius:24px;width:min(600px,94vw);max-height:94
 .madeby i{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#2e8b57;color:#fff;font:700 13px 'Noto Serif KR',serif;font-style:normal}
 .madeby b{font-weight:700}
 @media print{.madeby{display:none}}
+#leave{min-height:40px;padding:4px 14px;font-size:14px;flex:none}.name{flex-wrap:nowrap}.name .t{white-space:nowrap}
+.ripe{align-self:center;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:center;background:#fff7dd;border-radius:20px;padding:10px 18px;font-size:16px;text-align:center}
+.under .soft{min-width:0}
+@media(max-width:560px){.name{gap:8px;padding:7px 12px}.name .maru{width:42px;height:42px}.name .t{display:none}.name #who{margin:0;flex:1;text-align:left;white-space:normal;line-height:1.35}.under{display:grid;gap:6px}.under .two2{justify-content:stretch}.under .two2 button{flex:1}#foot{padding:9px 12px 12px}#quest{margin:10px 12px 0;padding:9px 14px 10px 42px}#anchor{font-size:18px;max-height:4.2em;overflow:auto}#quest::before{top:15px}}
+@supports (corner-shape:superellipse(1.7)){:is(button,input:not([type=radio]):not([type=checkbox]),textarea,#gateForm,.pick span,.msg,.tip,#quest,dialog,#checks span,#pic img,#noteFirst){corner-shape:superellipse(1.5)}}
 </style>
 </head>
 <body>
 
 <main id="gate">
  <div class="hello"><h1><b>마루비</b> 질문 톡</h1><p>질문 있는 수업, 첫 시간을 여는 대화</p><span class="body" aria-hidden="true"></span></div>
- <form id="gateForm">
+ <form id="gateForm" novalidate>
   <div><label for="code">입장 코드</label><input id="code" required autocomplete="off" inputmode="numeric" placeholder="선생님이 알려 준 숫자 여섯 자리"></div>
   <fieldset><legend>모둠</legend><div class="pick" id="pick"></div></fieldset>
   <p class="tip"><span>마루비는 사람이 아니라 AI예요. 답 대신 단서와 질문을 건네고, 가끔 틀리기도 해요. 대화는 선생님이 볼 수 있으니 이름이나 연락처는 쓰지 마세요.</span></p>
@@ -99,7 +105,7 @@ dialog{border:0;padding:0;border-radius:24px;width:min(600px,94vw);max-height:94
 
 <div id="app" hidden>
  <section id="side">
-  <div class="name"><span class="maru" aria-hidden="true"></span>마루비 질문 톡<span id="who"></span></div>
+  <div class="name"><span class="maru" aria-hidden="true"></span><span class="t">마루비 질문 톡</span><span id="who"></span><button type="button" class="plain" id="leave">나가기</button></div>
   <details id="case" open><summary id="caseTitle"></summary><div id="caseBody"><button id="pic" hidden aria-label="사진 크게 보기"><img id="picImg" alt="오늘의 주제 사진"></button><p id="caseDesc"></p></div></details>
   <div id="quest"><h2 id="questLabel"></h2><p id="anchor"></p><button id="swap" hidden>앞 질문으로 돌아가기</button></div>
   <ul id="path" aria-label="내가 던진 질문"></ul>
@@ -140,12 +146,15 @@ window.google = { script: { get run() {
   const ask = async (name, args) => {
     try {
       if (!window.MARUBI_SERVER) throw new Error('아직 서버를 연결하지 않았어요.');
-      const res = await fetch(window.MARUBI_SERVER, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ name, args }) });
+      // 답이 끝내 오지 않아도 화면이 멈춰 있지 않게 한다
+      const cut = new AbortController(), timer = setTimeout(() => cut.abort(), /talk|test|saveKey|describe/i.test(name) ? 120000 : 45000);
+      let raw;
+      try { raw = await (await fetch(window.MARUBI_SERVER, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ name, args }), signal: cut.signal })).text(); } finally { clearTimeout(timer); }
       let d;
-      try { d = JSON.parse(await res.text()); } catch (e) { throw new Error('서버가 바쁘거나 배포 설정이 맞지 않아요. 조금 뒤에 다시 해 주세요.'); }
-      if (d.err) throw new Error(d.err);
+      try { d = JSON.parse(raw); } catch (e) { throw Object.assign(new Error('서버가 잠깐 바빠요. 조금 뒤에 다시 해 주세요.'), { net: true }); }
+      if (d.err) throw new Error(/[가-힣]/.test(d.err) ? d.err : '서버가 잠깐 바빠요. 조금 뒤에 다시 해 주세요.');
       ok(d.val);
-    } catch (e) { no(e instanceof TypeError ? new Error('서버와 연결되지 않았어요. 인터넷이 된다면 Apps Script를 새 버전으로 배포했는지 확인해 주세요.') : e); }
+    } catch (e) { no(e.name === 'AbortError' ? Object.assign(new Error('답이 너무 오래 걸려요. 조금 뒤에 다시 해 주세요.'), { net: true }) : e instanceof TypeError ? Object.assign(new Error('인터넷이 끊겼거나 서버에 닿지 못했어요. 연결을 확인하고 다시 해 주세요.'), { net: true }) : e); }
   };
   const p = new Proxy({}, { get: (_, k) => k === 'withSuccessHandler' ? f => (ok = f, p) : k === 'withFailureHandler' ? f => (no = f, p) : (...a) => { ask(k, a); } });
   return p;
@@ -172,6 +181,21 @@ function server(name, ...args) {
     google.script.run.withSuccessHandler(ok).withFailureHandler(no)[name](...args);
   });
 }
+// 같은 말을 다시 보내도 서버가 한 번만 처리하도록 번호를 붙인다. 답이 늦거나 끊기면 같은 번호로 다시 받아 온다.
+let last = { text: '', rid: '' };
+async function talkSafe(req, tell) {
+  if (last.text !== req.text || last.session !== req.session) last = { text: req.text, session: req.session, rid: newId() };
+  if (!(topic.v >= 15)) return server('talk', req);
+  for (let i = 0, cut = 0; ; i++) {
+    try { const r = await server('talk', { ...req, rid: last.rid }); last = { text: '', rid: '' }; return r; }
+    catch (e) {
+      const busy = /아직 답을 만드는 중/.test(plain(e));
+      if (i > 20 || !(busy || (e.net && ++cut <= 4))) throw e;
+      tell(busy ? '조금만 더 기다려 주세요…' : '연결이 끊겨 다시 잇고 있어요…');
+      await new Promise(k => setTimeout(k, busy ? 4000 : 2500));
+    }
+  }
+}
 const plain = e => String(e.message || e).replace(/^(Error|Exception):\s*/, '');
 const newId = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(16).padStart(2, '0')).join('');
 
@@ -195,7 +219,7 @@ function showGoal(r) {
   $('swap').hidden = !r.canSwap;
 }
 function showPath() {
-  const q = said.filter(s => s.kind === '질문').map(s => ({ text: s.text.split(FIRST)[0] }));
+  const q = said.filter(s => s.kind === '질문' && s.text !== GONE).map(s => ({ text: s.text.split(FIRST)[0] }));
   $('path').replaceChildren(...(q.length > 1 ? q.slice(-4).map(s => el('li', '', s.text)) : []));
 }
 function bubble(text, kind) {
@@ -248,6 +272,7 @@ async function comeBack() {
     if (topic !== mine) return;
     if (r) {
       session = id; $('chat').textContent = '';
+      ripe = !!r.ripe; if (r.note && !draft()) fillNote(r.note);
       r.turns.forEach(t => {
         said.push({ text: t.text, kind: t.kind });
         bubble(t.text, 'me');
@@ -263,24 +288,40 @@ async function comeBack() {
   wait.remove(); busy = false; refresh();
 }
 // 궁금한 것이 둘 넘게 나오면 노트에 남길지, 더 이야기할지 스스로 고르게 한다. 대화는 끊지 않는다.
-const rich = () => said.length >= 5 && pick('질문').join('\n').split('\n').filter(x => x.trim()).length >= 2;
-const more = () => rich() ? '궁금한 것이 여럿 생겼어요. 노트에 남겨도 좋고, 더 이야기해도 좋아요.' : MORE;
+let ripe = false, told = false;
+const rich = () => ripe || said.length >= 5 && pick('질문').join('\n').split('\n').filter(x => x.trim()).length >= 2;
+const more = () => ripe ? '알아낸 것이 많아요. 질문 노트에 남겨 볼까요?' : rich() ? '궁금한 것이 여럿 생겼어요. 노트에 남겨도 좋고, 더 이야기해도 좋아요.' : MORE;
 const MORE = '횟수 제한은 없어요. 질문 노트를 쓰고 다음 시간에 이어서 해도 돼요.';
 let sureNew;
 function newTalk() {
   if (!sureNew) { $('newBtn').textContent = '한 번 더 누르면 새로 시작'; sureNew = setTimeout(() => { sureNew = 0; $('newBtn').textContent = '새 대화'; }, 4000); return; }
   clearTimeout(sureNew); sureNew = 0; $('newBtn').textContent = '새 대화';
-  saved(''); openTopic(topic);
+  saved(''); draft(null); openTopic(topic);
 }
+// 쓰다 만 질문 노트는 이 창에만 잠깐 둔다. 새로 고쳐도 사라지지 않고, 창을 닫으면 지워진다.
+const NOTE = ['learned', 'where', 'next'];
+function draft(v) {
+  const k = 'marubi_note_' + slot();
+  try { if (v === undefined) return JSON.parse(sessionStorage.getItem(k) || 'null'); v ? sessionStorage.setItem(k, JSON.stringify(v)) : sessionStorage.removeItem(k); } catch (e) {}
+  return null;
+}
+function fillNote(n) {
+  NOTE.forEach(id => { $(id).value = n[id] || ''; });
+  document.querySelectorAll('[name=check]').forEach(c => { c.checked = c.value === n.check; });
+  $('whereBox').hidden = !n.check || n.check === '아직 확인 못 했다';
+}
+const keepNote = () => draft({ learned: $('learned').value, where: $('where').value, next: $('next').value, check: check() });
+
 function openTopic(t) {
   topic = t;
-  session = newId(); said = []; ended = cared = false; $('firstMsg').textContent = '';
+  session = newId(); said = []; ended = cared = ripe = told = false; $('firstMsg').textContent = '';
   showGoal({}); showPath(); mood(''); $('frames').hidden = true;
   $('caseTitle').textContent = t.title; $('caseDesc').textContent = t.desc; $('case').open = true; showPhoto(t);
   $('chat').textContent = '';
   for (const id of ['text', 'learned', 'next', 'where', 'think', 'why']) $(id).value = '';
   document.querySelector('label[for=learned]').textContent = lived() ? '그때 일을 이제 친구에게 설명한다면' : '스스로 알아낸 것';
   document.querySelectorAll('[name=check]').forEach(c => c.checked = false); $('whereBox').hidden = true;
+  const kept = draft(); if (kept) fillNote(kept);
   $('text').placeholder = '모둠에서 먼저 이야기하고 적어 보세요';
   if (lived()) {
     bubble('안녕하세요, 저는 마루비예요.', 'bot');
@@ -298,8 +339,9 @@ async function send(card) {
   const mine = bubble(text, 'me'), wait = bubble('곰곰이 생각하고 있어요…', 'bot wait');
   $('text').value = '';
   refresh();
+  const tell = t => { wait.querySelector('.msg').textContent = t; }, slow = [setTimeout(() => tell('건넬 단서를 고르고 있어요…'), 12000), setTimeout(() => tell('조금만 더 기다려 주세요…'), 30000)];
   try {
-    const r = await server('talk', { code: $('code').value, num: num(), adult: adult(), session, topicId: topic.id, text, first: card || undefined });
+    const r = await talkSafe({ code: $('code').value, num: num(), adult: adult(), session, topicId: topic.id, text, first: card || undefined }, tell);
     wait.remove();
     if (r.text) mine.textContent = r.text;
     cared = r.care;
@@ -314,17 +356,22 @@ async function send(card) {
     mood(r.care ? '' : MOOD[r.kind] || '');
     bubble(r.reply, 'bot' + (r.care ? ' care' : ''));
     if (r.fact) $('chat').append(el('p', 'soft check', '사실을 알려 준 말이에요. 교과서나 선생님께 한 번 더 확인해 보세요.'));
+    if (r.ripe && !told) {
+      ripe = told = true;
+      const c = el('div', 'ripe', '스스로 알아낸 것이 많아졌어요.'), b = el('button', '', '질문 노트 쓰기'); b.type = 'button'; b.onclick = () => $('noteBtn').click(); c.append(b); $('chat').append(c);
+    }
     if (r.text) bubble('전화번호나 이메일은 자동으로 가렸어요. 이름도 쓰지 말아 주세요.', 'fail');
     ended = r.left <= 0;
     $('status').textContent = ended ? '대화가 끝났어요. 질문 노트를 써 보세요.' : r.mode === 'ask' && !lived() ? '이번엔 우리가 물어볼 차례예요. 아래 틀을 눌러 시작해도 돼요.' : r.mode === 'rest' ? '쉬었다가 언제든 이어서 해도 돼요. 질문 노트만 써도 좋아요.' : more();
     $('noteBtn').classList.toggle('plain', !rich());
     $('text').placeholder = lived() ? '편하게 이어서 적어 봐요' : '떠오른 생각이나 질문을 적어 보세요';
-    if (!said[1] && !topic.photo) $('case').open = false;
+    if (!said[1] && (!topic.photo || (innerWidth < 700 && innerHeight < 1000))) $('case').open = false;
   } catch (e) {
     wait.remove(); mine.remove(); mood('');
     if (card) $('firstMsg').textContent = plain(e); else bubble(plain(e), 'fail');
     if (!card) $('text').value = text;
   }
+  slow.forEach(clearTimeout);
   busy = false;
   refresh();
   $('chat').scrollTop = $('chat').scrollHeight;
@@ -333,18 +380,28 @@ async function send(card) {
 
 $('gateForm').onsubmit = async e => {
   e.preventDefault();
-  $('enterBtn').disabled = true; $('gateError').textContent = '';
+  if (!tryId) $('code').value = $('code').value.replace(/\s/g, '');
+  const lack = !$('code').value ? '입장 코드를 넣어 주세요.' : !num() ? '모둠 번호를 골라 주세요.' : '';
+  if (lack) { $('gateError').textContent = lack; if (!$('code').value) $('code').focus(); return; }
+  $('enterBtn').disabled = true; $('enterBtn').textContent = '들어가는 중…'; $('gateError').textContent = '';
   try {
-    const t = await server('current', $('code').value.trim(), tryId, $('adult').checked);
+    const t = await server('current', $('code').value.trim(), tryId, $('adult').checked, num());
     if (!t.period) throw new Error('서버를 새 버전으로 바꾸는 중이에요. 잠시 뒤에 다시 해 주세요.');
     $('gate').hidden = true; $('app').hidden = false;
+    if (!tryId) seat({ code: $('code').value.trim(), num: num(), adult: adult(), at: Date.now() });
     openTopic(t);
     $('who').textContent = [t.cls, t.subject, t.period + '차시', tryId ? '선생님 시험' : num() + '모둠'].map(x => x === '교사시연' ? '교사 시연' : x).join(' · ');
   } catch (err) {
     if (/교사 시연용/.test(plain(err))) $('adultBox').hidden = false;
     $('gateError').textContent = (/학년-반은/.test(plain(err)) ? '서버를 새 버전으로 바꾸는 중이에요. 잠시 뒤에 다시 해 주세요.' : plain(err)) + (/시험하는 중/.test(plain(err)) ? ' 선생님은 수업 열기의 "학생처럼 써 보기"를 눌러 주세요.' : ''); }
-  $('enterBtn').disabled = false;
+  $('enterBtn').disabled = false; $('enterBtn').textContent = '들어가기';
 };
+// 앉은 자리는 이 창에서만 기억한다. 새로 고쳤을 때만 다시 들어가고, 다음 반이 새로 열면 처음부터 고른다.
+function seat(v) {
+  try { if (v === undefined) return JSON.parse(sessionStorage.getItem('marubi_seat') || 'null'); v ? sessionStorage.setItem('marubi_seat', JSON.stringify(v)) : sessionStorage.removeItem('marubi_seat'); } catch (e) {}
+  return null;
+}
+$('leave').onclick = () => { if (busy) return; seat(null); location.replace(location.pathname); };
 
 // 선생님 화면의 '학생처럼 써 보기'로 열었을 때
 try {
@@ -357,6 +414,14 @@ try {
     $('gateForm').requestSubmit();
   }
 } catch (e) { console.log(plain(e)); }
+if (!tryId) {
+  const link = (new URLSearchParams(location.search).get('c') || '').replace(/\D/g, '').slice(0, 6), s = seat(), nav = (performance.getEntriesByType('navigation')[0] || {}).type;
+  if (link) { $('code').value = link; history.replaceState(null, '', location.pathname); }
+  if (s && (!link || link === s.code) && nav === 'reload' && Date.now() - s.at < 3 * 3600000) {
+    $('code').value = s.code; $('adult').checked = s.adult; if (s.adult) $('adultBox').hidden = false;
+    const r = document.querySelector('[name=num][value="' + s.num + '"]'); if (r) { r.checked = true; $('gateForm').requestSubmit(); }
+  } else if (s) seat(null);
+}
 
 $('swap').onclick = async () => {
   busy = true; refresh();
@@ -376,11 +441,13 @@ $('first').onsubmit = e => {
 };
 ['생각과 같았다', '생각과 달랐다', '아직 확인 못 했다'].forEach((t, i) => {
   const l = el('label'), r = el('input');
-  r.type = 'radio'; r.name = 'check'; r.value = t; r.onchange = () => { $('whereBox').hidden = i === 2; };
+  r.type = 'radio'; r.name = 'check'; r.value = t; r.onchange = () => { $('whereBox').hidden = i === 2; keepNote(); };
   l.append(r, el('span', '', t)); $('checks').append(l);
 });
+NOTE.forEach(id => { $(id).addEventListener('input', () => keepNote()); });
 const check = () => (document.querySelector('[name=check]:checked') || {}).value || '';
-const firstNote = () => said[0] && (lived() || FIRST.test(said[0].text)) ? said[0].text : '';
+const GONE = '(지운 내용)';
+const firstNote = () => said[0] && said[0].text !== GONE && (lived() || FIRST.test(said[0].text)) ? said[0].text : '';
 $('newBtn').onclick = newTalk;
 $('pic').onclick = () => $('big').showModal();
 $('bigClose').onclick = () => $('big').close();
@@ -390,7 +457,7 @@ $('frames').onclick = e => {
   const at = $('text').value.indexOf('~'); $('text').setSelectionRange(at, at + 1);
 };
 
-const pick = k => said.filter(s => s.kind === k).map(s => s.text.split(FIRST)[0]);
+const pick = k => said.filter(s => s.kind === k && s.text !== GONE).map(s => s.text.split(FIRST)[0]);
 $('noteBtn').onclick = () => {
   for (const [id, k] of [['noteQ', '질문'], ['noteT', '생각']]) {
     const list = pick(k);
