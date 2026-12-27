@@ -273,7 +273,7 @@ button.ghost{border-color:transparent;color:var(--muted)}
 #fbox .grid4{margin-top:10px}.nonegrow{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
 .actions{position:sticky;bottom:-20px;z-index:5;background:var(--bg);padding:10px 0;margin:0 -2px;border-top:1px solid var(--line)}
 #gen{min-height:44px;padding:8px 22px;font-size:15px}
-.clst{margin:6px 0 4px}.clst button{min-height:42px}
+.clsc{margin:2px 0 8px;font-weight:600;line-height:1.5}.clmine{display:flex;gap:8px;margin-bottom:8px}.clmine input{flex:1;min-width:0}.clmine button{flex:none}.clst{margin:6px 0 4px}.clst button{min-height:42px}
 .gstrip{display:grid;gap:6px;background:rgba(217,154,0,.10);border-radius:12px;padding:10px 12px}.gstrip .note{margin:0;color:var(--ink)}.gstrip button{text-align:left;font-size:13px;font-weight:400;white-space:normal}
 .rmain button{min-height:40px}.rmain #ck{order:-2;font-weight:500}.rmain #copy{order:-1}
 .more summary{cursor:pointer;font-size:13px;color:var(--muted);min-height:28px}.more .limits{margin:8px 0}
@@ -544,6 +544,7 @@ li.err .fc-lv{color:var(--bad)} li.warn .fc-lv{color:var(--warn)} li.info .fc-lv
         <li>메모를 한두 줄 적고, 척도나 관찰 장면을 골라 보탭니다. 하나만 해도 ‘AI 초안 생성’을 쓸 수 있습니다. 자율·진로는 활동 계획표를 불러와 참여 활동을 고를 수 있습니다.</li>
         <li>노란 칸의 ‘근거를 찾기 어려운 문장’이 실제와 맞는지 보고 고친 뒤 ‘교사 확인 완료로 표시’를 누릅니다. (기재요령: AI 문구를 그대로 입력 금지)</li>
         <li>맞춤법 검사 탭에서 확인하고 ‘결과 내보내기’로 엑셀을 받습니다. 틈틈이 ‘작업 저장 (파일)’로 백업하세요.</li>
+        <li>휴대폰에서 모은 기록은 ‘작업 저장 (파일)’을 컴퓨터로 옮겨 ‘작업 불러오기’에서 ‘합치기’를 누르면 보태집니다. 파일에 학생 이름이 있으니 옮긴 뒤에는 지우세요.</li>
         <li>마지막으로 ‘최종 점검’ 탭에서 기재 금지어·재임기간·날짜·문체를 학생별로 점검합니다. 나이스에서 내려받은 엑셀도 올려 점검하고 고친 파일을 다시 받을 수 있습니다.</li>
       </ol>
     </details>
@@ -1782,9 +1783,9 @@ $('#f-seen').addEventListener('change',function(e){var s=cur();if(!s)return;s.se
 /* ---------- 반 전체 입력: 척도, 한 줄 메모, 명단 ---------- */
 var clMode='',clTrait='attn';
 function clName(s){return (activeSec==='subject'&&s.cls?s.cls+'-':'')+(s.no||'–')+' '+(s.name||'이름 없음')}
-var clScene={};
+var clScene={},clWhen='',clCls='';
 function clUi(){
-  var M=(activeSec==='behavior'?[['trait','척도']]:[]).concat(activeSec!=='subject'?[['scene','관찰 장면']]:[],[['memo','한 줄 메모'],['roster','명단 붙여넣기']]),list=scope(),box=$('#clbody'),tb=$('#cltabs');
+  var M=(activeSec==='behavior'?[['trait','척도']]:[]).concat([['scene','관찰 장면'],['memo','한 줄 메모'],['roster','명단 붙여넣기']]),all=scope(),list=all,box=$('#clbody'),tb=$('#cltabs');
   if(!M.some(function(x){return x[0]===clMode}))clMode=list.length?M[0][0]:'roster';
   tb.innerHTML='';M.forEach(function(x){var b=document.createElement('button');b.type='button';b.textContent=x[1];b.className=clMode===x[0]?'on':'';b.setAttribute('aria-pressed',clMode===x[0]?'true':'false');b.addEventListener('click',function(){clMode=x[0];clUi()});tb.appendChild(b)});
   box.innerHTML='';
@@ -1796,24 +1797,38 @@ function clUi(){
     go.addEventListener('click',function(){var n=addRoster(ta.value);msg.textContent=n.err||(n.add+'명을 넣었습니다.'+(n.skip?' 이미 있는 '+n.skip+'명은 건너뛰었습니다.':'')+(n.bad?' 이름을 찾지 못한 '+n.bad+'줄은 넣지 않았습니다.':''));if(n.add)ta.value=''});
     return;
   }
-  if(!list.length){note('학생이 없습니다. ‘명단 붙여넣기’로 먼저 넣어 주세요.');return}
+  if(!list.length){note(activeSec==='subject'&&!subj()?'먼저 화면 위에서 과목을 골라 주세요.':'학생이 없습니다. ‘명단 붙여넣기’로 먼저 넣어 주세요.');return}
+  function pick(lab,L,v,fn){var e=document.createElement('select');e.setAttribute('aria-label',lab);e.style.marginBottom='8px';L.forEach(function(x){var o=document.createElement('option');o.value=x[0];o.textContent=x[1];e.appendChild(o)});e.value=v;e.addEventListener('change',function(){fn(e.value);clUi();var q=box.querySelector('select[aria-label="'+lab+'"]');if(q)q.focus({preventScroll:true})});box.appendChild(e);return e}
+  var cl=[];if(activeSec==='subject')all.forEach(function(s){var c=String(s.cls||'');if(cl.indexOf(c)<0)cl.push(c)});
+  if(cl.length>1){if(clCls!=='*'&&cl.indexOf(clCls)<0)clCls=cl[0];pick('반',cl.map(function(c){return [c,(c?c+'반':'반 없음')+' ('+all.filter(function(s){return String(s.cls||'')===c}).length+'명)']}).concat([['*','전체 ('+all.length+'명)']]),clCls,function(v){clCls=v});if(clCls!=='*')list=all.filter(function(s){return String(s.cls||'')===clCls})}
   if(clMode==='scene'){
-    var G=SCENES[activeSec],cg=Math.min(clScene[activeSec+'g']||0,G.length-1),cs=Math.min(clScene[activeSec]||0,G[cg][1].length-1),sc=G[cg][1][cs];
-    note('장면 하나를 고르고, 그 모습을 실제로 본 학생만 누르세요. 언제였는지는 학생 화면에서 덧붙이면 글이 더 또렷해집니다.');
-    function pick(lab,L,v,fn){var e=document.createElement('select');e.setAttribute('aria-label',lab);e.style.marginBottom='8px';L.forEach(function(x,i){var o=document.createElement('option');o.value=i;o.textContent=x;e.appendChild(o)});e.value=v;e.addEventListener('change',function(){fn(+e.value);clUi()});box.appendChild(e)}
-    pick('장면 종류',G.map(function(g){return g[0]}),cg,function(v){clScene[activeSec+'g']=v;clScene[activeSec]=0});
-    pick('장면',G[cg][1].map(function(x){var n=list.filter(function(s){return scFind(s,x[0])}).length;return x[0]+(n?' ('+n+'명)':'')}),cs,function(v){clScene[activeSec]=v});
+    var rk=recKey(activeSec),G=scGroups();if(!myList().length)G=G.concat([[MYG,[]]]);
+    var cg=Math.max(0,G.map(function(g){return g[0]}).indexOf(clScene[rk+'g'])),L=G[cg][1],cs=Math.max(0,L.map(function(x){return x[0]}).indexOf(clScene[rk])),sc=L[cs],mine0=G[cg][0]===MYG;
+    note('장면을 고르고, 그 모습을 실제로 본 학생만 누르세요. 한 번 더 누르면 빠집니다.');
+    pick('장면 종류',G.map(function(g){return [g[0],g[0]===MYG?'내 장면 (직접 등록)':scName(g)]}),G[cg][0],function(v){clScene[rk+'g']=v;clScene[rk]=''});
+    if(mine0){
+      var mf=document.createElement('div');mf.className='clmine';var mi=document.createElement('input');mi.type='text';mi.maxLength=80;mi.autocomplete='off';mi.setAttribute('aria-label','새 장면');mi.placeholder=activeSec==='subject'?'예: 거름 장치를 직접 꾸며 소금물을 분리함':'예: 체육대회 응원 도구를 함께 만듦';
+      var ma=document.createElement('button');ma.type='button';ma.textContent='장면 추가';mf.append(mi,ma);box.appendChild(mf);
+      function addMy(){var v=myClean(mi.value);if(!v){mi.focus();return}var A=myList();if(A.indexOf(v)<0){if(!A.length&&scTab[activeSec])scTab[activeSec]++;mySc[rk]=A.concat([v]);mySave()}clScene[rk+'g']=MYG;clScene[rk]=v;clUi()}
+      ma.addEventListener('click',addMy);mi.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.isComposing){e.preventDefault();addMy()}});
+      if(!L.length){note('수업이나 행사에서 본 일을 한 줄로 적어 등록하세요. 한 번 등록하면 학생 화면의 관찰 장면에도 나옵니다. 학생 이름은 적지 마세요.');return}
+    }
+    pick('장면',L.map(function(x){var n=list.filter(function(s){return scFind(s,x[0],recBoxes(s))}).length;return [x[0],x[0]+(n?' ('+n+'명)':'')]}),sc[0],function(v){clScene[rk]=v});
+    var full=document.createElement('p');full.className='clsc';full.textContent=sc[0];box.appendChild(full);
+    var wh=document.createElement('input');wh.type='text';wh.maxLength=80;wh.autocomplete='off';wh.value=clWhen;wh.setAttribute('aria-label','언제, 무엇을 할 때');wh.placeholder='언제, 무엇을 할 때 (예: 10월 모둠 실험 때)';wh.addEventListener('input',function(){clWhen=wh.value});box.appendChild(wh);
+    note('위 칸에 적어 두면 지금부터 누르는 학생에게 함께 들어갑니다. 비워 두어도 됩니다.');
     var w=document.createElement('div');w.className='tpick clst';
-    list.forEach(function(s){var b=document.createElement('button');b.type='button';b.textContent=clName(s);
-      function paint(){var on=!!scFind(s,sc[0]);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on?'true':'false')}
-      b.addEventListener('click',function(){var f=scFind(s,sc[0]),r=recW(s);
-        if(!f)r[sc[1]]=((r[sc[1]]||'').trim()?r[sc[1]].replace(/\s+$/,'')+'\n':'')+sc[0];
-        else if(f.pure&&!f.d){var a=f.b.t.split('\n');a.splice(f.j,1);r[f.b.k]=a.join('\n')}
-        else{msg.textContent=clName(s)+' 학생은 덧붙여 쓴 내용이 있어 빼지 않았습니다. 학생 화면에서 고쳐 주세요.';return}
+    list.forEach(function(s){var b=document.createElement('button');b.type='button';b.textContent=cl.length>1&&clCls!=='*'?(s.no||'–')+' '+(s.name||'이름 없음'):clName(s);
+      function paint(){var on=!!scFind(s,sc[0],recBoxes(s));b.classList.toggle('on',on);b.setAttribute('aria-pressed',on?'true':'false')}
+      b.addEventListener('click',function(){var f=scFind(s,sc[0],recBoxes(s)),d=myClean(clWhen);
+        if(!f)recAdd(s,sc[1],sc[0]+(d?' ('+d+')':''));
+        else if(f.pure&&(!f.d||f.d===d))recDrop(s,f);
+        else{msg.textContent=clName(s)+' 학생은 '+(f.d?'‘'+f.d+'’ 하고 덧붙인 내용이':'직접 고쳐 쓴 내용이')+' 있어 빼지 않았습니다. 학생 화면에서 고쳐 주세요.';return}
         msg.textContent='';save();paint()});
       paint();w.appendChild(b)});
     box.appendChild(w);var msg=note('');msg.setAttribute('role','status');
-    var nx=document.createElement('button');nx.type='button';nx.className='primary';nx.textContent='다음 장면';nx.addEventListener('click',function(){if(cs<G[cg][1].length-1)clScene[activeSec]=cs+1;else{clScene[activeSec+'g']=(cg+1)%G.length;clScene[activeSec]=0}clUi();$('#cldlg .dlg-body').scrollTop=0});box.appendChild(nx);
+    var nx=document.createElement('button');nx.type='button';nx.className='primary';nx.textContent='다음 장면';nx.addEventListener('click',function(){if(cs<L.length-1)clScene[rk]=L[cs+1][0];else{var ng=(cg+1)%G.length;clScene[rk+'g']=G[ng][0];clScene[rk]=''}clUi();$('#cldlg .dlg-body').scrollTop=0});box.appendChild(nx);
+    if(mine0){var md=document.createElement('button');md.type='button';md.style.marginLeft='8px';md.textContent='이 장면을 목록에서 지우기';md.addEventListener('click',function(){mySc[rk]=myList().filter(function(x){return x!==sc[0]});if(!mySc[rk].length){delete mySc[rk];if(scTab[activeSec])scTab[activeSec]--}mySave();clScene[rk]='';clUi();$('#clbody').querySelector('select').focus()});box.appendChild(md)}
     return;
   }
   if(clMode==='trait'){
@@ -1852,7 +1867,7 @@ function addRoster(txt){
     var s=blank(no?String(+no):'',name);if(activeSec==='subject'){s.sub=subj();s.cls=cls?String(+cls):''}students.push(s);o.add++});
   if(o.add){sortStudents();save();ensureSel()}return o;
 }
-$('#clbtn').addEventListener('click',function(){if(busy)return;if(!scope().length)clMode='roster';clUi();openDlg('#cldlg')});wireDlg('#cldlg','#clclose');
+$('#clbtn').addEventListener('click',function(){if(busy)return;if(!scope().length)clMode='roster';clWhen='';clUi();openDlg('#cldlg')});wireDlg('#cldlg','#clclose');
 $('#cldlg').addEventListener('close',function(){renderList();loadEditor()});
 
 /* ---------- 내 규칙 · 수정 기록 학습 · 개인정보 가리기 ---------- */
@@ -2188,7 +2203,7 @@ function runQuality(){
   (function(){
     var who={};list.forEach(function(s){scBare(s).forEach(function(x){(who[x]=who[x]||[]).push(s)})});
     Object.keys(who).filter(function(x){return who[x].length>=3}).sort(function(a,b){return who[b].length-who[a].length}).slice(0,5).forEach(function(x){
-      found++;var d=el('div','qrow');d.appendChild(document.createTextNode('같은 관찰 장면 ‘'+x+'’을 '+who[x].length+'명에게 그대로 고름. 언제, 무엇을 할 때였는지 덧붙여 주세요: '));
+      found++;var d=el('div','qrow');d.appendChild(document.createTextNode('같은 관찰 장면 ‘'+x+'’이 '+who[x].length+'명에게 똑같이 있음. '+(scParse(x)[1]?'학생마다 다르게 한 일이나 결과를 한마디씩 더해 주세요: ':'언제, 무엇을 할 때였는지 덧붙여 주세요: ')));
       who[x].slice(0,8).forEach(function(s){d.appendChild(stuBtn(s))});body.appendChild(d)});
   })();
   // 문장 끝 동사가 여러 학생에게 겹침
@@ -2327,17 +2342,29 @@ wireDlg('#vdlg','#vclose');
 var SCENES={"behavior":[["뒤에서 돕기",[["활동이 끝난 뒤 의자나 실험 기구를 정리함","community"],["급식이나 청소가 끝난 뒤 남은 일을 마저 함","community"],["도움이 필요한 친구 옆에 가서 조용히 도와줌","community"],["부탁받지 않아도 교실 물건을 제자리에 둠","community"],["함께 잘된 일은 친구 덕분이라고 말함","community"],["무거운 물건을 옮기는 친구를 보면 함께 듦","community"],["떨어진 쓰레기를 보면 주워 버림","community"],["결석한 친구에게 그날 배운 내용을 알려 줌","community"],["선생님이 들고 오는 짐을 나눠 듦","community"]]],["차분함",[["먼저 상황을 살핀 뒤 움직임","evidence"],["친구 이야기를 끝까지 듣고 짧게 답함","community"],["모둠 이야기가 옆길로 새면 주제를 다시 짚어 줌","evidence"],["결정하기 전에 한 번 더 확인함","evidence"],["소란스러운 때에도 자기 할 일을 이어 감","evidence"],["말하기 전에 잠시 생각을 가다듬음","evidence"],["친구가 흥분하면 낮은 목소리로 말을 건넴","community"],["글씨를 또박또박 천천히 씀","learning"]]],["밝은 분위기",[["재치 있는 말로 친구들을 웃게 함","evidence"],["지친 친구에게 말을 건네 기운을 북돋움","community"],["친구가 싫어할 말은 하지 않음","community"],["여러 친구와 두루 어울림","community"],["아침에 먼저 인사를 건넴","community"],["친구가 잘한 일을 큰 소리로 칭찬함","community"],["어색한 모둠에서 먼저 말을 꺼냄","community"],["작은 일에도 고맙다고 말함","evidence"]]],["계획과 기록",[["해야 할 일을 적어 두고 순서를 정해 함","learning"],["배운 내용을 자기 방식으로 정리함","learning"],["준비물과 일정을 스스로 챙김","learning"],["모둠에서 빠뜨리기 쉬운 것을 미리 확인해 알려 줌","community"],["시험 전에 공부할 범위를 나눠 표시함","learning"],["해낸 일에 줄을 그으며 확인함","learning"],["알림장이나 수첩을 날마다 씀","learning"],["틀린 까닭을 옆에 적어 둠","learning"]]],["정직과 약속",[["보는 사람이 없어도 학급 규칙을 지킴","community"],["실수했을 때 변명하지 않고 먼저 말함","evidence"],["잘못한 일을 사과하고 바로잡음","evidence"],["맡은 일을 못 하게 되면 미리 알림","community"],["약속한 시간보다 먼저 와서 기다림","community"],["빌린 물건을 깨끗이 해서 돌려줌","community"],["모르는 것은 모른다고 말함","evidence"],["주운 물건의 주인을 찾아 줌","community"]]],["공감",[["표정이 어두운 친구에게 먼저 괜찮은지 물어봄","community"],["속상한 친구 곁에 있어 줌","community"],["혼자 있는 친구를 모둠에 부름","community"],["친구의 말에 고개를 끄덕이며 들어 줌","community"],["친구의 서운한 마음을 대신 말해 줌","community"],["아픈 친구를 보건실까지 데려다줌","community"],["친구의 비밀을 다른 데 옮기지 않음","community"],["친구가 말할 때까지 기다려 줌","community"]]],["호기심",[["수업이 끝난 뒤에도 궁금한 점을 물어봄","learning"],["궁금한 것을 책이나 자료로 찾아봄","learning"],["배운 내용을 다른 과목이나 생활과 이어 질문함","learning"],["새로 배운 낱말을 다음 시간에 써 봄","learning"],["교실 게시물이나 식물을 오래 들여다봄","learning"],["질문의 답을 듣고 또 다른 질문을 이어 감","learning"],["실험이 끝난 뒤에도 다른 방법을 궁금해함","learning"]]],["자기 생각",[["다수의 의견과 달라도 까닭을 들어 말함","evidence"],["다른 사람의 근거를 듣고 자기 생각을 바꿈","evidence"],["더 나은 방법이 있는지 되물어 봄","evidence"],["싫은 것을 예의 있게 거절함","evidence"],["자기 의견에 빠진 점이 있으면 스스로 말함","evidence"],["남이 정한 답보다 자기가 찾은 답을 먼저 말해 봄","evidence"]]],["앞장서기",[["새로운 활동을 시작할 때 먼저 손을 듦","evidence"],["함께 해 보자고 친구들에게 말을 꺼냄","community"],["조언을 듣고 계획을 고침","growth"],["아무도 나서지 않을 때 첫 순서를 맡음","community"],["할 일을 정하지 못한 모둠에서 먼저 시작함","community"],["학급에 필요한 일을 찾아 제안함","evidence"]]],["다시 해 보기",[["잘 안 되면 방법을 바꿔 다시 해 봄","growth"],["결과가 아쉬울 때 까닭을 찾아봄","growth"],["어려운 과제도 일단 시작해 봄","growth"],["다음에 할 일을 미리 준비함","growth"],["지적받은 부분을 다음 과제에서 고쳐 옴","growth"],["진 경기 뒤에도 상대에게 손뼉을 쳐 줌","growth"],["오래 걸려도 맡은 만들기를 끝까지 완성함","growth"],["한 번에 안 되는 동작을 되풀이해 연습함","growth"]]],["달라진 모습",[["1학기보다 먼저 손을 드는 일이 늘어남","growth"],["모둠에서 의견을 먼저 말하게 됨","growth"],["맡은 역할을 끝까지 해내는 일이 많아짐","growth"],["친구의 질문에 설명해 주게 됨","growth"],["낯선 과제 앞에서 망설이는 시간이 줄어듦","growth"],["작은 목소리로 말하다가 뒤까지 들리게 말하게 됨","growth"],["혼자 하던 일을 친구와 나눠 하게 됨","growth"],["준비물을 잊는 날이 줄어듦","growth"],["화가 날 때 말로 풀어 말하게 됨","growth"],["수업에 늦지 않게 자리에 앉게 됨","growth"]]],["급식과 청소",[["급식 줄에서 차례를 지킴","community"],["친구의 식판 정리를 도와줌","community"],["맡은 구역을 구석까지 닦음","community"],["청소가 끝난 뒤 도구를 제자리에 걸어 둠","community"],["음식을 먹을 만큼만 받아 남기지 않음","community"]]],["학급에서 맡은 일",[["칠판을 쉬는 시간마다 지워 둠","community"],["창문과 전등을 살피고 교실을 나섬","community"],["학급 물건의 개수를 맞춰 관리함","community"],["우유나 가정통신문을 빠짐없이 나눠 줌","community"],["화분에 물 주는 날을 챙김","community"]]],["말씨와 예의",[["친구를 이름으로 부르고 별명은 쓰지 않음","community"],["교실에 들어오는 어른에게 먼저 인사함","community"],["부탁할 때 까닭을 함께 말함","community"],["줄임말 대신 알아듣기 쉬운 말을 씀","community"],["친구의 말을 자르지 않고 기다림","community"]]],["친구 사이 풀기",[["다툰 친구에게 먼저 말을 걺","community"],["오해가 생기면 직접 만나 이야기함","community"],["둘 사이에서 말을 옮기지 않음","community"],["의견이 다르면 가운데 방법을 찾아봄","community"]]],["새 친구와 후배",[["전학 온 친구에게 교실과 급식실을 안내함","community"],["체험학습 자리에서 혼자인 친구와 같이 앉음","community"],["후배에게 길이나 시설을 친절히 알려 줌","community"],["새 모둠이 되면 이름부터 물어봄","community"]]],["발표와 말하기",[["메모를 보지 않고 자기 말로 발표함","learning"],["듣는 친구를 바라보며 말함","learning"],["떨려도 준비한 내용을 끝까지 말함","learning"],["질문을 받으면 아는 만큼 답함","learning"]]],["수업 듣는 모습",[["선생님의 말을 듣고 중요한 곳에 표시함","learning"],["수업 종이 울리기 전에 책을 펴 둠","learning"],["친구의 발표를 들으며 내용을 적음","learning"],["이해한 내용을 짝에게 설명해 봄","learning"]]],["운동과 놀이",[["경기에서 공을 고르게 나눠 줌","community"],["규칙을 모르는 친구에게 차근차근 알려 줌","community"],["이긴 뒤에도 상대를 놀리지 않음","community"],["점심시간 놀이에 여러 친구를 끼워 줌","community"],["달리기나 줄넘기 기록을 조금씩 늘려 감","growth"]]],["그리기 만들기 음악",[["쉬는 시간에 그림을 그려 친구에게 보여 줌","evidence"],["학급 게시판의 글씨나 그림을 맡음","community"],["작품을 만들 때 작은 부분까지 손봄","evidence"],["합창에서 옆 친구의 소리를 들으며 맞춤","community"]]],["책 읽기",[["아침 시간에 책을 펴고 읽음","learning"],["읽은 책을 친구에게 권함","learning"],["마음에 든 구절을 옮겨 적음","learning"],["책에서 본 내용을 수업 때 꺼내 말함","learning"]]]],"autonomy":[["학급 회의",[["회의에서 나온 의견을 빠짐없이 적어 정리함","evidence"],["실제로 할 수 있는지 따져 안건을 다듬음","evidence"],["말하지 않은 친구에게 의견을 물어봄","community"],["정해진 약속을 자기부터 지킴","learning"],["활동이 끝난 뒤 잘된 점과 고칠 점을 말함","growth"],["회의 순서를 칠판에 적어 둠","evidence"],["찬성과 반대의 까닭을 나눠 적음","community"],["표결 전에 의견을 한 번 더 확인함","evidence"],["지난 회의에서 정한 일이 지켜졌는지 물어봄","growth"],["적은 의견도 회의록에 남김","evidence"]]],["역할 나누기",[["한 사람에게 일이 몰리지 않게 역할을 나눔","community"],["참여를 망설이는 친구에게 맡을 일을 권함","community"],["맡은 역할을 날짜에 맞춰 끝냄","learning"],["손이 모자란 친구의 일을 함께 함","community"],["친구가 잘하는 일을 물어보고 역할을 정함","community"],["바뀐 역할을 표에 고쳐 적음","learning"],["일이 몰린 친구와 역할을 바꿔 줌","community"]]],["행사 준비",[["행사에서 해 볼 일을 제안함","evidence"],["일정과 준비물을 표로 정리해 나눠 줌","evidence"],["일정이 늦어지자 다른 방법을 내놓음","evidence"],["준비부터 뒷정리까지 남아서 함","learning"],["학급 부스에서 할 놀이를 고르고 재료를 챙김","evidence"],["안내할 말을 미리 연습함","evidence"],["무대에 오르는 친구의 소품을 챙김","learning"],["포스터에 넣을 시간과 장소를 확인함","evidence"],["행사 뒤 다음에 바꿀 점을 적음","growth"]]],["행사 안전과 질서",[["안내 사항을 미리 읽고 와서 지킴","learning"],["일정에 늦은 친구를 챙겨 함께 움직임","community"],["뛰는 친구에게 부드럽게 말해 줌","community"],["이동할 때 정해진 길로 다님","learning"],["모이는 시간을 지켜 자리에 섬","learning"],["계단에서 밀지 않게 간격을 둠","community"],["안전하지 않은 곳을 선생님께 알림","community"],["관람할 때 조용히 하고 손뼉으로 응원함","learning"]]],["존중과 갈등 풀기",[["의견이 부딪히면 양쪽 이야기를 차례로 들음","community"],["오해가 생기면 상대에게 먼저 까닭을 물어봄","community"],["한쪽 편을 들지 않고 이야기를 이어 줌","community"],["친구를 존중하는 말을 골라 씀","learning"],["장난의 선을 지키자고 먼저 말함","community"],["놀림받는 친구 곁에 서서 그만하자고 말함","community"],["사과할 때 무엇을 잘못했는지 말함","community"],["서로 다른 점을 소개하는 활동에서 귀 기울여 들음","community"]]],["캠페인",[["학생들이 쉽게 알아볼 문구를 지음","evidence"],["알림판이나 포스터를 그려 붙임","evidence"],["쉬는 시간에 다른 반을 돌며 알림","evidence"],["학생들의 반응을 보고 방법을 고침","growth"],["등굣길에서 팻말을 들고 인사함","evidence"],["조사한 숫자를 그림으로 보여 줌","evidence"],["친구들이 직접 써 붙이는 칸을 만듦","community"],["캠페인 내용을 자기 생활에서 먼저 지킴","learning"]]],["교실 환경과 나눔",[["분리배출을 날마다 챙김","learning"],["쓰지 않는 전등과 기기를 끔","learning"],["선생님의 안내를 친구들에게 정확히 전함","community"],["학교생활이 낯선 친구에게 할 일을 알려 줌","community"],["행사 뒤 남아 쓰레기를 치움","learning"],["교실에 필요한 물건 자리를 정해 이름표를 붙임","evidence"],["재활용품을 씻어서 내놓음","learning"],["남는 학용품을 모아 함께 쓰는 상자를 만듦","community"],["친구에게 책을 빌려줌","community"]]],["디지털 예절",[["단체 대화방에서도 고운 말을 씀","learning"],["글을 옮기기 전에 사실인지 확인함","learning"],["친구의 사진을 올리기 전에 허락을 구함","community"],["정해진 시간에만 기기를 씀","learning"],["출처를 모르는 링크를 누르지 않고 알림","learning"],["다른 사람의 글을 쓸 때 출처를 밝힘","learning"],["대화방에서 빠진 친구가 없는지 살핌","community"],["기기를 쓴 뒤 충전대에 정리함","learning"]]],["생활과 자기 점검",[["등교 시간을 꾸준히 지킴","learning"],["수업 시작 전에 준비물을 꺼내 둠","learning"],["한 학기 동안 잘한 점과 아쉬운 점을 적어 봄","growth"],["다음 학기에 할 일을 정해 적음","growth"],["하루 할 일을 적고 마친 것을 표시함","learning"],["복장과 준비물을 전날 챙겨 둠","learning"],["늦잠을 줄이려고 잠드는 시간을 정함","growth"],["바꾸고 싶은 습관 하나를 골라 실천함","growth"]]],["학생자치회",[["학생들의 건의를 모아 비슷한 것끼리 묶음","evidence"],["건의의 답을 게시판에 알림","evidence"],["학급의 의견을 회의에서 대신 전함","community"],["투표소에서 순서와 방법을 안내함","evidence"],["다른 학급 대표와 할 일을 나눔","community"]]],["안전 교육과 대피 훈련",[["대피할 때 낮은 자세로 줄을 지어 나감","learning"],["심폐소생술 동작을 순서대로 해 봄","learning"],["대피 뒤 우리 반 인원을 세는 일을 도움","community"],["소화기 쓰는 방법을 차례대로 익힘","learning"],["교실에서 위험한 곳을 찾아 표시함","evidence"]]],["체험학습",[["보고 싶은 곳을 미리 조사해 옴","evidence"],["모둠이 흩어지지 않게 인원을 확인함","community"],["해설을 들으며 궁금한 점을 적음","learning"],["길을 잘못 든 친구를 기다려 함께 감","community"],["쓴 자리를 치우고 나옴","learning"]]],["또래 도움",[["어려워하는 과목을 쉬는 시간에 함께 풂","community"],["몸이 불편한 친구의 짐을 들어 줌","community"],["친구의 고민을 듣고 선생님께 함께 감","community"],["수업에 빠진 친구에게 공책을 보여 줌","community"]]],["텃밭과 생태",[["맡은 화분의 자란 길이를 재어 적음","learning"],["물 주는 당번을 거르지 않음","learning"],["학교 나무의 이름을 찾아 이름표를 만듦","evidence"],["거둔 채소를 고르게 나눔","community"]]],["아침 활동과 독서",[["아침 독서 시간에 스스로 책을 고름","learning"],["학급 문고를 번호대로 정리함","community"],["친구에게 책의 한 장면을 소개함","community"],["읽은 날짜와 쪽수를 적음","learning"]]],["학급 만들기",[["학급 이름이나 구호를 지어 냄","evidence"],["학급 달력에 생일과 행사를 적음","evidence"],["학급 사진을 모아 게시판을 꾸밈","community"],["우리 반 약속을 짧은 글로 다듬음","evidence"]]],["뜻깊은 날 함께하기",[["기념일의 뜻을 찾아 친구들에게 소개함","evidence"],["추모 활동에서 마음을 담아 글을 씀","learning"],["고마운 분께 드릴 편지를 함께 엮음","community"],["행사의 유래를 문제로 만들어 풀어 보게 함","evidence"]]]],"career":[["나를 알기",[["검사 결과를 읽고 자기 생활에서 맞는 예를 찾음","learning"],["좋아하는 일과 잘하는 일을 나눠 적음","learning"],["친구에게 자기 강점을 물어봄","learning"],["검사 결과가 자기 생각과 다른 점을 말함","learning"],["좋아했던 활동을 어릴 때부터 차례로 적음","learning"],["시간 가는 줄 모르고 한 일을 떠올림","learning"],["싫어하는 일의 까닭도 적어 봄","learning"],["강점 카드에서 자기 것을 고르고 까닭을 말함","learning"]]],["관심 분야 알아보기",[["관심 있는 분야의 기사나 책을 찾아 읽음","evidence"],["그 일을 하는 사람이 날마다 하는 일을 조사함","evidence"],["일하면서 겪는 어려운 점까지 찾아봄","evidence"],["필요한 공부가 무엇인지 알아봄","evidence"],["커리어넷에서 직업 정보를 찾아 정리함","evidence"],["하루 일과를 시간표로 만들어 봄","evidence"],["쓰는 도구와 일하는 곳을 조사함","evidence"],["같은 분야의 다른 직업까지 찾아봄","evidence"]]],["체험과 특강",[["특강 전에 물어볼 것을 적어 옴","community"],["들은 내용을 적으며 핵심을 가려냄","community"],["체험하며 궁금한 점을 강사에게 물어봄","community"],["체험 뒤 생각과 달랐던 점을 적음","community"],["체험 도구를 직접 다루며 순서를 익힘","community"],["강사의 말 가운데 기억할 한 문장을 적음","community"],["체험에서 맡은 역할을 끝까지 해냄","community"],["들은 이야기에서 지금 할 수 있는 일을 고름","growth"]]],["여러 분야 잇기",[["서로 다른 두 분야를 이은 직업을 찾아봄","evidence"],["과학 기술이 직업을 어떻게 바꾸는지 조사함","evidence"],["하나의 일에 여러 직업이 함께 참여하는 것을 알아냄","evidence"],["좋아하는 과목 두 가지를 함께 쓰는 일을 찾음","evidence"],["예술과 기술이 만난 작품을 조사함","evidence"],["하나의 제품이 나오기까지 필요한 직업을 줄로 이어 봄","evidence"]]],["사회 문제와 진로",[["환경이나 안전 문제를 다루는 직업을 찾아봄","evidence"],["어떤 가치를 지키며 일하고 싶은지 적음","growth"],["수입이나 인기 말고 다른 기준으로 직업을 견줌","growth"],["우리 동네에 필요한 일을 찾아봄","evidence"],["몸이 불편한 사람을 돕는 도구를 조사함","evidence"],["사람을 돕는 여러 방법을 직업과 이어 봄","growth"]]],["취미에서 시작",[["즐겨 하는 활동과 이어지는 직업을 찾아봄","evidence"],["좋아하는 일을 계속하려면 필요한 것을 적음","learning"],["관련된 교내 체험 활동을 골라 참여함","community"],["모아 온 것이나 만든 것을 소개함","learning"],["취미를 직업으로 삼은 사람의 이야기를 읽음","evidence"],["취미와 직업의 다른 점을 적어 봄","learning"]]],["비교해 정리",[["비슷한 두 직업이 하는 일을 표로 견줌","evidence"],["필요한 능력과 지금의 자신을 견줘 봄","learning"],["직업의 좋은 점과 힘든 점을 함께 적음","evidence"],["두 직업의 하루를 나란히 적어 견줌","evidence"],["필요한 준비 기간을 비교함","evidence"],["나에게 맞는 점과 맞지 않는 점을 나눠 봄","learning"]]],["해 보고 달라진 생각",[["해 보니 생각과 다른 역할이었다고 말함","community"],["맞지 않는 점을 알고 다른 분야를 찾아봄","growth"],["직업 이름보다 하는 일을 먼저 살펴보게 됨","growth"],["화려한 면만 보다가 준비 과정을 알게 됨","growth"],["힘든 점을 알고도 더 알아보겠다고 말함","growth"],["관심 없던 분야에서 재미를 찾음","growth"]]],["아직 찾는 중",[["한 가지로 정하지 않고 여러 분야를 알아봄","evidence"],["활동마다 재미있었던 점을 적어 모음","learning"],["다음에 해 보고 싶은 체험을 정함","growth"],["관심사가 바뀐 까닭을 적어 봄","learning"],["이름을 처음 들은 직업을 찾아봄","evidence"],["다음 학기에 알아볼 분야를 세 가지 고름","growth"]]],["계획 세우기",[["이번 학기에 해 볼 일을 정해 적음","growth"],["공부 습관 가운데 고칠 점을 정함","growth"],["알아본 고등학교의 수업 내용을 견줌","growth"],["관심 분야의 책을 읽을 차례를 정함","growth"],["이어 가고 싶은 과목의 공부 방법을 적음","growth"],["한 달 뒤 확인할 일을 적어 둠","growth"]]],["직업인 되어 보기",[["기자가 되어 친구를 인터뷰함","community"],["손님과 직원 역할을 나눠 연기함","community"],["작은 가게를 여는 계획을 모둠과 세움","community"],["만든 제품을 소개하는 말을 준비함","community"]]],["고등학교 알아보기",[["학교마다 배우는 과목을 견줘 봄","evidence"],["졸업한 뒤 갈 수 있는 길을 조사함","evidence"],["설명회에서 궁금한 점을 물어봄","evidence"],["가고 싶은 학교에서 배우고 싶은 것을 적음","growth"]]],["새로 생기는 일",[["예전에 없던 직업을 찾아 소개함","evidence"],["사라진 직업의 까닭을 조사함","evidence"],["인공지능이 돕는 일과 사람이 할 일을 나눠 봄","evidence"],["앞으로도 필요한 능력을 골라 까닭을 적음","growth"]]],["본받고 싶은 사람",[["관심 분야의 인물이 걸어온 길을 정리함","evidence"],["그 사람이 겪은 실패를 찾아봄","evidence"],["본받고 싶은 습관 하나를 정함","growth"]]],["일과 삶의 가치",[["보람과 안정 가운데 무엇이 중요한지 말함","growth"],["친구와 가치 순서를 견주며 이야기함","community"],["일하고 싶은 모습을 글이나 그림으로 나타냄","growth"],["일하는 사람의 권리와 약속을 조사함","evidence"]]]],"subject":[["묻고 넓히기",[["수업 중 궁금한 점을 질문으로 적어 냄","community"],["조건을 바꾸면 어떻게 될지 물어봄","community"],["배운 내용을 생활 속 현상과 이어 말함","community"],["더 알아볼 주제를 스스로 정해 조사함","learning"],["선생님의 설명에서 빠진 경우를 물어봄","community"],["친구의 발표를 듣고 이어지는 질문을 함","community"],["질문의 답을 다음 시간에 찾아와 말함","learning"],["왜 그런지 까닭을 거듭 물어봄","community"]]],["생각 고치기",[["처음 생각이 틀렸음을 알고 고쳐 적음","growth"],["왜 그렇게 생각했는지 까닭을 적음","growth"],["친구의 반론을 듣고 생각을 바꿈","growth"],["틀린 문제의 까닭을 찾아 다시 풂","growth"],["자기 답과 친구 답의 다른 곳을 찾음","growth"],["실험 전 생각과 실험 뒤 생각을 나란히 적음","growth"],["헷갈린 두 개념의 차이를 표로 만듦","growth"]]],["근거 들어 쓰기",[["주장에 맞는 근거를 찾아 씀","evidence"],["근거가 약한 자료는 빼고 까닭을 적음","evidence"],["알 수 없는 점을 한계로 밝혀 적음","evidence"],["배운 개념을 넣어 까닭을 설명함","evidence"],["근거를 두 가지 넘게 들어 씀","evidence"],["자료의 숫자를 넣어 문장을 씀","evidence"],["반대 의견까지 적고 답을 함께 씀","evidence"]]],["설명과 발표",[["배운 내용을 자기 말로 설명함","community"],["모르는 친구에게 순서대로 알려 줌","community"],["그림이나 표를 그려 발표함","community"],["질문을 받고 근거를 들어 답함","community"],["어려운 말을 쉬운 예로 바꿔 설명함","community"],["발표 자료의 글을 줄이고 그림을 넣음","community"],["발표 시간을 재며 연습함","community"],["칠판에 과정을 써 가며 설명함","community"]]],["토의와 토론",[["상대의 말을 듣고 근거를 들어 답함","community"],["친구의 생각을 끌어내는 질문을 함","community"],["의견이 갈리면 견줄 기준을 내놓음","community"],["서로의 근거를 견줘 합의점을 찾음","community"],["상대의 말을 다시 정리해 확인한 뒤 답함","community"],["주제에서 벗어나면 처음 질문으로 돌아가자고 함","community"],["맡은 입장의 자료를 양쪽 모두 찾아봄","community"]]],["모둠 활동",[["모둠에서 역할을 나누자고 제안함","learning"],["모둠의 기록과 자료를 맡아 정리함","learning"],["설명을 놓친 모둠원에게 다시 알려 줌","community"],["맡은 부분을 끝내고 다른 부분을 살펴봄","learning"],["모둠원의 생각을 하나로 묶어 적음","community"],["재료와 시간을 확인하며 진행을 도움","learning"]]],["고쳐 쓰기",[["피드백을 받고 고쳐 다시 냄","growth"],["고치기 전과 뒤를 견줘 적음","growth"],["방법을 바꿔 다시 해 봄","learning"],["소리 내어 읽으며 어색한 곳을 고침","growth"],["평가 기준과 자기 글을 견주며 고침","growth"],["친구가 짚어 준 부분을 까닭과 함께 고침","growth"]]],["기록과 정리",[["수업마다 핵심과 궁금한 점을 적음","learning"],["개념이 이어지는 모습을 그림으로 정리함","learning"],["모아 둔 기록을 보며 복습함","learning"],["배운 내용을 한 쪽으로 간추림","learning"],["그림과 화살표로 차례를 나타냄","learning"],["중요한 정도에 따라 색을 나눠 표시함","learning"]]],["표현과 도구",[["복잡한 내용을 도표나 그림으로 바꿈","learning"],["디지털 도구로 자료를 만들고 출처를 적음","learning"],["여러 자료에서 필요한 것만 골라 씀","learning"],["표로 모은 값을 그래프로 바꿈","learning"],["짧은 영상이나 카드로 내용을 소개함","learning"],["검색어를 바꿔 가며 알맞은 자료를 찾음","learning"]]],["차근차근 익히기",[["단계별 학습지로 개념을 하나씩 익힘","evidence"],["직접 만지고 해 보는 활동에 끝까지 참여함","learning"],["도움을 받아 측정하고 결과를 적음","learning"],["학기 말에 핵심 용어를 자기 말로 설명함","growth"],["과제를 정해진 날에 냄","learning"],["모르는 문제에 표시해 두고 다시 봄","learning"],["쉬운 문제부터 풀며 단계를 올림","learning"],["풀이 과정을 빠짐없이 적음","learning"],["전에 틀린 유형을 다시 풀어 맞힘","growth"]]],["주제선택",[["궁금한 질문을 정하고 답을 찾아 결과물을 만듦","learning"],["발표 뒤 친구들의 의견을 듣고 고침","growth"],["결과물을 만든 까닭과 과정을 소개함","community"],["하고 싶은 주제를 몇 가지 적고 하나로 좁힘","learning"],["중간에 막힌 까닭을 적고 방법을 바꿈","learning"],["완성한 것을 친구가 써 보게 하고 의견을 들음","community"]]],["생활 속에서 찾기",[["집이나 학교에서 본 예를 들어 말함","community"],["뉴스에서 본 일을 배운 내용으로 설명함","community"],["배운 방법을 생활에서 써 보고 결과를 적음","learning"],["물건의 표시나 안내문에서 개념을 찾아냄","community"]]],["읽고 이해하기",[["자료에서 답이 되는 곳에 밑줄을 그음","evidence"],["제목과 그림을 보고 내용을 짐작함","evidence"],["문제의 조건을 하나씩 표시함","evidence"],["처음 보는 낱말의 뜻을 찾아 적음","evidence"]]],["예습과 복습",[["배울 내용을 미리 읽고 질문을 적어 옴","learning"],["수업 끝에 배운 것을 세 줄로 씀","learning"],["지난 시간 내용을 이어서 말함","learning"]]],["@국어",[["글의 중심 생각과 짜임을 찾아 요약함","evidence"],["인물의 마음이 바뀐 까닭을 장면에서 찾음","evidence"],["작품 속 갈등을 자기 경험과 견줘 말함","community"],["글쓴이의 관점을 짚어 가며 읽음","learning"],["시의 분위기를 만드는 낱말을 골라냄","evidence"],["글의 개요를 짜고 차례를 바꿔 봄","learning"],["인물이 되어 대사를 실감 나게 읽음","community"],["두 글의 관점을 견줘 정리함","evidence"],["겪은 일을 때와 장소가 드러나게 씀","evidence"],["매체마다 다른 표현을 찾아 말함","community"],["문장의 짜임을 나눠 표시함","learning"]]],["@수학",[["공식이 나온 과정을 스스로 따라가 봄","evidence"],["막히면 다른 방법으로 다시 풂","learning"],["풀이 과정을 단계별로 설명함","community"],["두 가지 풀이를 견줘 봄","community"],["문제의 뜻을 그림이나 표로 나타냄","evidence"],["반례를 들어 틀린 까닭을 설명함","community"],["답이 맞는지 거꾸로 확인함","learning"],["규칙을 찾아 식으로 나타냄","evidence"],["도형을 직접 접거나 그려 확인함","learning"],["생활 속 문제를 식으로 바꿔 풂","community"],["그래프가 변하는 모습을 말로 설명함","evidence"]]],["@영어",[["짝과 영어로 묻고 답함","community"],["틀려도 이어서 말함","learning"],["모르는 낱말의 뜻을 앞뒤 문장으로 짐작함","evidence"],["배운 표현을 넣어 글을 씀","learning"],["발음을 듣고 따라 하며 고침","learning"],["그림을 보고 문장을 이어 말함","learning"],["짧은 일기를 영어로 씀","learning"],["역할을 나눠 대화를 연습함","community"],["글의 순서를 맞추고 까닭을 말함","evidence"],["친구의 말을 듣고 되물어 뜻을 확인함","community"]]],["@사회 역사",[["한 사건을 여러 사람의 처지에서 살펴봄","evidence"],["통계나 사료를 근거로 주장함","community"],["지역의 문제를 찾아 해결 방법을 내놓음","community"],["당시의 배경과 이어 사건을 설명함","evidence"],["지도에서 위치를 찾고 특징을 말함","evidence"],["두 시대의 생활을 견줘 봄","evidence"],["그래프에서 달라진 때와 까닭을 찾음","evidence"],["주민과 시청 역할을 나눠 해결 방법을 의논함","community"],["사료에 쓰인 말의 뜻을 앞뒤로 짐작함","evidence"],["연표를 만들어 사건의 앞뒤를 정리함","learning"],["다른 문화의 까닭을 존중하며 설명함","community"]]],["@과학",[["같게 할 것과 다르게 할 것을 정해 실험을 계획함","learning"],["예상과 다른 값이 나오자 까닭을 찾아봄","learning"],["조건을 하나 더 바꿔 다시 실험함","learning"],["그래프의 단위와 축을 확인하고 값을 읽음","evidence"],["두 자료의 같은 점과 다른 점으로 결론을 냄","evidence"],["주장과 근거, 까닭을 나눠 보고서를 씀","evidence"],["센서나 모형을 만들어 확인함","learning"],["보안경과 장갑을 갖추고 안전하게 실험함","learning"],["같은 측정을 여러 번 하고 평균을 냄","learning"],["관찰한 사실과 자기 생각을 나눠 적음","evidence"],["현미경의 초점을 맞춰 본 모습을 그림","learning"],["입자 모형을 그려 변화를 설명함","evidence"],["전류와 전압을 재어 표로 정리함","learning"],["별이나 달의 모습을 날마다 그려 견줌","evidence"],["암석이나 식물을 기준을 세워 나눔","learning"],["실험 결과가 다른 모둠과 까닭을 이야기함","community"],["힘의 방향을 화살표로 나타냄","evidence"],["온도 변화를 일정한 시간마다 적음","learning"],["배운 원리로 생활용품의 구조를 설명함","evidence"]]],["@기술 가정 정보",[["생활에서 불편한 점을 찾아 설계함","learning"],["안전 수칙을 지키며 도구를 씀","learning"],["오류가 난 곳을 찾아 고치고 기록함","learning"],["정보가 믿을 만한지 가려냄","evidence"],["치수를 재고 도면에 옮겨 그림","learning"],["재료의 성질을 견줘 알맞은 것을 고름","learning"],["알고리즘을 순서도로 나타냄","evidence"],["프로그램을 작은 부분으로 나눠 확인함","learning"],["영양소를 생각해 한 끼 식단을 짬","learning"],["바느질이나 조리를 차례대로 해냄","learning"],["쓰고 난 도구를 닦아 제자리에 둠","learning"]]],["@음악 미술 체육",[["같은 동작이나 마디를 되풀이해 익힘","learning"],["친구와 박자나 동작을 맞춤","community"],["서툰 친구를 기다려 주고 함께 연습함","community"],["규칙을 지키며 끝까지 참여함","learning"],["자기만의 느낌을 살려 표현함","evidence"],["작품을 보고 느낌과 까닭을 말함","evidence"],["악보의 셈여림을 살려 연주함","learning"],["밑그림을 여러 장 그려 하나를 고름","learning"],["준비 운동을 빠짐없이 함","learning"],["경기 작전을 함께 짜고 자리를 바꿔 줌","community"],["기록을 재며 연습 방법을 바꿈","growth"],["색을 섞어 원하는 느낌을 찾음","learning"],["친구의 동작을 보고 도움말을 건넴","community"]]],["@도덕",[["두 가치가 부딪히는 까닭을 설명함","evidence"],["상대의 처지에서 생각한 점을 말함","community"],["실천할 일을 정하고 해 본 결과를 적음","growth"],["사례에서 문제가 되는 행동을 찾아냄","evidence"],["자기 경험을 들어 의견을 말함","community"]]],["@한문 외국어",[["한자의 뜻을 나눠 낱말의 뜻을 짐작함","evidence"],["글자의 획순을 지켜 또박또박 씀","learning"],["성어를 생활의 예와 이어 말함","community"],["새로 배운 인사말로 짝과 대화함","learning"],["우리 문화와 다른 점을 찾아 소개함","evidence"]]]]};
 var SC_SUBJ=[[/국어|문학|독서/,'@국어'],[/수학/,'@수학'],[/영어/,'@영어'],[/도덕|윤리/,'@도덕'],[/한문|한자|중국어|일본어|외국어/,'@한문 외국어'],[/사회|역사|지리/,'@사회 역사'],[/과학|물리|화학|생명|지구/,'@과학'],[/기술|가정|정보/,'@기술 가정 정보'],[/음악|미술|체육|스포츠|예술/,'@음악 미술 체육']];
 var scTab={};
+/* 선생님이 직접 등록한 장면 (영역별, 교과세특은 과목별) */
+var MYSC_KEY='rw-myscenes-v1',MYG='내 장면',mySc=myFix((function(){try{return JSON.parse(localStorage.getItem(MYSC_KEY)||'{}')}catch(e){return {}}})());
+function myClean(v){return String(v||'').replace(/[()\n\r]/g,' ').replace(/\s+/g,' ').trim().replace(/[.]$/,'').slice(0,80)}
+function myFix(o){var r={};if(o&&typeof o==='object')Object.keys(o).forEach(function(k){if(Array.isArray(o[k])){var l=uniq(o[k].map(myClean));if(l.length)r[k]=l}});return r}
+function mySave(){try{localStorage.setItem(MYSC_KEY,JSON.stringify(mySc))}catch(e){}}
+function myList(){return mySc[recKey(activeSec)]||[]}
+function myKey(){return activeSec==='subject'?'learning':'evidence'}
+function scAll(){var o=myList().slice(),seen={};o.forEach(function(x){seen[x]=1});(SCENES[activeSec]||[]).forEach(function(g){g[1].forEach(function(x){if(!seen[x[0]]){seen[x[0]]=1;o.push(x[0])}})});return o}
 function scGroups(){
-  var L=SCENES[activeSec]||[];if(activeSec!=='subject')return L;
+  var L=SCENES[activeSec]||[],my=myList(),mg=my.length?[[MYG,my.map(function(x){return [x,myKey()]})]]:[];if(activeSec!=='subject')return mg.concat(L);
   var m=SC_SUBJ.filter(function(x){return x[0].test(subj())})[0],own=m?L.filter(function(g){return g[0]===m[1]}):[];
-  return own.concat(L.filter(function(g){return g[0].charAt(0)!=='@'}));
+  return mg.concat(own,L.filter(function(g){return g[0].charAt(0)!=='@'}));
 }
 function scName(g){return g[0].charAt(0)==='@'?g[0].slice(1).replace(/ /g,'·'):g[0]}
 function scBoxes(s){return activeSec==='subject'?curCards.map(function(c,i){return {k:c.type,t:c.text,i:i}}):FIELDS.map(function(k){return {k:k,t:rec(s)[k]||''}})}
 /* 고른 장면은 ‘장면 (언제·무엇을)’ 한 줄로 저장한다 */
-function scFind(s,txt){
-  var out=null;scBoxes(s).some(function(b){return b.t.split('\n').some(function(l,j){var i=l.indexOf(txt);if(i<0)return false;
-    var m=l.trim().match(/^(.*?)(?: \(([^()]*)\))?[.]?$/),pure=!!m&&m[1]===txt;out={b:b,j:j,pure:pure,d:pure?(m[2]||''):'',raw:l};return true})});return out;
+function scParse(l){var m=l.trim().match(/^(.*?)(?: \(([^()]*)\))?[.]?$/);return m?[m[1],m[2]||'']:[l.trim(),'']}
+function scFind(s,txt,bx){
+  var out=null,loose=null,known=null;
+  (bx||scBoxes(s)).some(function(b){return b.t.split('\n').some(function(l,j){if(l.indexOf(txt)<0)return false;var p=scParse(l);
+    if(p[0]===txt){out={b:b,j:j,pure:true,d:p[1],raw:l};return true}
+    if(!loose){known=known||scAll();if(known.indexOf(p[0])<0)loose={b:b,j:j,pure:false,d:'',raw:l}}
+    return false})});return out||loose;
 }
 function scWrite(s,b,v){
   if(activeSec==='subject'){curCards[b.i].text=v;commitCards();var ta=$('#cardlist').querySelectorAll('.card')[b.i];ta=ta&&ta.querySelector('textarea');if(ta)ta.value=v}
@@ -2362,7 +2389,7 @@ function scToggle(txt,k){
 function scPaint(){
   var s=cur(),box=$('#scin');if(!s||!SCENES[activeSec]){$('#scbox').hidden=true;return}
   $('#scbox').hidden=false;var G=scGroups(),on=Math.min(scTab[activeSec]||0,G.length-1);box.innerHTML='';
-  var picked=[],seen={};(SCENES[activeSec]).forEach(function(g){g[1].forEach(function(x){if(seen[x[0]])return;seen[x[0]]=1;var f=scFind(s,x[0]);if(f)picked.push([x[0],f])})});
+  var picked=[];scAll().forEach(function(x){var f=scFind(s,x);if(f)picked.push([x,f])});
   $('#sccnt').textContent=picked.length?picked.length+'개 고름':'';
   var qs=$('#sc-q').value.trim().split(/\s+/).filter(Boolean),tb=document.createElement('div');tb.className='extabs';tb.setAttribute('role','group');tb.setAttribute('aria-label','장면 종류');tb.hidden=qs.length>0;
   G.forEach(function(g,i){var b=document.createElement('button'),n=g[1].filter(function(x){return scFind(s,x[0])}).length;b.type='button';b.className='extab'+(i===on?' on':'');b.setAttribute('aria-pressed',i===on?'true':'false');b.textContent=scName(g)+(n?' '+n:'');b.addEventListener('click',function(){scTab[activeSec]=i;scPaint();var q=$('#scin').querySelectorAll('.extab')[i];if(q)q.focus({preventScroll:true})});tb.appendChild(b)});
@@ -2384,7 +2411,22 @@ function scPaint(){
     if(picked.length>5){var w=document.createElement('p');w.className='note';w.textContent='장면이 많으면 나열하는 글이 됩니다. 이 학생을 가장 잘 보여 주는 서너 개만 남기는 것이 좋습니다.';box.appendChild(w)}
   }
 }
-function scBare(s){var o=[];(SCENES[activeSec]||[]).forEach(function(g){g[1].forEach(function(x){var r=rec(s),t=activeSec==='subject'&&r.cards?r.cards.map(function(c){return c.text}).join('\n'):FIELDS.map(function(k){return r[k]||''}).join('\n');if(t.split('\n').some(function(l){return l.trim().replace(/[.]$/,'')===x[0]}))o.push(x[0])})});return o}
+/* 그대로 고른 장면 줄 (괄호 안에 덧붙인 말까지 같은 것을 세기 위해 줄 전체를 돌려준다) */
+function scBare(s){var K=scAll(),o=[];recBoxes(s).forEach(function(b){b.t.split('\n').forEach(function(l){l=l.trim().replace(/[.]$/,'');if(l&&o.indexOf(l)<0&&K.indexOf(scParse(l)[0])>=0)o.push(l)})});return o}
+/* 화면에 띄우지 않은 학생의 기록을 읽고 쓴다 (반 전체 입력, 합치기) */
+function recCards(r){return (r.cards&&r.cards.length)?r.cards:cardsFromFields(r)}
+function recBoxes(s){var r=rec(s);return activeSec==='subject'?recCards(r).map(function(c,i){return {k:c.type,t:c.text||'',i:i}}):FIELDS.map(function(k){return {k:k,t:r[k]||''}})}
+function putCards(r,L){r.cards=L;FIELDS.forEach(function(k){r[k]=L.filter(function(c){return c.type===k&&(c.text||'').trim()}).map(function(c){return c.text.trim()}).join('\n')})}
+function recAdd(s,k,line){
+  var r=recW(s);
+  if(activeSec==='subject'){var L=recCards(r).slice(),c=L.filter(function(x){return x.type===k})[0]||L.filter(function(x){return !(x.text||'').trim()})[0];if(!c){c=newCard(k);L.push(c)}if(!(c.text||'').trim())c.type=k;c.on=true;c.text=((c.text||'').trim()?c.text.replace(/\s+$/,'')+'\n':'')+line;putCards(r,L)}
+  else r[k]=((r[k]||'').trim()?r[k].replace(/\s+$/,'')+'\n':'')+line;
+}
+function recDrop(s,f){
+  var r=recW(s),a=f.b.t.split('\n');a.splice(f.j,1);
+  if(activeSec==='subject'){var L=recCards(r).slice();L[f.b.i].text=a.join('\n');if(!L[f.b.i].text.trim()&&L.length>1)L.splice(f.b.i,1);putCards(r,L)}
+  else r[f.b.k]=a.join('\n');
+}
 function scHint(s){return /[함음임됨움듦풂남짐봄줌둠] \([^()]+\)/.test(recText(s))?'※ 장면 뒤 괄호는 그 일이 있었던 때나 상황입니다. 괄호를 그대로 쓰지 말고 문장 안에 풀어 씁니다(예: 의자를 정리함 (실험 뒤) → 실험 뒤 의자를 정리함).':''}
 $('#grid4').addEventListener('focusout',function(){setTimeout(scPaint,0)});$('#cardlist').addEventListener('focusout',function(e){if(e.target.tagName==='TEXTAREA')setTimeout(scPaint,0)});
 $('#sc-q').addEventListener('input',scPaint);
@@ -3632,7 +3674,7 @@ function bkMsg(m,err){var e=$('#bk-msg');e.className='note'+(err?' err':'');e.te
 function two(n){return ('0'+n).slice(-2)}
 $('#bk-save').addEventListener('click',function(){
   var d=new Date(),stamp=d.getFullYear()+'-'+two(d.getMonth()+1)+'-'+two(d.getDate())+'_'+two(d.getHours())+two(d.getMinutes());
-  var data={app:'saenggibu-helper',version:1,savedAt:d.toISOString(),subject:subj(),limits:LIM,plan:plan,students:students,me:me};
+  var data={app:'saenggibu-helper',version:1,savedAt:d.toISOString(),subject:subj(),limits:LIM,plan:plan,students:students,me:me,scenes:mySc};
   try{
     var blob=new Blob([JSON.stringify(data)],{type:'application/json'});
     var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='생기부작업저장_'+stamp+'.json';
@@ -3641,6 +3683,41 @@ $('#bk-save').addEventListener('click',function(){
     bkMsg('학생 '+students.length+'명의 작업을 파일로 저장했습니다. 다운로드 폴더를 확인하세요. API 키는 포함되지 않습니다.');
   }catch(e){bkMsg('파일 저장에 실패했습니다: '+(e.message||e),true)}
 });
+/* 합치기: 같은 학생이면 없는 줄만 보태고, 이미 있는 글과 선택은 건드리지 않는다 */
+function mergeLines(a,b){
+  var L=String(a||'').split('\n').filter(function(x){return x.trim()}),n=0,bare=function(x){return x.trim().replace(/[.]$/,'')};
+  String(b||'').split('\n').forEach(function(x){if(!x.trim())return;var v=bare(x),i;
+    if(L.some(function(y){return bare(y)===v||bare(y).indexOf(v+' (')===0}))return;
+    i=L.map(bare).findIndex(function(y){return v.indexOf(y+' (')===0});if(i>=0)L[i]=x;else L.push(x);n++});
+  return {t:n?L.join('\n'):String(a||''),n:n};
+}
+function mergeRec(a,b,sub){
+  var n=0,m=mergeLines(a.memo,b.memo);if(m.n){a.memo=m.t;n++}
+  if(sub){var L=recCards(a).slice(),had=L.map(function(c){return c.text||''}).join('\n'),add=0;
+    recCards(b).forEach(function(c){if(!(c.text||'').trim())return;var same=L.filter(function(x){return x.type===c.type})[0],r;
+      var fresh=c.text.split('\n').filter(function(l){return l.trim()&&mergeLines(had,l).n}).join('\n');if(!fresh)return;
+      if(same){r=mergeLines(same.text,fresh);same.text=r.t}else L.push({id:uid(),type:c.type||'free',w:c.w||'normal',on:c.on!==false,text:fresh});had+='\n'+fresh;add++});
+    if(add){putCards(a,L.filter(function(c){return (c.text||'').trim()}));n++}}
+  else FIELDS.forEach(function(k){var r=mergeLines(a[k],b[k]);if(r.n){a[k]=r.t;n++}});
+  if(!(a.officer||'').trim()&&(b.officer||'').trim()){a.officer=b.officer;n++}
+  (b.picks||[]).forEach(function(id){if(!plan.items.some(function(x){return x.id===id}))return;a.picks=a.picks||[];if(a.picks.indexOf(id)<0&&a.picks.length<MAXPICK){a.picks.push(id);n++}});
+  if(!(a.result||'').trim()&&(b.result||'').trim()){a.result=b.result;n++}
+  return n;
+}
+function mergeStu(L){
+  var o={up:0,add:0},nm=function(s){return (s.name||'').trim()},num=function(v){v=String(v==null?'':v).trim();return /^\d+$/.test(v)?String(+v):v};
+  JSON.parse(JSON.stringify(L)).forEach(function(b){
+    if(!b||typeof b!=='object'||isExample(b))return;
+    var c=students.filter(function(a){return (a.sub||'')===(b.sub||'')&&nm(a)===nm(b)&&num(a.no)===num(b.no)&&num(a.cls)===num(b.cls)});
+    if(!nm(b)&&!num(b.no))c=[];
+    if(!c.length){if(!nm(b)&&!num(b.no)&&!JSON.stringify([b.memo,b.evidence,b.learning,b.community,b.growth]).replace(/[\[\]",nul]/g,''))return;if(!b.id||students.some(function(a){return a.id===b.id}))b.id=uid();students.push(b);o.add++;return}
+    var a=c[0],n=mergeRec(a,b,false);
+    TRAITS.forEach(function(t){var x=tr(b,t.k);if(x.lv&&!tr(a,t.k).lv){if(!a.traits)a.traits={};a.traits[t.k]=x;n++}});
+    Object.keys(b.rec||{}).forEach(function(k){if(!a.rec)a.rec={};if(!a.rec[k]){a.rec[k]=b.rec[k];n++}else n+=mergeRec(a.rec[k],b.rec[k],k.indexOf('subject::')===0)});
+    if(n)o.up++;
+  });
+  if(o.add)sortStudents();return o;
+}
 $('#bk-load').addEventListener('click',function(){if(busy){bkMsg('초안 생성 중에는 불러올 수 없습니다.',true);return}$('#bk-file').click()});
 $('#bk-file').addEventListener('change',function(e){
   var f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
@@ -3651,7 +3728,7 @@ $('#bk-file').addEventListener('change',function(e){
     try{data=JSON.parse(fr.result)}catch(x){bkMsg('작업 저장 파일이 아닙니다. ‘작업 저장 (파일)’로 만든 .json 파일을 선택하세요.',true);return}
     if(!data||data.app!=='saenggibu-helper'||!Array.isArray(data.students)){bkMsg('이 앱의 작업 저장 파일이 아닙니다.',true);return}
     var apply=function(){
-      students=data.students;migrateSubject();
+      takeSc();students=data.students;migrateSubject();
       if(data.plan&&Array.isArray(data.plan.items)){plan=data.plan;savePlan()}
       if(data.limits)Object.keys(LIM).forEach(function(k){var v=data.limits[k];if(v&&v.min>=0&&v.max>v.min&&v.max<=3000)LIM[k]={min:v.min,max:v.max}});fixLimits();
       if(data.me&&!meHas()){me=meFix(data.me);meSave()}
@@ -3662,10 +3739,15 @@ $('#bk-file').addEventListener('change',function(e){
       showSection(id);
       bkMsg('불러왔습니다. 학생 '+students.length+'명 (저장 시각 '+(data.savedAt?new Date(data.savedAt).toLocaleString('ko-KR'):'알 수 없음')+')');
     };
+    function takeSc(){var o=myFix(data.scenes),ch=false;Object.keys(o).forEach(function(k){var n=uniq((mySc[k]||[]).concat(o[k]));if(n.length!==(mySc[k]||[]).length){mySc[k]=n;ch=true}});if(ch)mySave()}
     if(!students.length){apply();return}
-    var box=$('#bk-msg');box.className='note err';box.textContent='지금 작업(학생 '+students.length+'명)이 파일 내용(학생 '+data.students.length+'명)으로 바뀝니다. ';
-    var ok=document.createElement('button'),no=document.createElement('button');
-    ok.type=no.type='button';ok.textContent='파일 내용으로 바꾸기';no.textContent='취소';
+    var box=$('#bk-msg');box.className='note err';box.textContent='';
+    var ok=document.createElement('button'),no=document.createElement('button'),mg=document.createElement('button');
+    box.textContent='지금 작업(학생 '+students.length+'명)이 있습니다. 파일(학생 '+data.students.length+'명)의 메모와 관찰 기록만 보태려면 ‘합치기’, 지금 작업을 버리려면 ‘바꾸기’를 누르세요. ';
+    ok.type=no.type=mg.type='button';mg.textContent='합치기';ok.textContent='파일 내용으로 바꾸기';no.textContent='취소';
+    mg.addEventListener('click',function(){takeSc();if(!plan.items.length&&data.plan&&Array.isArray(data.plan.items)){plan=data.plan;savePlan()}var n=mergeStu(data.students);saveNow();dirty=true;bkStat();var keep=sel;ensureSel();if(students.some(function(x){return x.id===keep}))sel=keep;renderList();loadEditor();
+      bkMsg('합쳤습니다. 기록이 늘어난 학생 '+n.up+'명, 새로 넣은 학생 '+n.add+'명'+(n.up||n.add?'':' (새 내용 없음)')+'. 이미 써 둔 글은 그대로 두었습니다.')});
+    box.appendChild(mg);box.appendChild(document.createTextNode(' '));
     ok.addEventListener('click',apply);no.addEventListener('click',function(){bkMsg('')});
     box.appendChild(ok);box.appendChild(document.createTextNode(' '));box.appendChild(no);
   };
