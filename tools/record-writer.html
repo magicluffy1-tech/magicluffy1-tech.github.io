@@ -749,7 +749,7 @@ li.err .fc-lv{color:var(--bad)} li.warn .fc-lv{color:var(--warn)} li.info .fc-lv
       <p class="note" style="margin:8px 0 0"><span id="fc-planinfo"></span> 다른 탭에서 결과를 고쳤다면 <button type="button" class="fc-sm" id="fc-reload">다시 불러오기</button></p>
     </div>
     <div id="fc-src-file" hidden>
-      <p class="note" style="margin:0 0 8px">자율·자치활동, 진로활동 특기사항(나이스 업로드 양식)과 나이스 출력물(동아리활동 학생부 자료, 수상경력, 봉사활동, 독서활동, 자유학기활동, 세부능력 및 특기사항, 행동특성 및 종합의견)을 함께 올릴 수 있습니다. 여러 반 파일도 한꺼번에 됩니다. 파일은 이 브라우저 안에서만 처리됩니다.</p>
+      <p class="note" style="margin:0 0 8px">자율·자치활동, 진로활동 특기사항(나이스 업로드 양식)과 나이스 출력물(창의적체험활동상황, 동아리활동 학생부 자료, 수상경력, 봉사활동, 독서활동, 자유학기활동, 세부능력 및 특기사항, 행동특성 및 종합의견)을 함께 올릴 수 있습니다. 여러 반 파일도 한꺼번에 됩니다. 파일은 이 브라우저 안에서만 처리됩니다.</p>
       <div id="fc-drop"><b>엑셀 파일을 여기로 끌어다 놓거나</b> <button type="button" id="fc-pick">파일 선택</button><input type="file" id="fc-file" accept=".xlsx,.xls,.csv" multiple hidden></div>
       <div class="fc-files" id="fc-files"></div>
     </div>
@@ -3963,8 +3963,11 @@ var FC=(function(){
       const g=`${e.grade}|${e.cls}|${e.hak}`,n=(ctx.hakStu[g]||new Set()).size,mine=ctx.stuSub[stuKey(e)+'|'+e.hak]||new Set();
       for(const [sj,c] of ctx.fsub[g]||[])if(c>=2&&c>=n/2&&!mine.has(sj))add('err','free-miss-'+sj,'자유학기 세특 누락',`${e.hak}학년 자유학기 과목 ‘${sj}’ 세특이 없음(다른 학생 ${c}명은 있음). 자유학기는 모든 학생 입력, 불참이면 사유 입력`);
     }
+    if(e.noClub)add('warn','noclub','동아리명 확인','‘(동아리명)’으로 시작하지 않아 부서를 나누지 못함');
+    if(e.hourGap)add('warn','club-hours','동아리 시간 합계 확인',`부서별 시간을 더하면 ${e.hourGap[0]}시간인데 이수시간은 ${e.hourGap[1]}시간`);
     if(e.noSubj)add('warn','nosubj','과목명 확인','‘과목명: 내용’ 형식의 과목명을 찾지 못함');
     if(e.kind==='free'&&e.hours===0&&!t.trim())add('err','free-0','이수시간 0 사유 없음','이수시간이 0이면 ‘순회교육으로 활동 내용이 없음.’ 등 사유 입력');
+    if(!t.trim()&&e.type==='자율동아리'){add('info','auto-empty','자율동아리 설명 없음','동아리명만 있음. 필요하면 30자 이내의 간단한 설명을 넣음');return fin(I)}
     if(!t.trim()&&e.src==='file'&&e.hak!=null&&e.hak!==''&&e.hak===e.grade){add('warn','empty-now','올해 내용 미입력',`${e.hak}학년 내용이 아직 비어 있음`);return fin(I)}
 
     if(!t.trim()){
@@ -3977,11 +3980,11 @@ var FC=(function(){
       if(e.type.includes('청소년단체')&&t.trim())add('err','club-youth','청소년단체 특기사항','청소년단체는 단체명만 입력하고 특기사항은 입력 불가',0,t.length);
       if(e.type.includes('방과후')&&t.trim())add('err','club-after','정규 외 스포츠클럽 특기사항','교육과정 외 학교스포츠클럽은 클럽명만 입력, 특기사항 불가',0,t.length);
       if(e.type==='자율동아리'){
-        const n=ctx.autoClub[stuKey(e)]||0;
+        const n=ctx.autoClub[stuKey(e)+'|'+(e.hak||'')]||0;
         if(n>1)add('err','club-auto-n','자율동아리 2개 이상',`이 학생에게 자율동아리가 ${n}개 입력됨. 학년당 1개만 입력 가능`);
         if(t.trim().length>30)add('warn','club-auto-len','자율동아리 소개 30자 초과','자율동아리는 30자 이내 소개만 입력',0,t.length);
       }
-      if(e.joined)add('info','joined','출력물에서 나뉜 문장 이어 붙임','쪽 넘김으로 두 줄에 나뉘어 있던 문장을 하나로 합쳐 점검함');
+      if(e.joined&&!e.ce)add('info','joined','출력물에서 나뉜 문장 이어 붙임','쪽 넘김으로 두 줄에 나뉘어 있던 문장을 하나로 합쳐 점검함');
     }
     if(!t.trim())return fin(I);
 
@@ -3995,7 +3998,7 @@ var FC=(function(){
       if(j<0)continue;const jg=jong(t[j]);
       if(jg>=0&&jg!==16&&jg!==10)add('warn','end','명사형 종결 아님','문장은 ‘~함.’, ‘~임.’ 같은 명사형 어미로 끝내야 함',wordStart(t,j),i+1);
     }
-    if(!/\.\s*$/.test(mk)){const s=t.trimEnd();add('warn','noperiod','마지막 마침표 없음','문장 끝에 마침표가 없음',Math.max(0,s.length-6),s.length,[{label:'마침표 붙이기',apply:x=>x.trimEnd()+'.'}])}
+    if(e.type!=='자율동아리'&&!/\.\s*$/.test(mk)){const s=t.trimEnd();add('warn','noperiod','마지막 마침표 없음','문장 끝에 마침표가 없음',Math.max(0,s.length-6),s.length,[{label:'마침표 붙이기',apply:x=>x.trimEnd()+'.'}])}
     {const re=/ {2,}/g;let m;while((m=re.exec(t)))add('warn','space2','이중 공백','공백이 두 칸 이상',m.index,m.index+m[0].length,[{label:'한 칸으로',apply:x=>x.replace(/ {2,}/g,' ')}])}
     if(/^\s|\s$/.test(t.replace(/\n/g,'x')))add('info','trim','앞뒤 공백','문장 앞이나 끝에 공백이 있음',null,null,[{label:'정리',apply:x=>x.trim()}]);
     {const re=/\s+\.|\.{2,}/g;let m;while((m=re.exec(t)))add('warn','dot','마침표 표기','마침표 앞 공백 또는 마침표 중복',m.index,m.index+m[0].length,[{label:'고치기',apply:x=>x.replace(/\s+\./g,'.').replace(/\.{2,}/g,'.')}])}
@@ -4045,7 +4048,8 @@ var FC=(function(){
     if(e.name&&e.name.length>=2){const i=t.indexOf(e.name);if(i>=0)add('warn','selfname','학생 이름 포함','특기사항에 학생 본인 이름을 쓰지 않음',i,i+e.name.length)}
 
     for(const ev of extractEvents(t)){
-      const pl=ctx.plan[ev.name.replace(/\s/g,'')];
+      let pl=ctx.plan[ev.name.replace(/\s/g,'')];
+      if(pl&&+e.year){pl=pl.filter(d=>{const x=parseOne(d);return x&&syOf(x)===+e.year});if(!pl.length)pl=null}   // 지난 학년 기록은 올해 계획표와 견주지 않음
       if(pl&&!pl.includes(ev.date)){add('err','plan-date','활동 계획표 날짜와 다름',`활동 계획표의 ‘${ev.name}’ 날짜는 ${pl.join(', ')}`,ev.ds,ev.de,pl.slice(0,2).map(d=>({label:`${d}로`,apply:x=>x.slice(0,ev.ds)+d+x.slice(ev.de)})));continue}
       const g=ctx.events[`${e.grade}|${e.year}|${e.area}|${ev.name}`];if(!g)continue;
       const [top,topN]=Object.entries(g).sort((a,b)=>b[1]-a[1])[0];
@@ -4079,7 +4083,7 @@ var FC=(function(){
     for(const it of plan.items||[]){if(isContest(it))continue;const d=itemDate(it);if(!/^\d{4}\.\d{2}\.\d{2}\.$/.test(d))continue;const k=String(it.name||'').replace(/\s/g,'');if(!k)continue;(ctx.plan[k]??=[]);if(!ctx.plan[k].includes(d))ctx.plan[k].push(d)}
     for(const e of list){
       (ctx.classNames[`${e.grade}-${e.cls}`]??=new Set()).add(e.name);
-      if(e.type==='자율동아리')ctx.autoClub[stuKey(e)]=(ctx.autoClub[stuKey(e)]||0)+1;
+      if(e.type==='자율동아리'){const k=stuKey(e)+'|'+(e.hak||'');ctx.autoClub[k]=(ctx.autoClub[k]||0)+1}
       if(+e.year)ctx.year=+e.year;
       if(e.kind&&!['prose','free'].includes(e.kind))continue;
       for(const ev of extractEvents(e.text)){const g=(ctx.events[`${e.grade}|${e.year}|${e.area}|${ev.name}`]??={});g[ev.date]=(g[ev.date]||0)+1}
@@ -4212,6 +4216,39 @@ var FC=(function(){
         else if(t&&last&&last.name===cur.name){last.text+=t;last.joined=true}
       }
       return {meta:{kind:'print',area:'행동특성 및 종합의견',grade:cg,cls},entries:out};
+    }
+    if(/창의적\s*체험/.test(title)){
+      /* 영역마다 한 줄. 쪽이 바뀌면 번호·성명·학년·영역을 다시 적고 잘린 글을 잇는다. 진로활동은 희망분야 줄 다음에 글이 온다 */
+      const H=headerMap(rows,['번호','성명','학년']);if(!H)return null;
+      const cE=H.col('영역'),cG=H.col('시간'),cT=H.col('특기사항'),L=[];if(cE<0||cT<0)return null;
+      let cur=null,hak='',b=null;
+      for(let i=H.h+1;i<rows.length;i++){const r=rows[i];if(isNoise(r,H.labels))continue;
+        const nm=str(r[H.col('성명')]).trim(),no=num(r[H.col('번호')]),hk=num(r[H.col('학년')]),ar=str(r[cE]).trim(),t=str(r[cT]);
+        if(nm){if(!cur||cur.name!==nm||(no!==''&&cur.no!==no)){hak='';b=null}cur=who(nm,no)}
+        if(!cur)continue;if(hk!==''&&hk!==hak){hak=hk;b=null}
+        const same=b&&(!ar||b.area===ar);
+        if(ar&&!same){b={no:cur.no,name:cur.name,hak,area:ar,text:'',hope:null,hours:'',parts:0,rows:0};L.push(b)}
+        if(!b)continue;if(cG>=0&&num(r[cG])!=='')b.hours=num(r[cG]);
+        if(t.trim()==='희망분야'){const v=r.slice(cT+1).map(c=>str(c).trim()).find(Boolean)||'';if(!b.hope)b.hope=v;continue}
+        if(!t)continue;
+        if(b.area.includes('동아리')&&b.text&&(!ar||/^\s*\([^()\n]{1,30}\s:\s[^()\n]{1,20}\)/.test(t)))b.text+='\n'+t;   // 자율동아리는 같은 영역 안의 새 칸 (쪽 맨 위에 올 때도 있음)
+        else{if(ar&&b.text)b.parts++;b.text+=t}
+      }
+      const CH=/^\s*\(([^()\n]{1,40})\)(?:\((\d+)시간\))?\s*/;
+      for(const x of L){
+        const o={hak:x.hak,year:yearOf(cg,x.hak),no:x.no,name:x.name,joined:x.parts>0,ce:true},g=x.hak+'학년';
+        if(!x.area.includes('동아리')){out.push(mkE({...o,area:x.area,dept:g,text:x.text.trim(),hope:/진로/.test(x.area)?str(x.hope):null}));continue}
+        const S=[];let sum=0,all=true;
+        for(const line of x.text.split('\n')){if(!line.trim())continue;const m=line.match(CH);
+          if(m){const [nm,kd]=m[1].split(/\s+:\s+/),type=kd||'동아리활동';if(type!=='자율동아리'){if(m[2])sum+=+m[2];else all=false}
+            S.push(mkE({...o,area:'동아리활동',type,dept:g+' · '+nm.trim(),text:line.slice(m[0].length).trim()}))}
+          else if(S.length){const p=S[S.length-1];p.text+=(p.text?' ':'')+line.trim()}
+          else{all=false;S.push(mkE({...o,area:'동아리활동',type:'동아리활동',dept:g+' · 부서명 없음',text:line.trim(),noClub:true}))}}
+        if(!S.length)S.push(mkE({...o,area:'동아리활동',type:'동아리활동',dept:g,text:''}));
+        if(all&&x.hours!==''&&sum!==x.hours)S[0].hourGap=[sum,x.hours];
+        out.push(...S);
+      }
+      return out.length?{meta:{kind:'print',area:'창의적체험활동상황',grade:cg,cls},entries:out}:null;
     }
     if(/세부능력/.test(title)){
       const H=headerMap(rows,['번호','성명','학년']);if(!H)return null;
