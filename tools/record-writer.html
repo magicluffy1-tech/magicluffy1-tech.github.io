@@ -1397,7 +1397,7 @@ function stiffMsgs(t){
   if(h.total>stiffLimit(t))r.push('딱딱한 말투 '+h.total+'곳(‘'+h.slice().sort(function(a,b){return b.n-a.n}).slice(0,3).map(function(x){return x.k}).join('’, ‘')+'’): 해설을 빼고 학생이 한 행동으로 문장을 끝내기');
   ss.forEach(function(x){var e=(x.replace(/[.\s]+$/,'').match(/[가-힣]+$/)||[''])[0];if(e.length>1)end[e]=(end[e]||0)+1});
   Object.keys(end).forEach(function(k){if(end[k]>=3||(end[k]===2&&/보임|돋보임|기대됨|있음|보여줌/.test(k)))dup.push(k)});
-  if(dup.length)r.push('문장 끝 반복: ‘'+dup.slice(0,2).join('’, ‘')+'’로 끝나는 문장이 여러 개임');
+  if(dup.length)r.push('문장 끝 반복: ‘'+dup.slice(0,2).join('’, ‘')+'’으로 끝나는 문장이 여러 개임');
   var lg=ss.filter(function(x){return len(x)>110}).length;
   if(lg)r.push('110자가 넘는 긴 문장 '+lg+'개: 둘로 나누기');
   return r;
