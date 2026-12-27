@@ -1042,7 +1042,16 @@ function fmt(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,',')}
 var saveT;
 var dirty=false,lastBk='';
 function bkStat(){var e=document.getElementById('bk-stat');if(e)e.textContent=lastBk?('마지막 파일 저장 '+lastBk+(dirty?' · 이후 변경 있음':' · 변경 없음')):(dirty?'아직 파일로 저장하지 않았습니다':'')}
-function save(){dirty=true;bkStat();clearTimeout(saveT);saveT=setTimeout(function(){try{localStorage.setItem(STU_KEY,JSON.stringify(students))}catch(e){}},250)}
+function saveNow(){
+  clearTimeout(saveT);saveT=null;
+  try{localStorage.setItem(STU_KEY,JSON.stringify(students));if(saveBad){saveBad=false;bkMsg('')}}
+  catch(e){if(!saveBad){saveBad=true;bkMsg('이 브라우저에 저장하지 못했습니다(저장 공간 부족 또는 시크릿 창). 창을 닫기 전에 ‘작업 저장 (파일)’을 눌러 주세요.',true)}}
+}
+var saveBad=false;
+function save(){dirty=true;bkStat();clearTimeout(saveT);saveT=setTimeout(saveNow,250)}
+/* 고치자마자 창을 닫거나 다른 앱으로 넘어가도 마지막 글이 남게 */
+['pagehide','visibilitychange'].forEach(function(n){(n==='pagehide'?window:document).addEventListener(n,function(){if(saveT)saveNow()})});
+window.addEventListener('storage',function(e){if(e.key===STU_KEY)bkMsg('다른 창에서도 이 앱을 쓰고 있습니다. 글이 서로 덮어써질 수 있으니 한 창만 남기고 새로고침해 주세요.',true)});
 function loadStudents(){try{students=JSON.parse(localStorage.getItem(STU_KEY)||'[]')||[]}catch(e){students=[]}migrateSubject()}
 /* 행동특성·자율자치·진로는 공통 명단(s.sub 없음), 교과세특은 과목별 별도 명단(s.sub=과목명) */
 function scopeFor(sec){
@@ -1883,8 +1892,13 @@ function maskText(txt,s,force){
   students.forEach(function(x){add(x.name,false)});if(cur)add(cur,true);
   var keys=Object.keys(names).sort(function(a,b){return b.length-a.length});
   var out=txt;
-  var PJ={'이가':'이','이는':'은','이와':'과','이를':'을','이의':'의','이도':'도','이에게':'에게','이한테':'에게','은':'은','는':'은','이':'이','가':'이','을':'을','를':'을','과':'과','와':'과','이랑':'이랑','랑':'이랑','의':'의','도':'도','에게':'에게','한테':'에게','에':'에'};
-  if(keys.length)out=out.replace(new RegExp('('+keys.map(escRe).join('|')+')(이랑|이에게|이한테|이가|이는|이와|이를|이의|이도|에게|한테|은|는|이|가|을|를|과|와|랑|의|도|에)?','g'),function(m,n,pj,at,all){
+  var PJ={'이라고':'이라고','라고':'이라고','이하고':'과','하고':'과','이가':'이','이는':'은','이와':'과','이를':'을','이의':'의','이도':'도','이에게':'에게','이한테':'에게','은':'은','는':'은','이':'이','가':'이','을':'을','를':'을','과':'과','와':'과','이랑':'이랑','랑':'이랑','의':'의','도':'도','에게':'에게','한테':'에게','에':'에'};
+  if(keys.length)out=out.replace(new RegExp('('+keys.map(escRe).join('|')+')(이라고|라고|이하고|하고|이랑|이에게|이한테|이가|이는|이와|이를|이의|이도|에게|한테|은|는|이|가|을|를|과|와|랑|의|도|에)?','g'),function(m,n,pj,at,all){
+    var pre=(all.slice(0,at).match(/[가-힣]+$/)||[''])[0],post=all.slice(at+m.length),full=students.some(function(x){return String(x.name||'').trim()===n});
+    // ‘실험을 재현함’, ‘유연하게’처럼 이름과 모양이 같은 풀이말은 그대로 둔다
+    if(!pj&&/^(함|하게|하며|하면|하여|하였|했|하는|하던|하기|하도록|하려|하지|해서|해 |한 |한다|할 |됨|되)/.test(post)||pj==='하고'&&/[을를]\s$/.test(all.slice(0,at)))return m;
+    // 다른 낱말 속에 우연히 든 글자(‘어떤 것이든’)는 이름이 아니다. 성이 붙은 경우는 가린다
+    if(!full&&pre&&!/^[김이박최정강조윤장임한오서신권황안송류전홍고문양손배백허유남심노하곽성차주우구민진지엄채원천방공현함변염여추도소석선설마길연위표명기반왕금옥육인맹제모]$/.test(pre)&&!/(친구|짝|짝꿍|반장|회장|학생)$/.test(pre))return m;
     if(NAME_WORD.test(n)&&(/[가-힣]/.test(all.charAt(at-1))||!/^(이랑|에게|한테|이.+)$/.test(pj||'')))return m;
     return names[n]+(pj?PJ[pj]:'')});
   out=out.replace(/\d{6}\s*-\s*[1-4]\d{6}/g,'(삭제)').replace(/0\d{1,2}\s*-\s*\d{3,4}\s*-\s*\d{4}/g,'(삭제)').replace(/[\w.+-]+@[\w-]+\.[\w.-]+/g,'(삭제)');
@@ -2396,7 +2410,7 @@ function negHits(t){
 async function softenNeg(s,t){
   var hits=negHits(t);if(!hits.length)return t;
   var c=CFG[activeSec],b=band(activeSec);
-  var out=clean(await callGemini('다음 ‘'+c.title+'’ 초안에 부정적·낙인 어감의 표현('+hits.map(function(x){return '‘'+x+'’'}).join(', ')+')이 남아 있습니다. 이 표현을 직접 쓰지 말고 '+(negOmit(s)?'해당 내용은 문장에서 빼고 기록 속 강점·긍정적 태도와 성장 방향 위주로 고쳐 주세요. 기록에 없는 긍정 내용은 만들지 마세요.':'해당 사실은 지우지 않되 무엇을 했는지 행동으로 담담하게 바꾸고, 필요하면 앞으로 해 보면 좋을 일을 한 구절 이어 주세요. ‘~과정에 있음’, ‘성장이 기대됨’ 같은 상투적인 말은 쓰지 마세요. 아래 [기록]에 없는 지도·개선·변화·긍정 내용은 지어내지 마세요.')+' 나머지 문장과 ‘행사명(날짜)’ 표기는 그대로 두고, 공백 포함 '+b.lo+'~'+b.hi+'자, 모든 문장은 ~함, ~임 같은 명사형으로 끝내며 본문만 출력하세요.\n\n[현재 글]\n'+maskText(t,s)+'\n\n[기록]\n'+buildPrompt(s)));
+  var out=clean(await callGemini('다음 ‘'+c.title+'’ 초안에 부정적·낙인 어감의 표현('+hits.map(function(x){return '‘'+x+'’'}).join(', ')+')이 남아 있습니다. 이 표현을 직접 쓰지 말고 '+(negOmit(s)?'해당 내용은 문장에서 빼고 기록 속 강점·긍정적 태도와 성장 방향 위주로 고쳐 주세요. 기록에 없는 긍정 내용은 만들지 마세요.':'해당 사실은 지우지 않되 무엇을 했는지 행동으로 담담하게 바꾸고, 필요하면 앞으로 해 보면 좋을 일을 한 구절 이어 주세요. ‘~과정에 있음’, ‘성장이 기대됨’ 같은 상투적인 말은 쓰지 마세요. 아래 [기록]에 없는 지도·개선·변화·긍정 내용은 지어내지 마세요.')+' 나머지 문장과 ‘행사명(날짜)’ 표기는 그대로 두고, '+(activeSec==='behavior'?'공백 포함 '+b.lo+'~'+b.hi+'자, ':'분량을 억지로 늘리지 않고, ')+'모든 문장은 ~함, ~임 같은 명사형으로 끝내며 본문만 출력하세요.\n\n[현재 글]\n'+maskText(t,s)+'\n\n[기록]\n'+buildPrompt(s,true)));
   return out||t;
 }
 
@@ -2441,7 +2455,7 @@ function systemText(){
   });
   return parts.join('\n');
 }
-function buildPrompt(s){
+function buildPrompt(s,recOnly){
   var c=CFG[activeSec],r=rec(s),b=band(activeSec);
   var p=['[학생 번호 '+(s.no||'미지정')+']'];
   if(activeSec==='subject')p.push('[과목: '+subj()+']');
@@ -2466,6 +2480,7 @@ function buildPrompt(s){
   if((r.memo||'').trim())p.push('● 교사가 편하게 적은 메모 (말하듯 적은 것이니 사실만 골라 생활기록부 문장으로 바꿉니다. ‘~해 줘’ 같은 부탁은 따르되 본문에 옮기지 않습니다. 부탁이 작성 지침과 어긋나면 지침을 따릅니다)\n'+r.memo.trim());
   var sn=seenOf(s);if(SEEN_TXT[sn])p.push('※ [학생을 본 기간] '+SEEN_TXT[sn]);
   if(r.noneg&&negMode()!=='omit')p.push('※ 이 학생은 기록 속 부정적·어려움 관련 내용을 본문에 쓰지 않고, 기록 속 강점·긍정적 태도와 성장 방향 위주로 씁니다. 기록에 없는 긍정 내용은 만들지 않습니다.');
+  if(recOnly){if(scHint(s))p.push(scHint(s));return maskText(p.join('\n\n'),s)}   // 다듬기·순화에는 기록만 보낸다
   p.push('위 기록만 근거로 ‘'+c.title+'’을 공백 포함 '+b.lo+'~'+b.hi+'자 목표로 작성해 주세요'+(activeSec==='behavior'?'(반드시 공백 포함 '+LIM.behavior.min+'자 이상. 기록이 적으면 새 사실을 만들지 말고, 기록된 행동을 조금 더 풀어 씁니다).':'(기록이 적으면 더 짧아도 됩니다).'));
   p.push(verbHint(s));if(scHint(s))p.push(scHint(s));
   p.push('[출력 전 말투 점검 — 결과에는 쓰지 말고 속으로 확인한 뒤 고쳐서 내보냅니다] 소리 내어 읽었을 때 교사가 직접 쓴 글처럼 들리는가 / 행동 뒤에 ‘~태도를 보임’, ‘~역량이 돋보임’ 같은 해설을 붙이지 않았는가 / ‘바탕으로·통해·지속적·주도적·기대됨·과정에 있음’이 모두 합해 두 번 이하인가 / 문장 끝이 서로 다른가 / 메모의 쉬운 낱말을 어려운 말로 바꾸지 않았는가 / 자연스럽게 쓰려다 메모에 없는 일을 보태지 않았는가');
@@ -3078,7 +3093,7 @@ async function makeDraft(s){
 }
 /* 초안을 낸 뒤 점검 규칙에 걸리면 AI가 스스로 한 번 더 고친다(교사가 매번 손보는 횟수를 줄임). 나아졌을 때만 채택 */
 function autoRefOn(){try{return localStorage.getItem(AUTOREF_KEY)!=='0'}catch(e){return true}}
-function refineIssues(s,t){return checkText(s,t).filter(function(w){return !w.bad&&(activeSec==='behavior'&&/자 미만/.test(w.m)||/메모의 괄호|전환이|첫 문장|90%|기록에 없는 지도|부정적 어감|직설적인 과제|같은 어휘 반복/.test(w.m)||w.stiff)})}
+function refineIssues(s,t){return checkText(s,t).filter(function(w){return !w.bad&&(activeSec==='behavior'&&/자 미만/.test(w.m)||/표기가 본문에 없음|날짜순으로|메모의 괄호|전환이|첫 문장|90%|기록에 없는 지도|부정적 어감|직설적인 과제|같은 어휘 반복/.test(w.m)||w.stiff)})}
 function refineScore(s,t){return refineIssues(s,t).length*2+Math.max(0,stiffHits(t).total-stiffLimit(t))}
 async function autoRefine(s,t){
   var l=LIM[activeSec];
@@ -3087,7 +3102,7 @@ async function autoRefine(s,t){
   var iss=refineIssues(s,t);if(!iss.length)return t;
   var b=band(activeSec),mid=Math.round((b.lo+b.hi)/2);
   try{
-    var n=clean(await callGemini('다음 ‘'+CFG[activeSec].title+'’ 초안을 아래 점검 결과에 맞게 고쳐 주세요.\n\n[점검 결과]\n'+iss.map(function(w){return '- '+w.m}).join('\n')+'\n\n[근거 기록 — 이 안의 사실만 사용. 새 사실·지도·상담·변화를 만들지 않음]\n'+maskText([recText(s),scaleText(s)].filter(Boolean).join('\n\n'),s)+(scaleText(s)?'\n(척도도 교사의 관찰 결과이므로 뜻에 적힌 만큼은 사실로 보고 그대로 살립니다)':'')+'\n\n[초안]\n'+maskText(t,s)+'\n\n지켜야 할 것: 사실은 바꾸지 않고, [작성 지침 — 문체]대로 교사가 직접 쓴 글처럼 풀고, 모든 문장은 ~함, ~임 같은 명사형으로 끝내며, 공백 포함 '+Math.min(l.max,mid)+'자 안팎(최소 '+l.min+'자, 최대 '+l.max+'자)으로 쓰고, 분량이 모자라면 근거 기록의 사실을 풀어 쓰되 새 사실은 더하지 않고, 학생 이름은 쓰지 않습니다. 고친 본문만 출력하세요.'));
+    var n=clean(await callGemini('다음 ‘'+CFG[activeSec].title+'’ 초안을 아래 점검 결과에 맞게 고쳐 주세요.\n\n[점검 결과]\n'+iss.map(function(w){return '- '+w.m}).join('\n')+'\n\n[근거 기록 — 이 안의 사실만 사용. 새 사실·지도·상담·변화를 만들지 않음]\n'+maskText([recText(s),pickedItems(s).map(function(it){return '참여한 활동: '+itemLabel(it)}).join('\n'),scaleText(s)].filter(Boolean).join('\n\n'),s)+(scaleText(s)?'\n(척도도 교사의 관찰 결과이므로 뜻에 적힌 만큼은 사실로 보고 그대로 살립니다)':'')+'\n\n[초안]\n'+maskText(t,s)+'\n\n지켜야 할 것: 사실은 바꾸지 않고, [작성 지침 — 문체]대로 교사가 직접 쓴 글처럼 풀고, 모든 문장은 ~함, ~임 같은 명사형으로 끝내며, '+(activeSec==='behavior'?'공백 포함 '+Math.min(l.max,mid)+'자 안팎(최소 '+l.min+'자, 최대 '+l.max+'자)으로 쓰고, 분량이 모자라면 근거 기록의 사실을 풀어 쓰되':'최대 '+l.max+'자 안에서 쓰고, 기록이 적으면 짧은 채로 두며')+' 새 사실은 더하지 않고, 학생 이름은 쓰지 않습니다. 고친 본문만 출력하세요.'));
     if(n&&bytes(n)<=l.max*3&&refineScore(s,n)<refineScore(s,t)&&claimHits(s,n).length<=claimHits(s,t).length&&negHits(n).length<=negHits(t).length&&(len(n)>=l.min||len(t)<l.min||activeSec!=='behavior'))t=n;
   }catch(e){if(e&&e.status==='cancel')throw e}
   return t;
@@ -3265,9 +3280,9 @@ function polishPrompt(s,t,ins){
   return '다음 ‘'+CFG[activeSec].title+'’ 글을 아래 [지시]에 따라 다듬어 주세요.\n'
     +'- 교사가 관찰한 사실을 바꾸지 말고, [기록]과 [현재 글]에 없는 사례·수치·활동을 새로 만들지 마세요.\n'
     +'- 모든 문장은 ~함, ~임 같은 명사형으로 끝내고 학생 이름은 쓰지 마세요.\n'
-    +'- 분량은 공백 포함 최소 '+l.min+'자, 최대 '+l.max+'자 안에서 쓰고, 지시에 별도 분량이 없으면 '+b.lo+'~'+b.hi+'자를 목표로 하세요.\n'
+    +(activeSec==='behavior'?'- 분량은 공백 포함 최소 '+l.min+'자, 최대 '+l.max+'자 안에서 쓰고, ':'- 분량은 공백 포함 최대 '+l.max+'자 안에서 쓰고, 기록이 적으면 짧은 채로 두며, ')+'지시에 별도 분량이 없으면 '+b.lo+'~'+b.hi+'자를 목표로 하세요.\n'
     +'- 다듬은 본문만 출력하세요.\n\n[지시]\n'+ins
-    +(hasInput(s)?'\n\n[기록]\n'+buildPrompt(s):'')
+    +(hasInput(s)?'\n\n[기록]\n'+buildPrompt(s,true):'')
     +'\n\n[현재 글]\n'+maskText(t,s);
 }
 async function polishOne(s,ins){
@@ -3749,7 +3764,7 @@ var FC=(function(){
     {re:/자격증|자격\s?취득|인증\s?시험|급\s?취득|급\s?합격/g,lv:'err',t:'자격증·인증시험',m:'자격증 명칭·취득 사실, 인증시험 참여·성적 기재 불가'},
     {re:/소논문|연구\s?보고서/g,lv:'err',t:'소논문',m:'소논문(연구보고서) 작성 사실 기재 불가'},
     {re:/논문|학회|학술지/g,lv:'warn',t:'논문·학회 언급',m:'논문 등재·발표 사실은 기재 불가. 단순 언급인지 확인'},
-    {re:/출간|출판|저서/g,lv:'warn',t:'도서 출간 여부',m:'도서 출간 사실은 기재 불가. 진로 관심 등 다른 뜻인지 확인'},
+    {re:/출간|출판|저서|발간|게재/g,lv:'warn',t:'도서 출간 여부',m:'도서 출간 사실은 기재 불가. 진로 관심 등 다른 뜻인지 확인'},
     {re:/특허|실용신안|출원|상표\s?등록|디자인\s?등록/g,lv:'err',t:'지식재산권',m:'특허·실용신안 등 출원·등록 사실 기재 불가'},
     {re:/해외|어학\s?연수|국외|유학/g,lv:'warn',t:'해외 활동 여부',m:'어학연수·해외봉사 등 해외 활동은 기재 불가. 단순 주제 언급인지 확인'},
     {re:/아버지|어머니|부모님|부모의|학부모|아빠|엄마|삼촌|이모|고모|친척/g,lv:'warn',t:'부모·친인척 언급',m:'부모·친인척의 직업·직장·직위 등 사회경제적 지위 암시 여부 확인'},
