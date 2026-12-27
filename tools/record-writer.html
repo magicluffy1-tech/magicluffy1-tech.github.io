@@ -1641,7 +1641,9 @@ function guideBlock(sec){
 }
 // 교사 기록(입력 메모) 전체 텍스트
 function recText(s){
-  var r=rec(s),a=[r.evidence,r.learning,r.community,r.growth,r.memo,r.officer];
+  var r=rec(s),cd=activeSec==='subject'?(r.cards||[]).filter(function(c){return (c.text||'').trim()}):[];
+  // 교과세특은 ‘기타 장면’까지 든 카드가 원본이다. 네 칸에는 기타 장면이 들어가지 않는다
+  var a=(cd.length?cd.filter(function(c){return c.on!==false}).map(function(c){return c.text}):[r.evidence,r.learning,r.community,r.growth]).concat([r.memo,r.officer]);
   try{if(activeSec==='behavior'&&typeof trRated==='function')trRated(s).forEach(function(x){a.push(tr(s,x.k).ev)})}catch(e){}
   return a.filter(Boolean).join('\n');
 }
@@ -2427,7 +2429,7 @@ function recDrop(s,f){
   if(activeSec==='subject'){var L=recCards(r).slice();L[f.b.i].text=a.join('\n');if(!L[f.b.i].text.trim()&&L.length>1)L.splice(f.b.i,1);putCards(r,L)}
   else r[f.b.k]=a.join('\n');
 }
-function scHint(s){return /[함음임됨움듦풂남짐봄줌둠] \([^()]+\)/.test(recText(s))?'※ 장면 뒤 괄호는 그 일이 있었던 때나 상황입니다. 괄호를 그대로 쓰지 말고 문장 안에 풀어 씁니다(예: 의자를 정리함 (실험 뒤) → 실험 뒤 의자를 정리함).':''}
+function scHint(s){return (recText(s).match(/[가-힣] \([^()]+\)/g)||[]).some(function(x){var j=(x.charCodeAt(0)-44032)%28;return j===16||j===10})?'※ 장면 뒤 괄호는 그 일이 있었던 때나 상황입니다. 괄호를 그대로 쓰지 말고 문장 안에 풀어 씁니다(예: 의자를 정리함 (실험 뒤) → 실험 뒤 의자를 정리함).':''}
 $('#grid4').addEventListener('focusout',function(){setTimeout(scPaint,0)});$('#cardlist').addEventListener('focusout',function(e){if(e.target.tagName==='TEXTAREA')setTimeout(scPaint,0)});
 $('#sc-q').addEventListener('input',scPaint);
 $('#scbox').addEventListener('toggle',function(){try{localStorage.setItem('rw-scenes',$('#scbox').open?'1':'0')}catch(e){}});
@@ -3710,6 +3712,8 @@ function mergeStu(L){
     if(!b||typeof b!=='object'||isExample(b))return;
     var c=students.filter(function(a){return (a.sub||'')===(b.sub||'')&&nm(a)===nm(b)&&num(a.no)===num(b.no)&&num(a.cls)===num(b.cls)});
     if(!nm(b)&&!num(b.no))c=[];
+    /* 한쪽에 반이나 번호가 비어 있으면 이름이 한 명뿐일 때만 같은 학생으로 본다 */
+    if(!c.length&&nm(b)){var ok2=function(x,y){x=num(x);y=num(y);return !x||!y||x===y},w=students.filter(function(a){return (a.sub||'')===(b.sub||'')&&nm(a)===nm(b)});if(w.length===1&&ok2(w[0].no,b.no)&&ok2(w[0].cls,b.cls)&&L.filter(function(x){return x&&(x.sub||'')===(b.sub||'')&&nm(x)===nm(b)}).length===1)c=w}
     if(!c.length){if(!nm(b)&&!num(b.no)&&!JSON.stringify([b.memo,b.evidence,b.learning,b.community,b.growth]).replace(/[\[\]",nul]/g,''))return;if(!b.id||students.some(function(a){return a.id===b.id}))b.id=uid();students.push(b);o.add++;return}
     var a=c[0],n=mergeRec(a,b,false);
     TRAITS.forEach(function(t){var x=tr(b,t.k);if(x.lv&&!tr(a,t.k).lv){if(!a.traits)a.traits={};a.traits[t.k]=x;n++}});
@@ -3745,8 +3749,9 @@ $('#bk-file').addEventListener('change',function(e){
     var ok=document.createElement('button'),no=document.createElement('button'),mg=document.createElement('button');
     box.textContent='지금 작업(학생 '+students.length+'명)이 있습니다. 파일(학생 '+data.students.length+'명)의 메모와 관찰 기록만 보태려면 ‘합치기’, 지금 작업을 버리려면 ‘바꾸기’를 누르세요. ';
     ok.type=no.type=mg.type='button';mg.textContent='합치기';ok.textContent='파일 내용으로 바꾸기';no.textContent='취소';
-    mg.addEventListener('click',function(){takeSc();if(!plan.items.length&&data.plan&&Array.isArray(data.plan.items)){plan=data.plan;savePlan()}var n=mergeStu(data.students);saveNow();dirty=true;bkStat();var keep=sel;ensureSel();if(students.some(function(x){return x.id===keep}))sel=keep;renderList();loadEditor();
-      bkMsg('합쳤습니다. 기록이 늘어난 학생 '+n.up+'명, 새로 넣은 학생 '+n.add+'명'+(n.up||n.add?'':' (새 내용 없음)')+'. 이미 써 둔 글은 그대로 두었습니다.')});
+    mg.addEventListener('click',function(){if(busy){bkMsg('초안 생성이 끝난 뒤 합쳐 주세요.',true);return}var before=JSON.stringify(students);takeSc();if(!plan.items.length&&data.plan&&Array.isArray(data.plan.items)){plan=data.plan;savePlan()}var n=mergeStu(data.students);saveNow();dirty=true;bkStat();var keep=sel;ensureSel();if(students.some(function(x){return x.id===keep}))sel=keep;renderList();loadEditor();
+      bkMsg('합쳤습니다. 기록이 늘어난 학생 '+n.up+'명, 새로 넣은 학생 '+n.add+'명'+(n.up||n.add?'':' (새 내용 없음)')+'. 이미 써 둔 글은 그대로 두었습니다. ');
+      if(n.up||n.add){var un=document.createElement('button');un.type='button';un.textContent='합치기 되돌리기';un.addEventListener('click',function(){if(busy)return;if(!window.confirm('합치기 전으로 돌아갑니다. 합친 뒤에 고친 내용도 함께 사라집니다. 계속할까요?'))return;students=JSON.parse(before);saveNow();dirty=true;bkStat();ensureSel();renderList();loadEditor();bkMsg('합치기 전으로 되돌렸습니다.')});$('#bk-msg').appendChild(un)}});
     box.appendChild(mg);box.appendChild(document.createTextNode(' '));
     ok.addEventListener('click',apply);no.addEventListener('click',function(){bkMsg('')});
     box.appendChild(ok);box.appendChild(document.createTextNode(' '));box.appendChild(no);
