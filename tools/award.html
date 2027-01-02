@@ -3,7 +3,6 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex, nofollow">
 <title>표창 추천기</title>
 <style>@font-face{font-family:Round;font-weight:400 500;font-display:swap;src:url(https://cdn.jsdelivr.net/npm/@kfonts/nanum-square-round@0.2.0/NanumSquareRoundR.woff2) format('woff2')}@font-face{font-family:Round;font-weight:600 900;font-display:swap;src:url(https://cdn.jsdelivr.net/npm/@kfonts/nanum-square-round@0.2.0/NanumSquareRoundB.woff2) format('woff2')}
 :root{color-scheme:light;--bg:#f7f9f8;--fill:#e9eeec;--ink:#15221d;--soft:#55645e;--line:#d6dedb;--main:#1d6249;--main2:#144936;--board:#24493d;--board2:#2d5749;--chalk:#eef5f0;--chalk2:#b9cfc4;--red:#b3261e;--amber:#855000}
@@ -58,7 +57,7 @@ dialog{border:0;border-radius:18px;padding:24px;color:var(--ink);width:min(720px
   <main>
   <div data-pane="1">
     <section class="board"><p class="small" id="vState"></p><p class="big" id="vBig"></p><p class="small" id="vLeft"></p><p id="voteErr" role="alert"></p><div class="row" id="vBtns" style="margin-top:14px"></div></section>
-    <section><h2>우리 반</h2><div class="base"><label class="lb">학년<input class="in" id="g" inputmode="numeric" maxlength="2"></label><label class="lb">반<input class="in" id="c" maxlength="6"></label><label class="lb">담임교사<input class="in" id="teacher" autocomplete="off"></label><label class="lb">학교<input class="in" id="school"></label></div></section>
+    <section><h2>우리 반</h2><div class="base"><label class="lb">학년<input class="in" id="g" inputmode="numeric" maxlength="2"></label><label class="lb">반<input class="in" id="c" maxlength="6"></label><label class="lb">담임교사<input class="in" id="teacher" autocomplete="off"></label><label class="lb">학교<input class="in" id="school" placeholder="○○중학교"></label></div></section>
     <div class="two">
       <section><h2>학생 명단</h2><textarea class="in" id="roster" aria-label="학생 명단" placeholder="한 줄에 한 명씩 적거나 엑셀에서 붙여 넣으세요.&#10;1 이름&#10;2 이름"></textarea><p class="small" id="rosterMsg" style="margin-top:6px"></p></section>
       <section><h2>어떤 상을 추천하나요?</h2><div id="aws"></div><button class="link" id="addAw">상 추가</button></section>
@@ -389,7 +388,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const LS='award-app-v2',CID='900768185883-8lqs9sled2fp6i7m9l9e118la1gm0c7k.apps.googleusercontent.com',SCOPE='https://www.googleapis.com/auth/drive.file';
-const DEF=()=>({g:'',c:'',teacher:'',school:'서산명지중학교',roster:'',aws:[{id:'a1',name:'선행상',hint:'친구를 배려하고 돕는 모습'},{id:'a2',name:'효행상',hint:'어른을 공경하고 예의 바른 모습'},{id:'a3',name:'봉사상',hint:'학급과 학교를 위해 애쓰는 모습'}],here:[],cloud:[],pick:{},memo:{},text:{},sent:5,form:null,skip:[],fid:'',ftime:'',open:false,tab:'1'});
+const DEF=()=>({g:'',c:'',teacher:'',school:'',roster:'',aws:[{id:'a1',name:'선행상',hint:'친구를 배려하고 돕는 모습'},{id:'a2',name:'효행상',hint:'어른을 공경하고 예의 바른 모습'},{id:'a3',name:'봉사상',hint:'학급과 학교를 위해 애쓰는 모습'}],here:[],cloud:[],pick:{},memo:{},text:{},sent:5,form:null,skip:[],fid:'',ftime:'',open:false,tab:'1'});
 let S=DEF();try{S=Object.assign(S,JSON.parse(localStorage.getItem(LS)||'{}'))}catch(e){}
 function save(){try{dirty();localStorage.setItem(LS,JSON.stringify(S));return true}catch(e){toast('이 브라우저에 저장하지 못했어요. 파일로 백업을 눌러 주세요.');return false}}
 
@@ -401,7 +400,7 @@ const nm=no=>(R.find(x=>x.no===no)||{}).name||no+'번';
 const allV=()=>[...S.cloud.filter(v=>!S.skip.includes(v.id)),...S.here].sort((a,b)=>a.at-b.at);
 const votes=()=>{const m=new Map();allV().forEach(v=>{if(!m.has(v.who))m.set(v.who,v)});return[...m.values()]};
 function rank(id){const m=new Map();votes().forEach(v=>(v.picks||[]).forEach(p=>{if(p.a!==id)return;if(!m.has(p.no))m.set(p.no,{no:p.no,n:0,why:[]});const o=m.get(p.no);o.n++;if(p.why)o.why.push(p.why)}));return[...m.values()].sort((a,b)=>b.n-a.n||a.no-b.no)}
-const klass=()=>[S.g&&S.g+'학년',S.c&&(/반$/.test(S.c)?S.c:S.c+'반')].filter(Boolean).join(' ');
+const klass=()=>[S.g&&S.g.replace(/학년?$/,'')+'학년',S.c&&(/반$/.test(S.c)?S.c:S.c+'반')].filter(Boolean).join(' ');
 
 /* ===== 이 컴퓨터로 차례로 쓰는 투표 용지 ===== */
 function ballot(root,room,send,after){
@@ -428,7 +427,7 @@ const WEB=location.protocol==='https:';let tok='',tokEnd=0,tokC=null;
 const gOk=()=>!!tok&&Date.now()<tokEnd;
 function gsi(){return gsi.p||(gsi.p=new Promise((r,j)=>{const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.onload=r;s.onerror=()=>{gsi.p=null;j(new Error('구글 로그인 창을 불러오지 못했어요. 인터넷을 확인해 주세요.'))};document.head.append(s)}))}
 async function login(){if(gOk())return;if(!WEB)throw new Error('구글 연결은 사이트에서 열었을 때만 돼요.');await gsi();
-  await new Promise((r,j)=>{tokC=google.accounts.oauth2.initTokenClient({client_id:CID,scope:SCOPE,callback:x=>{if(x.error||!google.accounts.oauth2.hasGrantedAllScopes(x,SCOPE))return j(new Error('구글 드라이브 권한이 필요해요. 다시 눌러 체크 칸을 켜고 허용해 주세요.'));tok=x.access_token;tokEnd=Date.now()+(x.expires_in-60)*1000;r()},error_callback:e=>j(new Error(e.type==='popup_failed_to_open'?'로그인 창이 막혔어요. 주소창 오른쪽에서 팝업을 허용해 주세요.':'구글 로그인을 마치지 않았어요.'))});tokC.requestAccessToken({prompt:''})});gState();setTimeout(gState,tokEnd-Date.now()+500)}
+  await new Promise((r,j)=>{tokC=google.accounts.oauth2.initTokenClient({client_id:CID,scope:SCOPE,callback:x=>{if(x.error||!google.accounts.oauth2.hasGrantedAllScopes(x,SCOPE))return j(new Error('구글 드라이브 권한이 필요해요. 다시 눌러 체크 칸을 켜고 허용해 주세요.'));tok=x.access_token;tokEnd=Date.now()+(x.expires_in-60)*1000;r()},error_callback:e=>j(new Error(e.type==='popup_failed_to_open'?'로그인 창이 막혔어요. 주소창 오른쪽에서 팝업을 허용해 주세요.':'구글 로그인을 마치지 않았어요. ‘액세스 차단됨’이 나왔다면 아직 등록되지 않은 계정이에요. 이 컴퓨터로 차례로 투표는 로그인 없이 쓸 수 있어요.'))});tokC.requestAccessToken({prompt:''})});gState();setTimeout(gState,tokEnd-Date.now()+500)}
 function gState(){const o=gOk();$('#gBtn').classList.toggle('ok',o);$('#gBtn').textContent=o?'내 드라이브에 저장 중':'구글 연결하기'}
 async function api(url,method,body,type){if(!gOk())throw Object.assign(new Error('구글 연결이 끊겼어요. 위쪽의 구글 연결하기를 눌러 주세요.'),{auth:1});
   let r,d;const c=new AbortController(),t=setTimeout(()=>c.abort(),25000);try{r=await fetch(url,{method:method||'GET',signal:c.signal,headers:Object.assign({Authorization:'Bearer '+tok},body?{'Content-Type':type||'application/json'}:{}),body:body?(typeof body==='string'?body:JSON.stringify(body)):undefined});d=await r.json().catch(()=>({}))}catch(e){throw new Error('구글에 연결하지 못했어요. 인터넷을 확인해 주세요.')}finally{clearTimeout(t)}
@@ -449,13 +448,13 @@ async function makeForm(){const nmOf=x=>x.no+'번 '+x.name,opt=R.map(x=>({value:
 async function readForm(){const F=S.form,out=[];let pt='';do{const d=await api(FA+'/'+F.id+'/responses?pageSize=500'+(pt?'&pageToken='+encodeURIComponent(pt):''));(d.responses||[]).forEach(r=>{const g=q=>{const a=(r.answers||{})[q];return a&&a.textAnswers&&a.textAnswers.answers[0].value||''},no=t=>(t.match(/^(\d+)번 /)||[])[1]||'',who=no(g(F.who));if(!who)return;
     const picks=F.q.map(([a,p,w])=>({a,no:no(g(p)),why:g(w).trim().replace(/\s+/g,' ').slice(0,300)})).filter(p=>p.no);out.push({id:r.responseId,who,at:Date.parse(r.createTime),self:picks.some(p=>p.no===who),picks:picks.filter(p=>p.no!==who)})});pt=d.nextPageToken||''}while(pt);return out}
 /* 저장 파일: 선생님 드라이브에 한 개. 다른 컴퓨터에서 더 새로 저장했으면 덮어쓰지 않는다 */
-let dT,dBusy=false,dStop=false,dSent='';const pack=()=>{const o={...S};delete o.fid;delete o.ftime;delete o.tab;return JSON.stringify({app:'award',v:2,state:o})};
+let dT,dBusy=false,dStop=false,dSent='',dErr=false;const pack=()=>{const o={...S};delete o.fid;delete o.ftime;delete o.tab;return JSON.stringify({app:'award',v:2,state:o})};
 function dirty(){clearTimeout(dT);dT=setTimeout(push,2500)}
-async function push(){if(!gOk()||dBusy||dStop||!(S.roster||votes().length))return;const body=pack();if(body===dSent)return;dBusy=true;
-  try{if(S.fid){const m=await api(DA+'/'+S.fid+'?fields=modifiedTime,trashed').catch(e=>{if(e.st===404)return{trashed:true};throw e});if(m.trashed)S.fid='';else if(S.ftime&&m.modifiedTime!==S.ftime){dStop=true;toast('다른 컴퓨터에서 더 새로 저장했어요. 불러오기를 눌러 확인해 주세요.');return}}
-    if(!S.fid){const f=await api(DA+'?fields=id','POST',{name:`표창 추천기 ${klass()||'저장'}.json`,mimeType:'application/json',appProperties:{award:'1'}});S.fid=f.id}
-    const r=await api('https://www.googleapis.com/upload/drive/v3/files/'+S.fid+'?uploadType=media&fields=modifiedTime','PATCH',body,'application/json');S.ftime=r.modifiedTime;dSent=body;try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}
-  }catch(e){if(!e.auth)toast('드라이브에 저장하지 못했어요. '+e.message)}finally{dBusy=false;if(!dStop&&gOk()&&pack()!==dSent&&dSent)dirty()}}
+async function push(){if(!gOk()||dBusy||dStop||!(S.roster||votes().length))return;const body=pack(),name=`표창 추천기 ${klass()||'저장'}.json`;if(body===dSent)return;dBusy=true;
+  try{if(S.fid){const m=await api(DA+'/'+S.fid+'?fields=name,modifiedTime,trashed').catch(e=>{if(e.st===404)return{trashed:true};throw e});if(m.trashed)S.fid='';else if(S.ftime&&m.modifiedTime!==S.ftime){dStop=true;toast('다른 컴퓨터에서 더 새로 저장했어요. 불러오기를 눌러 확인해 주세요.');return}else if(m.name!==name)await api(DA+'/'+S.fid,'PATCH',{name})}
+    if(!S.fid){const f=await api(DA+'?fields=id','POST',{name,mimeType:'application/json',appProperties:{award:'1'}});S.fid=f.id}
+    const r=await api('https://www.googleapis.com/upload/drive/v3/files/'+S.fid+'?uploadType=media&fields=modifiedTime','PATCH',body,'application/json');S.ftime=r.modifiedTime;dSent=body;dErr=false;try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}
+  }catch(e){if(!e.auth&&!dErr)toast('드라이브에 저장하지 못했어요. 잠시 뒤 다시 해 볼게요. 이 컴퓨터에는 저장되어 있어요.');dErr=true}finally{dBusy=false;if(!dStop&&gOk()&&pack()!==dSent){clearTimeout(dT);dT=setTimeout(push,dErr?30000:2500)}}}
 
 /* ===== 알림 ===== */
 let tT;function toast(m,undo){const t=$('#toast');t.firstChild.textContent=m;t.lastChild.hidden=!undo;t.lastChild.onclick=()=>{t.hidden=true;undo&&undo()};t.hidden=false;clearTimeout(tT);tT=setTimeout(()=>t.hidden=true,undo?9000:4000)}
@@ -597,7 +596,7 @@ function kiosk(){const box=$('#kioskIn'),d=$('#kiosk'),next=()=>{ballot(box,room
   ex=()=>{box.insertAdjacentHTML('beforeend','<p style="text-align:center;margin-top:18px"><button class="link" type="button">투표 끝내기</button></p>');box.lastChild.firstChild.onclick=()=>{d.close();draw()}};d.onclose=draw;next();d.showModal()}
 $('#cands').onchange=e=>{const t=e.target,id=t.dataset.p||t.name.slice(2);setPick(id,t.value);save();const y=scrollY;draw();scrollTo(0,y)};
 function setPick(id,no){if((S.pick[id]||'')===no)return;if(no)S.pick[id]=no;else delete S.pick[id];delete S.text[id];delete S.memo[id]}
-$('#btnTop').onclick=()=>{const old=JSON.stringify([S.pick,S.text,S.memo]),used=new Set(),left=[];S.aws.forEach(a=>{const L=rank(a.id),t=L.filter(x=>x.n===L[0].n);if(t.length===1&&!used.has(t[0].no)){setPick(a.id,t[0].no);used.add(t[0].no)}else{setPick(a.id,'');left.push(a.name)}});save();draw();toast(left.length?left.join(', ')+'은 동점이거나 겹쳐서 비워 뒀어요. 직접 골라 주세요.':'1위 학생을 넣었어요.',()=>{[S.pick,S.text,S.memo]=JSON.parse(old);save();draw()})};
+$('#btnTop').onclick=()=>{const old=JSON.stringify([S.pick,S.text,S.memo]),used=new Set(),left=[];S.aws.forEach(a=>{const L=rank(a.id),t=L.filter(x=>x.n===L[0].n);if(t.length===1&&!used.has(t[0].no)){setPick(a.id,t[0].no);used.add(t[0].no)}else if(S.pick[a.id])used.add(S.pick[a.id]);else left.push(a.name)});save();draw();toast(left.length?left.join(', ')+'은 동점이거나 겹쳐서 비워 뒀어요. 직접 골라 주세요.':'1위 학생을 넣었어요.',()=>{[S.pick,S.text,S.memo]=JSON.parse(old);save();draw()})};
 function drawRaw(){const ok=new Set(votes());$('#rawT').innerHTML='<table>'+allV().map(v=>`<tr class="${ok.has(v)?'':'off'}"><td><b>${esc(v.who)}번 ${esc(nm(v.who))}</b>${ok.has(v)?'':'<br>두 번째 제출, 세지 않음'}${v.self?'<br>자기 추천은 뺌':''}</td><td>${v.picks.map(p=>`${esc((S.aws.find(a=>a.id===p.a)||{}).name||'')}: ${esc(nm(p.no))}<br><span class="small">${esc(p.why)}</span>`).join('<br>')}</td><td><button class="link" data-del="${esc(v.id||'h'+v.at)}">빼기</button></td></tr>`).join('')+'</table>'+(S.skip.length?'<button class="link" data-del="*">뺀 표 되살리기</button>':'')}
 $('#btnRaw').onclick=()=>{drawRaw();$('#raw').showModal()};
 $('#rawT').onclick=async e=>{const b=e.target.closest('[data-del]');if(!b)return;const d=b.dataset.del;if(d==='*')S.skip=[];else if(S.cloud.some(v=>v.id===d))S.skip.push(d);else{if(!await ask('이 표를 지울까요?','이 컴퓨터로 낸 표라 되살릴 수 없어요.','지우기'))return;S.here=S.here.filter(v=>'h'+v.at!==d)}save();drawRaw();draw()};
