@@ -713,6 +713,7 @@ dialog{border:0;border-radius:18px;padding:22px;width:min(560px,calc(100% - 24px
   <h1>생물도감 탐험대</h1><p id="jn" hidden></p><p>학교를 다니며 서로 다른 생물을 찾아 도감을 만들어요.</p>
   <label class="small" for="who">모둠이나 별명</label><input class="in" id="who" maxlength="20" autocomplete="off" placeholder="예: 민들레 모둠"><p class="red" id="whoErr" role="alert"></p>
   <button class="btn main big" id="goField">탐험 시작하기</button><button class="btn big" id="goTeach">모두의 지도 보기</button>
+  <p class="small" style="text-align:center;margin-top:10px"><a href="bio-privacy.html" style="color:inherit">개인정보 안내</a></p>
   <div class="madeby" aria-label="Made by Cho"><i>C</i><span>Made by <b>Cho</b></span></div>
 </main>
 
@@ -728,7 +729,7 @@ dialog{border:0;border-radius:18px;padding:22px;width:min(560px,calc(100% - 24px
     <div id="rest" hidden>
       <section class="step"><h3>무엇이 보이나요?</h3><input class="in" id="obs" maxlength="80" autocomplete="off" placeholder="예: 잎 가장자리가 톱니 같아요"><div class="pick" id="king"></div></section>
       <section class="step" id="aiBox"><h3>이 생물은 무엇일까요?</h3><button class="btn main" id="askAi">AI에게 물어보기</button><p class="small" id="aiSt" role="status"></p><div class="ai" id="aiL"></div><input class="in" id="nm" maxlength="30" autocomplete="off" placeholder="이름을 알면 직접 적어도 돼요"><p class="small" id="dup"></p></section>
-      <section class="step"><h3>여기서 찾았어요</h3><p class="small" id="locSt"></p><div id="mini"></div></section>
+      <section class="step"><h3>여기서 찾았어요</h3><p class="small" id="locSt"></p><button class="btn" id="reloc" hidden>위치 다시 찾기</button><div id="mini"></div></section>
       <p class="red" id="err" role="alert" style="margin-top:16px"></p><button class="btn main big" id="save" style="margin-top:8px">도감에 넣기</button><p style="text-align:center"><button class="link" id="redo">처음부터 다시 찍기</button></p>
     </div>
   </div>
@@ -1089,11 +1090,11 @@ const shown=()=>scope().filter(f=>!f.hide&&f.lat!=null);
 /* ===== 학생: 찾기 ===== */
 let cur,mini,mk,aiRun=0;const fresh=()=>({id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),name:'',sci:'',king:'',obs:''});
 const shrink=(file,max)=>new Promise((r,j)=>{const u=URL.createObjectURL(file),i=new Image();i.onload=()=>{const k=Math.min(1,max/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);c.getContext('2d').drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);r(c.toDataURL('image/jpeg',.8))};i.onerror=()=>{URL.revokeObjectURL(u);j(new Error('사진을 열지 못했어요. 다시 찍어 주세요.'))};i.src=u});
-function locate(){const st=$('#locSt');if(!navigator.geolocation){st.textContent='위치를 알 수 없어요. 지도에서 핀을 끌어 놓아 주세요.';return pin(null)}
-  st.textContent='위치를 찾고 있어요.';const c=cur;navigator.geolocation.getCurrentPosition(p=>{if(c!==cur)return;cur.acc=Math.round(p.coords.accuracy);if(!cur.moved){cur.lat=p.coords.latitude;cur.lng=p.coords.longitude}ls('last',JSON.stringify([p.coords.latitude,p.coords.longitude]));st.textContent=cur.acc>25?`약 ${cur.acc}m까지 다를 수 있어요. 핀을 끌어 맞춰 주세요.`:'다르면 핀을 끌어 맞춰 주세요.';pin()},()=>{if(c!==cur)return;st.textContent='위치를 받지 못했어요. 핀을 찾은 곳에 끌어 놓아 주세요.';pin(null)},{enableHighAccuracy:true,timeout:12000,maximumAge:5000})}
+const NOLOC='위치를 받지 못했어요. 지도를 키워 찾은 곳을 눌러 주세요.';function locate(){$('#reloc').hidden=true;const st=$('#locSt');if(!navigator.geolocation){st.textContent=NOLOC;$('#reloc').hidden=true;return pin()}
+  st.textContent='위치를 찾고 있어요.';const c=cur;navigator.geolocation.getCurrentPosition(p=>{if(c!==cur)return;cur.acc=Math.round(p.coords.accuracy);if(!cur.moved){cur.lat=p.coords.latitude;cur.lng=p.coords.longitude}ls('last',JSON.stringify([p.coords.latitude,p.coords.longitude]));st.textContent=cur.acc>25?`약 ${cur.acc}m까지 다를 수 있어요. 핀을 끌어 맞춰 주세요.`:'다르면 핀을 끌어 맞춰 주세요.';pin()},()=>{if(c!==cur)return;if(cur.lat!=null)return;st.textContent=NOLOC;$('#reloc').hidden=false;pin()},{enableHighAccuracy:true,timeout:12000,maximumAge:5000})}
 const last=()=>{try{return JSON.parse(ls('last'))||HOME}catch(e){return HOME}};
 function layers(){return{sat:L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:18,maxZoom:21,attribution:'Powered by Esri | Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community'}),osm:L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxNativeZoom:19,maxZoom:21,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'})}}
-function pin(){if($('#rest').hidden)return;const at=cur.lat!=null?[cur.lat,cur.lng]:last(),far=cur.lat==null&&!ls('last');if(!mini){mini=L.map('mini',{zoomControl:true});layers().sat.addTo(mini);mk=L.marker(at,{draggable:true,icon:L.divIcon({className:'',iconSize:[34,34],iconAnchor:[17,32],html:'<svg viewBox="0 0 34 34" width="34" height="34"><path d="M17 33C8 22 5 18 5 12a12 12 0 0 1 24 0c0 6-3 10-12 21z" fill="#a8305a" stroke="#fff" stroke-width="2"/><circle cx="17" cy="12" r="4.500" fill="#fff"/></svg>'})}).addTo(mini);const set=p=>{cur.lat=p.lat;cur.lng=p.lng;cur.moved=true;mk.setLatLng(p)};mk.on('dragend',()=>set(mk.getLatLng()));mini.on('click',e=>set(e.latlng))}mini.invalidateSize();mini.setView(far?[36.4,127.8]:at,far?6:18);mk.setLatLng(at)}
+function pin(){if($('#rest').hidden)return;const at=cur.lat!=null?[cur.lat,cur.lng]:last(),far=cur.lat==null&&!ls('last');if(!mini){mini=L.map('mini',{zoomControl:true});layers().sat.addTo(mini);mk=L.marker(at,{draggable:true,icon:L.divIcon({className:'',iconSize:[34,34],iconAnchor:[17,32],html:'<svg viewBox="0 0 34 34" width="34" height="34"><path d="M17 33C8 22 5 18 5 12a12 12 0 0 1 24 0c0 6-3 10-12 21z" fill="#a8305a" stroke="#fff" stroke-width="2"/><circle cx="17" cy="12" r="4.500" fill="#fff"/></svg>'})}).addTo(mini);const set=p=>{cur.lat=p.lat;cur.lng=p.lng;cur.moved=true;mk.setLatLng(p)};mk.on('dragend',()=>set(mk.getLatLng()));mini.on('click',e=>{if(mini.getZoom()<16)return mini.setView(e.latlng,Math.min(18,mini.getZoom()+4));set(e.latlng);mk.setOpacity(1);$('#err').textContent='';$('#reloc').hidden=true;$('#locSt').textContent='다르면 핀을 끌어 맞춰 주세요.'})}mini.invalidateSize();mini.setView(far?[36.4,127.8]:at,far?6:18);mk.setLatLng(at);mk.setOpacity(cur.lat==null?0:1)}
 function startFind(){cur=fresh();aiRun++;['#sNear','#sWide'].forEach(q=>$$(q+' img,'+q+' em').forEach(x=>x.remove()));['#obs','#nm'].forEach(q=>$(q).value='');$('#aiL').innerHTML='';$('#aiSt').textContent='';$('#dup').textContent='';$('#err').textContent='';$('#askAi').hidden=!pKey();$('#askAi').disabled=false;if(!pKey())$('#aiSt').textContent=J?'모르면 비워 두세요. 선생님 화면에서 AI가 알려 줘요.':'모르면 비워 두세요.';$('#save').textContent=J?'올리기':'도감에 넣기';$('#rest').hidden=true;kings()}
 function kings(){$('#king').innerHTML=KING.map(k=>`<button aria-pressed="${cur.king===k}" data-k="${k}">${k}</button>`).join('')}
 $('#king').onclick=e=>{const b=e.target.closest('[data-k]');if(b){cur.king=b.dataset.k;kings()}};
@@ -1113,7 +1114,7 @@ $('#nm').oninput=()=>{cur.sci='';$$('#aiL button').forEach(y=>y.setAttribute('ar
 let saving=false;$('#save').onclick=async()=>{if(saving)return;const er=m=>$('#err').textContent=m;er('');cur.obs=$('#obs').value.trim();cur.name=$('#nm').value.trim();if(cur.obs.length<4){er('무엇이 보이는지 한 가지만 적어 주세요.');return $('#obs').focus()}if(!cur.king)return er('어떤 생물인지 골라 주세요.');if(cur.lat==null)return er('지도에서 찾은 곳을 눌러 주세요.');
   saving=true;const had=mine().some(f=>spKey(f)&&spKey(f)===spKey(cur)),x={id:cur.id,t:Date.now(),who:ls('who'),name:cur.name,sci:cur.sci,king:cur.king,obs:cur.obs,lat:cur.lat,lng:cur.lng,acc:cur.acc||null,near:cur.near,wide:cur.wide,ai:cur.ai||null};if(J)x.s=J.s;
   try{await put(x);await reload();flush();toast(had||!x.name?(J?'사진을 올리고 있어요. 바로 다음 생물을 찾아도 돼요.':'도감에 넣었어요.'):`새로운 종! 지금까지 ${species(mine()).length}종을 찾았어요.`);startFind();scrollTo(0,0)}catch(e){er('저장하지 못했어요. 기기에 남은 공간을 확인해 주세요.')}finally{saving=false}};
-$('#redo').onclick=startFind;
+$('#redo').onclick=startFind;$('#reloc').onclick=()=>locate();
 function tab(b){$('#pgFind').hidden=b;$('#pgBook').hidden=!b;$('#tFind').setAttribute('aria-selected',!b);$('#tBook').setAttribute('aria-selected',b);if(b){drawBook();badge()}else if(mini&&!$('#rest').hidden)mini.invalidateSize();scrollTo(0,0)}
 $('#tFind').onclick=()=>tab(false);$('#tBook').onclick=()=>tab(true);
 const label=f=>nameOf(f)||'이름을 아직 몰라요';
@@ -1186,7 +1187,7 @@ async function makeSurvey(n){if(T)await pushT();const dir=(await api(DA+'?fields
     const q=b.replies.filter(x=>x.createItem).map(x=>x.createItem.questionId[0]);
     await api(FA+'/'+f.formId+':setPublishSettings','POST',{publishSettings:{publishState:{isPublished:true,isAcceptingResponses:true}}});
     const P=(await api(DA+'/'+f.formId+'/permissions?includePermissionsForView=published&fields=permissions(type,view)')).permissions||[];if(!P.some(p=>p.type==='anyone'))await api(DA+'/'+f.formId+'/permissions','POST',{type:'anyone',role:'reader',view:'published'});
-    await api(DA+'/'+f.formId+'?addParents='+dir+'&removeParents=root&fields=id','PATCH',{});
+    await api(DA+'/'+f.formId+'?addParents='+dir+'&removeParents=root&fields=id','PATCH',{}).catch(()=>{});
     const t={n,e:f.responderUri.match(/\/e\/([^/]+)\//)[1],form:f.formId,q,dir,open:true,ed:{},places:[],note:'',key:ls('key'),rev:Date.now()};
     const[body,type]=multi({name:'탐험 정리.json',parents:[dir],appProperties:{bio:'1'},description:n},'application/json',JSON.stringify(t));t.fid=(await api(UA+'?uploadType=multipart&fields=id','POST',body,type)).id;T=t;keepT()}
   catch(e){api(DA+'/'+dir,'PATCH',{trashed:true}).catch(()=>{});throw e}}
