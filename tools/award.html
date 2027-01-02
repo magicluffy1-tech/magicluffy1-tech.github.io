@@ -395,10 +395,10 @@ let S=DEF();try{S=Object.assign(S,JSON.parse(localStorage.getItem(LS)||'{}'))}ca
 function save(){try{dirty();localStorage.setItem(LS,JSON.stringify(S));return true}catch(e){toast('이 브라우저에 저장하지 못했어요. 파일로 백업을 눌러 주세요.');return false}}
 
 /* ===== 명단·표 ===== */
-function parseRoster(t){const L=String(t).split(/[\n,]+/).map(x=>x.trim()).filter(Boolean).map(x=>{const m=x.match(/^(\d+)\s*(?:번|[.)])?\s*(.+)$/);return m?{no:m[1],name:m[2].replace(/\s+/g,' ').trim()}:{no:'',name:x.replace(/\s+/g,' ')}});
+function parseRoster(t){const L=String(t).split(/[\n,]+/).map(x=>x.trim()).filter(Boolean).map(x=>{const d=x.match(/^(\d+)\s*(?:번|[.)])?$/);if(d)return{no:d[1],name:''};const m=x.match(/^(\d+)\s*(?:번|[.)])?\s*(.+)$/);return m?{no:m[1],name:m[2].replace(/\s+/g,' ').trim()}:{no:'',name:x.replace(/\s+/g,' ')}});
   const n=L.map(x=>x.no),ok=n.every(Boolean)&&new Set(n).size===n.length;return L.map((x,i)=>({no:ok?x.no:String(i+1),name:x.name}))}
 let R=parseRoster(S.roster);
-const nm=no=>(R.find(x=>x.no===no)||{}).name||no+'번';
+const nm=no=>(R.find(x=>x.no===no)||{}).name||no+'번',lab=no=>{const n=(R.find(x=>x.no===no)||{}).name;return no+'번'+(n?' '+n:'')};
 const allV=()=>[...S.cloud.filter(v=>!S.skip.includes(v.id)),...S.here].sort((a,b)=>a.at-b.at);
 const votes=()=>{const m=new Map();allV().forEach(v=>{if(!m.has(v.who))m.set(v.who,v)});return[...m.values()]};
 function rank(id){const m=new Map();votes().forEach(v=>(v.picks||[]).forEach(p=>{if(p.a!==id)return;if(!m.has(p.no))m.set(p.no,{no:p.no,n:0,why:[]});const o=m.get(p.no);o.n++;if(p.why)o.why.push(p.why)}));return[...m.values()].sort((a,b)=>b.n-a.n||a.no-b.no)}
@@ -407,7 +407,7 @@ const klass=()=>[S.g&&S.g.replace(/학년?$/,'')+'학년',S.c&&(/반$/.test(S.c)
 /* ===== 이 컴퓨터로 차례로 쓰는 투표 용지 ===== */
 function ballot(root,room,send,after){
   var E=function(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
-  var opts=function(first){return'<option value="">'+first+'</option>'+room.roster.map(function(x){return'<option value="'+E(x.no)+'">'+E(x.no)+'번 '+E(x.name)+'</option>'}).join('')};
+  var opts=function(first){return'<option value="">'+first+'</option>'+room.roster.map(function(x){return'<option value="'+E(x.no)+'">'+E(x.no)+'번'+(x.name?' '+E(x.name):'')+'</option>'}).join('')};
   root.innerHTML='<form class="bl"><h2>'+E(room.title||'우리 반')+' 친구 추천</h2><p class="bs">누가 추천했는지는 담임선생님만 볼 수 있어요. 상마다 다른 친구를 골라 주세요.</p><label class="bq">내 이름<select class="bi" data-me>'+opts('골라 주세요')+'</select></label>'+
     room.awards.map(function(a){return'<fieldset data-a="'+E(a.id)+'"><legend>'+E(a.name)+'</legend><p class="bs">'+E(a.hint)+'</p><select class="bi" aria-label="'+E(a.name)+' 추천할 친구">'+opts('친구를 골라 주세요')+'<option value="-">추천할 친구가 떠오르지 않아요</option></select><textarea class="bi" rows="2" maxlength="200" aria-label="추천하는 이유" placeholder="언제 무엇을 했는지 적어 주세요"></textarea></fieldset>'}).join('')+
     '<p class="be" role="alert"></p><button class="bb">제출하기</button></form>';
@@ -438,7 +438,7 @@ async function api(url,method,body,type){if(!gOk())throw Object.assign(new Error
   if(r.status===403&&/domain|policy|sharing|administrator/i.test(m))throw Object.assign(new Error('이 구글 계정은 학교 밖 공유가 막혀 있어요. 개인 구글 계정으로 연결해 주세요.'),{st:403});
   throw Object.assign(new Error(r.status===404?'드라이브에서 파일을 찾지 못했어요. 지웠거나 다른 계정으로 만든 파일이에요.':'구글에서 오류가 났어요. 잠시 뒤 다시 해 주세요. ('+r.status+')'),{st:r.status})}
 const FA='https://forms.googleapis.com/v1/forms',DA='https://www.googleapis.com/drive/v3/files',NONE='추천할 친구가 떠오르지 않아요';
-async function makeForm(){const nmOf=x=>x.no+'번 '+x.name,opt=R.map(x=>({value:nmOf(x)})),drop=(t,d,o)=>({title:t,description:d,questionItem:{question:{required:true,choiceQuestion:{type:'DROP_DOWN',options:o}}}});
+async function makeForm(){const nmOf=x=>lab(x.no),opt=R.map(x=>({value:nmOf(x)})),drop=(t,d,o)=>({title:t,description:d,questionItem:{question:{required:true,choiceQuestion:{type:'DROP_DOWN',options:o}}}});
   const f=await api(FA,'POST',{info:{title:title()+' 친구 추천',documentTitle:`표창 투표 ${klass()} ${day()}`}});
   try{const items=[drop('내 이름','누가 추천했는지는 담임선생님만 볼 수 있어요.',opt)];S.aws.forEach(a=>items.push(drop(a.name,(a.hint?a.hint+'. ':'')+'내가 아닌 친구를 골라 주세요.',[...opt,{value:NONE}]),{title:a.name+' 추천 이유',description:'언제 무엇을 했는지 적어 주세요.',questionItem:{question:{required:false,textQuestion:{paragraph:true}}}}));
     const b=await api(FA+'/'+f.formId+':batchUpdate','POST',{requests:items.map((item,index)=>({createItem:{item,location:{index}}}))}),q=b.replies.map(x=>x.createItem.questionId[0]);
@@ -447,7 +447,7 @@ async function makeForm(){const nmOf=x=>x.no+'번 '+x.name,opt=R.map(x=>({value:
     if(!P.some(p=>p.type==='anyone'))await api(DA+'/'+f.formId+'/permissions','POST',{type:'anyone',role:'reader',view:'published'});
     return{id:f.formId,uri:f.responderUri,who:q[0],q:S.aws.map((a,i)=>[a.id,q[1+i*2],q[2+i*2]])}
   }catch(e){api(DA+'/'+f.formId,'PATCH',{trashed:true}).catch(()=>{});throw e}}
-async function readForm(){const F=S.form,out=[];let pt='';do{const d=await api(FA+'/'+F.id+'/responses?pageSize=500'+(pt?'&pageToken='+encodeURIComponent(pt):''));(d.responses||[]).forEach(r=>{const g=q=>{const a=(r.answers||{})[q];return a&&a.textAnswers&&a.textAnswers.answers[0].value||''},no=t=>(t.match(/^(\d+)번 /)||[])[1]||'',who=no(g(F.who));if(!who)return;
+async function readForm(){const F=S.form,out=[];let pt='';do{const d=await api(FA+'/'+F.id+'/responses?pageSize=500'+(pt?'&pageToken='+encodeURIComponent(pt):''));(d.responses||[]).forEach(r=>{const g=q=>{const a=(r.answers||{})[q];return a&&a.textAnswers&&a.textAnswers.answers[0].value||''},no=t=>(t.match(/^(\d+)번/)||[])[1]||'',who=no(g(F.who));if(!who)return;
     const picks=F.q.map(([a,p,w])=>({a,no:no(g(p)),why:g(w).trim().replace(/\s+/g,' ').slice(0,300)})).filter(p=>p.no);out.push({id:r.responseId,who,at:Date.parse(r.createTime),self:picks.some(p=>p.no===who),picks:picks.filter(p=>p.no!==who)})});pt=d.nextPageToken||''}while(pt);return out}
 /* 저장 파일: 선생님 드라이브에 한 개. 다른 컴퓨터에서 더 새로 저장했으면 덮어쓰지 않는다 */
 let dT,dBusy=false,dStop=false,dSent='',dErr=false;const pack=()=>{const o={...S};delete o.fid;delete o.ftime;delete o.tab;return JSON.stringify({app:'award',v:2,state:o})};
@@ -480,8 +480,8 @@ function drawVote(){const V=votes(),n=V.length,has=new Set(V.map(v=>v.who)),left
 function drawAws(){$('#aws').innerHTML=S.aws.map((a,i)=>`<div class="aw"><input class="in" data-n="${i}" value="${esc(a.name)}" aria-label="상 이름" maxlength="20"><input class="in h" data-h="${i}" value="${esc(a.hint)}" aria-label="추천 기준" placeholder="어떤 모습인 친구인가요?" maxlength="60"><button class="x" data-x="${i}" aria-label="${esc(a.name)} 빼기">✕</button></div>`).join('')}
 function drawCand(){const V=votes().length;$('#btnTop').disabled=!V;$('#btnRaw').disabled=!V;
   $('#cands').innerHTML=S.aws.map(a=>{const L=rank(a.id),top=L[0]?L.filter(x=>x.n===L[0].n).length:0,cur=S.pick[a.id],dup=cur&&S.aws.find(b=>b.id!==a.id&&S.pick[b.id]===cur);
-    return`<section><div class="ah"><h2>${esc(a.name)}</h2><span class="small ${top>1||dup?'amber':''}">${dup?`${esc(dup.name)}에도 같은 학생을 골랐어요.`:top>1?`1위가 ${top}명 동점이에요. 직접 골라 주세요.`:''}</span></div>${L.map(x=>`<label class="cand${cur===x.no?' on':''}"><input type="radio" name="p_${a.id}" value="${esc(x.no)}"${cur===x.no?' checked':''}><b>${esc(x.no)}번 ${esc(nm(x.no))}</b><span>${x.n}표</span><ul>${x.why.map(w=>`<li>${esc(w)}</li>`).join('')}</ul></label>`).join('')}
-    <label class="lb" style="margin-top:10px;max-width:300px">${L.length?'표와 상관없이 직접 고르기':'직접 고르기'}<select class="in" data-p="${a.id}"><option value="">고르지 않음</option>${R.map(x=>`<option value="${esc(x.no)}"${cur===x.no?' selected':''}>${esc(x.no)}번 ${esc(x.name)}</option>`).join('')}</select></label></section>`}).join('')}
+    return`<section><div class="ah"><h2>${esc(a.name)}</h2><span class="small ${top>1||dup?'amber':''}">${dup?`${esc(dup.name)}에도 같은 학생을 골랐어요.`:top>1?`1위가 ${top}명 동점이에요. 직접 골라 주세요.`:''}</span></div>${L.map(x=>`<label class="cand${cur===x.no?' on':''}"><input type="radio" name="p_${a.id}" value="${esc(x.no)}"${cur===x.no?' checked':''}><b>${esc(lab(x.no))}</b><span>${x.n}표</span><ul>${x.why.map(w=>`<li>${esc(w)}</li>`).join('')}</ul></label>`).join('')}
+    <label class="lb" style="margin-top:10px;max-width:300px">${L.length?'표와 상관없이 직접 고르기':'직접 고르기'}<select class="in" data-p="${a.id}"><option value="">고르지 않음</option>${R.map(x=>`<option value="${esc(x.no)}"${cur===x.no?' selected':''}>${esc(lab(x.no))}</option>`).join('')}</select></label></section>`}).join('')}
 const why=a=>{const r=rank(a.id).find(x=>x.no===S.pick[a.id]);return r?r.why:[]};
 const sig=()=>`<div class="sig"><p>위 학생을 모범학생 표창 대상자로 추천합니다.</p><p class="rt">추천인: ${esc(klass())} 담임교사 ${esc(S.teacher||'　　　')} (인)</p><p><b>${esc(S.school||'○○중학교')}장 귀하</b></p></div>`;
 function drawPaper(){$('#sent').value=S.sent;const P=S.aws.filter(a=>S.pick[a.id]);['#btnAi','#btnPrint','#btnHwpx'].forEach(x=>$(x).disabled=!P.length||busy);
@@ -493,7 +493,7 @@ const grow=t=>{t.style.height='auto';t.style.height=t.scrollHeight+'px'};
 /* ===== AI ===== */
 const reE=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 function mask(t,no){const J='(?=이|가|는|은|을|를|와|과|랑|의|도|야|아|에|한테|님|[\\s,.!?]|$)';
-  [...R].sort((a,b)=>(b.no===no)-(a.no===no)||b.name.length-a.name.length).forEach(x=>{const to=x.no===no?'이 학생':'친구';t=t.replace(new RegExp(reE(x.name),'g'),to)});
+  R.filter(x=>x.name).sort((a,b)=>(b.no===no)-(a.no===no)||b.name.length-a.name.length).forEach(x=>{const to=x.no===no?'이 학생':'친구';t=t.replace(new RegExp(reE(x.name),'g'),to)});
   [...R].sort((a,b)=>(b.no===no)-(a.no===no)).forEach(x=>{const g=x.name.slice(1);if(/^[가-힣]{2,3}$/.test(g))t=t.replace(new RegExp('(^|[\\s,.])'+reE(g)+'(?:이(?=는|가|랑|를|도|의|와|한테))?'+J,'g'),'$1'+(x.no===no?'이 학생':'친구'))});return t}
 function facts(a){const no=S.pick[a.id],m=(S.memo[a.id]||'').trim();return{award:mask(a.name,no),standard:a.hint,friends:[...new Set(why(a))].map(w=>mask(w,no)),teacher:m?[mask(m,no)]:[]}}
 const RULE=n=>`중학교 담임교사가 학교장에게 내는 표창 추천서의 '추천 사유'를 씁니다.
@@ -600,7 +600,7 @@ function kiosk(){const box=$('#kioskIn'),d=$('#kiosk'),next=()=>{ballot(box,room
 $('#cands').onchange=e=>{const t=e.target,id=t.dataset.p||t.name.slice(2);setPick(id,t.value);save();const y=scrollY;draw();scrollTo(0,y)};
 function setPick(id,no){if((S.pick[id]||'')===no)return;if(no)S.pick[id]=no;else delete S.pick[id];delete S.text[id];delete S.memo[id]}
 $('#btnTop').onclick=()=>{const old=JSON.stringify([S.pick,S.text,S.memo]),used=new Set(),left=[];S.aws.forEach(a=>{const L=rank(a.id),t=L.filter(x=>x.n===L[0].n);if(t.length===1&&!used.has(t[0].no)){setPick(a.id,t[0].no);used.add(t[0].no)}else if(S.pick[a.id])used.add(S.pick[a.id]);else left.push(a.name)});save();draw();toast(left.length?left.join(', ')+'은 동점이거나 겹쳐서 비워 뒀어요. 직접 골라 주세요.':'1위 학생을 넣었어요.',()=>{[S.pick,S.text,S.memo]=JSON.parse(old);save();draw()})};
-function drawRaw(){const ok=new Set(votes());$('#rawT').innerHTML='<table>'+allV().map(v=>`<tr class="${ok.has(v)?'':'off'}"><td><b>${esc(v.who)}번 ${esc(nm(v.who))}</b>${ok.has(v)?'':'<br>두 번째 제출, 세지 않음'}${v.self?'<br>자기 추천은 뺌':''}</td><td>${v.picks.map(p=>`${esc((S.aws.find(a=>a.id===p.a)||{}).name||'')}: ${esc(nm(p.no))}<br><span class="small">${esc(p.why)}</span>`).join('<br>')}</td><td><button class="link" data-del="${esc(v.id||'h'+v.at)}">빼기</button></td></tr>`).join('')+'</table>'+(S.skip.length?'<button class="link" data-del="*">뺀 표 되살리기</button>':'')}
+function drawRaw(){const ok=new Set(votes());$('#rawT').innerHTML='<table>'+allV().map(v=>`<tr class="${ok.has(v)?'':'off'}"><td><b>${esc(lab(v.who))}</b>${ok.has(v)?'':'<br>두 번째 제출, 세지 않음'}${v.self?'<br>자기 추천은 뺌':''}</td><td>${v.picks.map(p=>`${esc((S.aws.find(a=>a.id===p.a)||{}).name||'')}: ${esc(nm(p.no))}<br><span class="small">${esc(p.why)}</span>`).join('<br>')}</td><td><button class="link" data-del="${esc(v.id||'h'+v.at)}">빼기</button></td></tr>`).join('')+'</table>'+(S.skip.length?'<button class="link" data-del="*">뺀 표 되살리기</button>':'')}
 $('#btnRaw').onclick=()=>{drawRaw();$('#raw').showModal()};
 $('#rawT').onclick=async e=>{const b=e.target.closest('[data-del]');if(!b)return;const d=b.dataset.del;if(d==='*')S.skip=[];else if(S.cloud.some(v=>v.id===d))S.skip.push(d);else{if(!await ask('이 표를 지울까요?','이 컴퓨터로 낸 표라 되살릴 수 없어요.','지우기'))return;S.here=S.here.filter(v=>'h'+v.at!==d)}save();drawRaw();draw()};
 const day=()=>{const d=new Date();return[d.getFullYear(),d.getMonth()+1,d.getDate()].map(x=>String(x).padStart(2,'0')).join('-')},fn=(t,x)=>`${t} ${klass()} ${day()}.${x}`.replace(/[\\/:*?"<>|&#'~()]/g,'').replace(/\s+/g,' ');
