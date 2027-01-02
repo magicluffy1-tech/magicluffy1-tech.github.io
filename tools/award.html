@@ -44,7 +44,8 @@ dialog{border:0;border-radius:18px;padding:24px;color:var(--ink);width:min(720px
 #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 20px;border-radius:13px;display:flex;gap:18px;align-items:center;z-index:9;width:max-content;max-width:calc(100% - 28px)}#toast button{text-decoration:underline;text-underline-offset:3px;font-weight:600;white-space:nowrap;min-height:44px;margin:-10px 0}
 .madeby{width:max-content;margin:28px auto 0;display:flex;align-items:center;gap:7px;padding:4px 12px 4px 5px;border-radius:999px;background:rgba(255,255,255,.94);color:#333;font:500 13px 'Noto Sans KR',sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.35);user-select:none}.madeby i{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#2e8b57;color:#fff;font:700 13px 'Noto Serif KR',serif;font-style:normal}.madeby b{font-weight:700}
 #sent{border:0}#print{display:none}
-@media (max-width:760px){.two{grid-template-columns:1fr}.base{grid-template-columns:1fr 1fr}.cand{grid-template-columns:24px 1fr auto}.cand ul{grid-column:2/-1}.paper{padding:28px 16px;margin-inline:-14px}.wrap{padding:0 14px 50px}.top h1{width:100%}nav b{font-size:16px}nav span{font-size:13px}.aw{grid-template-columns:1fr 44px}.aw .h{grid-column:1/-1;grid-row:2}.paper th{width:20%}}
+#btnMake{min-height:52px;font-size:18px;padding:0 26px}
+@media (max-width:760px){#btnMake{width:100%}.two{grid-template-columns:1fr}.base{grid-template-columns:1fr 1fr}.cand{grid-template-columns:24px 1fr auto}.cand ul{grid-column:2/-1}.paper{padding:28px 16px;margin-inline:-14px}.wrap{padding:0 14px 50px}.top h1{width:100%}nav b{font-size:16px}nav span{font-size:13px}.aw{grid-template-columns:1fr 44px}.aw .h{grid-column:1/-1;grid-row:2}.paper th{width:20%}}
 @media print{body{background:#fff}.wrap,#toast,dialog{display:none!important}#print{display:block;font:400 11pt/1.65 '함초롬바탕','Noto Serif KR','Batang',serif;color:#000}#print h3{font-size:12pt;margin:12pt 0 3pt}#print table{width:100%;border-collapse:collapse;table-layout:fixed}#print th,#print td{border:1px solid #000;padding:5px 8px;text-align:center}#print th{width:15%}#print td.l{text-align:justify;height:80pt;vertical-align:top}#print tr,#print .sig{break-inside:avoid}@page{size:A4;margin:16mm}}
 .bl{display:grid;gap:14px;font-size:17px;line-height:1.6;word-break:keep-all}.bl h2{font-size:24px;margin:0}.bl .bs{margin:0;color:#55645e;font-size:15px}.bl .bq{display:grid;gap:6px;font-weight:700}.bl fieldset{border:0;border-top:1px solid #d6dedb;margin:0;padding:14px 0 0;display:grid;gap:8px;min-width:0}.bl legend{font-weight:700;font-size:19px;float:left;padding:0}.bl .bi{font:inherit;font-weight:400;width:100%;min-height:48px;padding:10px 12px;border:1px solid #b5c2bc;border-radius:10px;background:#fff;color:#15221d}.bl .be{margin:0;color:#b3261e;font-weight:700}.bl .bb{font:inherit;font-weight:700;min-height:54px;border:0;border-radius:12px;background:#1d6249;color:#fff;cursor:pointer}.bl .bb:disabled{background:#6d7b76}.bd{text-align:center;padding:60px 0}.bd p{margin:0}
 </style>
@@ -62,6 +63,7 @@ dialog{border:0;border-radius:18px;padding:24px;color:var(--ink);width:min(720px
       <section><h2>학생 명단</h2><textarea class="in" id="roster" aria-label="학생 명단" placeholder="한 줄에 한 명씩 적거나 엑셀에서 붙여 넣으세요.&#10;1 이름&#10;2 이름"></textarea><p class="small" id="rosterMsg" style="margin-top:6px"></p></section>
       <section><h2>어떤 상을 추천하나요?</h2><div id="aws"></div><button class="link" id="addAw">상 추가</button></section>
     </div>
+    <div id="make"><button class="btn main" id="btnMake">학생용 투표지 만들기</button><p class="small red" id="makeErr" role="alert" style="margin-top:6px"></p></div>
   </div>
   <div data-pane="2" hidden>
     <div class="row" style="margin-bottom:22px"><p class="small" style="flex:1 1 260px">학생 이름과 추천 이유가 보여요. 전자칠판에는 띄우지 마세요.</p><button class="btn" id="btnRaw">제출한 표 보기</button><button class="btn main" id="btnTop">1위 넣기</button></div>
@@ -471,10 +473,10 @@ function drawVote(){const V=votes(),n=V.length,has=new Set(V.map(v=>v.who)),left
   $('#vState').textContent=S.open?'휴대폰 투표를 받는 중이에요':n?'투표 결과':'아직 투표 전이에요';
   $('#vBig').textContent=!R.length?'아래에 학생 명단을 먼저 넣어 주세요':n||S.open?`${R.length}명 중 ${n}명 제출`:`${R.length}명이 투표할 수 있어요`;
   const dup=allV().length-n,self=V.filter(v=>v.self).length;$('#vLeft').textContent=[n&&left.length?'남은 번호: '+left.map(x=>x.no).join(', '):'',dup?`두 번 낸 표 ${dup}개는 세지 않았어요.`:'',self?`자기를 추천한 표 ${self}개는 그 부분을 뺐어요.`:''].filter(Boolean).join(' · ');
-  const b=[];if(R.length){if(S.open)b.push(['show','QR 크게 보기',1],['end','투표 마감']);else b.push(['open',n?'휴대폰 투표 새로 받기':'학생용 투표지 만들기',!n]);if(!S.open&&left.length)b.push(['kiosk',n?'이 컴퓨터로 더 받기':'이 컴퓨터로 차례로 투표']);if(n&&!S.open)b.push(['new','표 모두 지우기'])}
+  const b=[];if(!R.length)b.push(['open','학생용 투표지 만들기',1]);if(R.length){if(S.open)b.push(['show','QR 크게 보기',1],['end','투표 마감']);else b.push(['open',n?'휴대폰 투표 새로 받기':'학생용 투표지 만들기',!n]);if(!S.open&&left.length)b.push(['kiosk',n?'이 컴퓨터로 더 받기':'이 컴퓨터로 차례로 투표']);if(n&&!S.open)b.push(['new','표 모두 지우기'])}
   const h=b.map(x=>`<button class="btn${x[2]?' main':''}" data-v="${x[0]}">${x[1]}</button>`).join('');if($('#vBtns').innerHTML!==h)$('#vBtns').innerHTML=h;
   const lock=n>0||S.open;$('#roster').readOnly=lock;$('#rosterMsg').textContent=lock?'표가 있는 동안에는 명단과 상을 바꿀 수 없어요.':R.length?R.length+'명':'명단은 이 컴퓨터와 선생님 구글 드라이브에만 저장돼요.';
-  $('#addAw').hidden=lock||S.aws.length>=5;$$('#aws input').forEach(i=>i.readOnly=lock);$$('#aws .x').forEach(x=>x.hidden=lock||S.aws.length<2)}
+  $('#make').hidden=lock;$('#addAw').hidden=lock||S.aws.length>=5;$$('#aws input').forEach(i=>i.readOnly=lock);$$('#aws .x').forEach(x=>x.hidden=lock||S.aws.length<2)}
 function drawAws(){$('#aws').innerHTML=S.aws.map((a,i)=>`<div class="aw"><input class="in" data-n="${i}" value="${esc(a.name)}" aria-label="상 이름" maxlength="20"><input class="in h" data-h="${i}" value="${esc(a.hint)}" aria-label="추천 기준" placeholder="어떤 모습인 친구인가요?" maxlength="60"><button class="x" data-x="${i}" aria-label="${esc(a.name)} 빼기">✕</button></div>`).join('')}
 function drawCand(){const V=votes().length;$('#btnTop').disabled=!V;$('#btnRaw').disabled=!V;
   $('#cands').innerHTML=S.aws.map(a=>{const L=rank(a.id),top=L[0]?L.filter(x=>x.n===L[0].n).length:0,cur=S.pick[a.id],dup=cur&&S.aws.find(b=>b.id!==a.id&&S.pick[b.id]===cur);
@@ -575,10 +577,11 @@ $('#aws').oninput=e=>{const d=e.target.dataset;if(d.n)S.aws[d.n].name=e.target.v
 $('#aws').onclick=e=>{const b=e.target.closest('[data-x]');if(!b||S.aws.length<2)return;const[a]=S.aws.splice(b.dataset.x,1);delete S.pick[a.id];delete S.text[a.id];delete S.memo[a.id];save();drawAws();drawVote();tabs()};
 $('#addAw').onclick=()=>{S.aws.push({id:'a'+Date.now().toString(36),name:'모범상',hint:''});save();drawAws();drawVote();tabs();$$('#aws .aw:last-child input')[0].select()};
 const title=()=>klass()||'우리 반',roomOf=()=>({title:title(),awards:S.aws.map(a=>({id:a.id,name:a.name,hint:a.hint})),roster:R});
-let vb=false;
+let vb=false;$('#btnMake').onclick=()=>{$('#vBtns [data-v=open]').click()};new MutationObserver(()=>$('#makeErr').textContent=$('#voteErr').textContent).observe($('#voteErr'),{childList:true,characterData:true,subtree:true});
 $('#vBtns').onclick=async e=>{const b=e.target.closest('[data-v]');if(!b||vb)return;const a=b.dataset.v;$('#voteErr').textContent='';
   if(a==='show')return showQr();if(a==='kiosk')return kiosk();
   if(a==='new'){if(await ask('표를 모두 지울까요?','제출한 표와 고른 학생, 추천 사유가 지워져요.'+(S.form?' 구글 설문지는 드라이브 휴지통으로 옮겨요.':''),'모두 지우기')){const f=S.form;if(f&&gOk())api(DA+'/'+f.id,'PATCH',{trashed:true}).catch(()=>toast('설문지를 휴지통으로 옮기지 못했어요. 드라이브에서 직접 지워 주세요.'));else if(f)toast('구글에 연결되어 있지 않아 설문지는 드라이브에 남아 있어요.');clearVotes();save();draw()}return}
+  if(a==='open'&&!R.length){$('#voteErr').textContent='학생 명단을 먼저 넣어 주세요.';$('#roster').focus();return}
   if(a==='open'&&!WEB)return $('#voteErr').textContent='이 파일에서는 휴대폰 투표를 만들 수 없어요. 한울타리 사이트에서 열어 주세요.';if(R.length<2)return $('#voteErr').textContent='학생을 두 명 이상 넣어 주세요.';
   if(a==='open'&&votes().length&&!await ask('새로 투표를 받을까요?','지금 있는 표와 추천 사유는 지워져요. 예전 설문지는 드라이브에 남아요.','지우고 새로 받기'))return;
   if(a==='end'&&!await ask('투표를 마감할까요?','학생이 더 낼 수 없어요. 설문지와 답은 선생님 드라이브에 그대로 남아요.','마감하기'))return;
