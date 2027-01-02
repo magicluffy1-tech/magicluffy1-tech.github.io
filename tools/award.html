@@ -73,7 +73,7 @@ dialog{border:0;border-radius:18px;padding:24px;color:var(--ink);width:min(720px
     <p class="st small" id="aiSt" role="status"></p><div id="paper"></div>
   </div>
   </main>
-  <div style="text-align:center;margin-top:36px"><button class="link" id="btnWipe">이 컴퓨터에 저장된 내용 모두 지우기</button></div>
+  <div style="text-align:center;margin-top:36px"><button class="link" id="btnWipe">이 컴퓨터에 저장된 내용 모두 지우기</button><br><a class="link small" href="https://hanultari.kr/tools/award-privacy.html">개인정보 안내</a></div>
   <div class="madeby" aria-label="Made by Cho"><i>C</i><span>Made by <b>Cho</b></span></div>
 </div>
 <div id="print"></div><div id="toast" role="status" hidden><span></span><button>되돌리기</button></div>
@@ -388,7 +388,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 'use strict';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const LS='award-app-v2',CID='900768185883-8lqs9sled2fp6i7m9l9e118la1gm0c7k.apps.googleusercontent.com',SCOPE='https://www.googleapis.com/auth/drive.file';
+const LS='award-app-v2',CID='947812197827-1tq59lutnuod4pe8tsbimfenggoqagde.apps.googleusercontent.com',SCOPE='https://www.googleapis.com/auth/drive.file';
 const DEF=()=>({g:'',c:'',teacher:'',school:'',total:'',roster:'',aws:[{id:'a1',name:'선행상',hint:'친구를 배려하고 돕는 모습'},{id:'a2',name:'효행상',hint:'어른을 공경하고 예의 바른 모습'},{id:'a3',name:'봉사상',hint:'학급과 학교를 위해 애쓰는 모습'}],here:[],cloud:[],pick:{},memo:{},text:{},sent:5,form:null,skip:[],fid:'',ftime:'',open:false,tab:'1'});
 let S=DEF();try{S=Object.assign(S,JSON.parse(localStorage.getItem(LS)||'{}'))}catch(e){}
 function save(){try{dirty();localStorage.setItem(LS,JSON.stringify(S));return true}catch(e){toast('이 브라우저에 저장하지 못했어요. 파일로 백업을 눌러 주세요.');return false}}
@@ -437,7 +437,7 @@ const WEB=location.protocol==='https:';let tok='',tokEnd=0,tokC=null;
 const gOk=()=>!!tok&&Date.now()<tokEnd;
 function gsi(){return gsi.p||(gsi.p=new Promise((r,j)=>{const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.onload=r;s.onerror=()=>{gsi.p=null;j(new Error('구글 로그인 창을 불러오지 못했어요. 인터넷을 확인해 주세요.'))};document.head.append(s)}))}
 async function login(){if(gOk())return;if(!WEB)throw new Error('구글 연결은 사이트에서 열었을 때만 돼요.');await gsi();
-  await new Promise((r,j)=>{tokC=google.accounts.oauth2.initTokenClient({client_id:CID,scope:SCOPE,callback:x=>{if(x.error||!google.accounts.oauth2.hasGrantedAllScopes(x,SCOPE))return j(new Error('구글 드라이브 권한이 필요해요. 다시 눌러 체크 칸을 켜고 허용해 주세요.'));tok=x.access_token;tokEnd=Date.now()+(x.expires_in-60)*1000;r()},error_callback:e=>j(new Error(e.type==='popup_failed_to_open'?'로그인 창이 막혔어요. 주소창 오른쪽에서 팝업을 허용해 주세요.':'구글 로그인을 마치지 않았어요. ‘액세스 차단됨’이 나왔다면 아직 등록되지 않은 계정이에요. 이 컴퓨터로 차례로 투표는 로그인 없이 쓸 수 있어요.'))});tokC.requestAccessToken({prompt:''})});gState();setTimeout(gState,tokEnd-Date.now()+500)}
+  await new Promise((r,j)=>{tokC=google.accounts.oauth2.initTokenClient({client_id:CID,scope:SCOPE,callback:x=>{if(x.error||!google.accounts.oauth2.hasGrantedAllScopes(x,SCOPE))return j(new Error('구글 드라이브 권한이 필요해요. 다시 눌러 체크 칸을 켜고 허용해 주세요.'));tok=x.access_token;tokEnd=Date.now()+(x.expires_in-60)*1000;r()},error_callback:e=>j(new Error(e.type==='popup_failed_to_open'?'로그인 창이 막혔어요. 주소창 오른쪽에서 팝업을 허용해 주세요.':'구글 로그인을 마치지 않았어요. 학교 계정이 막혀 있으면 개인 구글 계정으로 해 주세요. 이 컴퓨터로 차례로 투표는 로그인 없이 쓸 수 있어요.'))});tokC.requestAccessToken({prompt:''})});gState();setTimeout(gState,tokEnd-Date.now()+500)}
 function gState(){const o=gOk();$('#gBtn').classList.toggle('ok',o);$('#gBtn').textContent=o?'내 드라이브에 저장 중':'구글 연결하기'}
 async function api(url,method,body,type){if(!gOk())throw Object.assign(new Error('구글 연결이 끊겼어요. 위쪽의 구글 연결하기를 눌러 주세요.'),{auth:1});
   let r,d;const c=new AbortController(),t=setTimeout(()=>c.abort(),25000);try{r=await fetch(url,{method:method||'GET',signal:c.signal,headers:Object.assign({Authorization:'Bearer '+tok},body?{'Content-Type':type||'application/json'}:{}),body:body?(typeof body==='string'?body:JSON.stringify(body)):undefined});d=await r.json().catch(()=>({}))}catch(e){throw new Error('구글에 연결하지 못했어요. 인터넷을 확인해 주세요.')}finally{clearTimeout(t)}
@@ -595,7 +595,7 @@ $('#vBtns').onclick=async e=>{const b=e.target.closest('[data-v]');if(!b||vb)ret
   if(a==='end'&&!await ask('투표를 마감할까요?','학생이 더 낼 수 없어요. 설문지와 답은 선생님 드라이브에 그대로 남아요.','마감하기'))return;
   vb=true;b.disabled=true;b.textContent='잠시만요';
   try{await login();if(a==='open'){const f=await makeForm();clearVotes();S.form=f;S.open=true;save();showQr()}
-    if(a==='end'){await api(FA+'/'+S.form.id+':setPublishSettings','POST',{publishSettings:{publishState:{isPublished:true,isAcceptingResponses:false}}});S.cloud=await readForm();S.open=false;save()}}
+    if(a==='end'){try{await api(FA+'/'+S.form.id+':setPublishSettings','POST',{publishSettings:{publishState:{isPublished:true,isAcceptingResponses:false}}});S.cloud=await readForm()}catch(e){if(e.st!==404&&e.st!==403)throw e;toast('설문지를 찾지 못해 지금까지 받은 표로 마감했어요.')}S.open=false;save()}}
   catch(x){$('#voteErr').textContent=x.message}finally{vb=false;$('#vBtns').innerHTML='';draw();poll()}};
 function clearVotes(){S.here=[];S.cloud=[];S.skip=[];S.form=null;S.pick={};S.text={};S.memo={}}
 function showQr(){const q=qrcode(0,'M');q.addData(S.form.uri);q.make();$('#qr').innerHTML=q.createSvgTag({cellSize:8,margin:0,scalable:true});showN();$('#show').open||$('#show').showModal()}
